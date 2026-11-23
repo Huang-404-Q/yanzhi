@@ -256,7 +256,8 @@ def _compare_history(em: list[dict], sina: list[dict], window: int | None = None
                 price_checked += 1
             else:
                 flow_checked += 1
-            diff = abs(float(a) - float(b)) / max(abs(float(a)), abs(float(b)), 1e-9)
+            den = max(abs(float(a)), abs(float(b)))
+            diff = 0.0 if den == 0 else abs(float(a) - float(b)) / den
             if diff > tol:
                 conflicts.append(
                     {

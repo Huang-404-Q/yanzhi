@@ -101,6 +101,38 @@ def test_tiny_cross_at_ten_passes_float_tolerance():
     assert result["metrics"]["exposure_pct"] == pytest.approx(25.0)
 
 
+def test_ultra_tiny_prices_still_cross():
+    result = run_backtest(
+        _rows([2e-16, 1e-16, 3e-16, 4e-16, 8e-16]),
+        strategy="ma_cross",
+        fast=1,
+        slow=2,
+        fee_bps=0,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(100.0)
+    assert result["metrics"]["trades"] == 1
+
+
+def test_two_ulp_cross_is_real():
+    eps = 2.0 ** -50
+    result = run_backtest(
+        _rows([1.0, 1.0, 1.0 + eps, 0.95, 0.90]),
+        strategy="ma_cross",
+        fast=1,
+        slow=2,
+        fee_bps=0,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-5.2632, abs=1e-4)
+    assert result["metrics"]["trades"] == 1
+
+
+def test_tiny_log_ratio_keeps_precision():
+    x = float(2**1000)
+    y = float(2**1000 + 2**952)
+    result = run_backtest(_rows([x, y, y, y, y]), strategy="buy_hold", fee_bps=0)
+    assert result["metrics"]["sharpe"] == pytest.approx(9.1652, abs=1e-3)
+
+
 def test_constant_huge_prices_do_not_overflow_ma():
     result = run_backtest(
         _rows([1e308, 1e308, 1e308, 1e308, 1e308]),
@@ -314,6 +346,22 @@ def test_history_identity_needs_a_close_comparison():
     assert cross["price_checked"] == 0
     assert cross["one_sided_close"] == 2
     assert "收盘价" in cross["reason"]
+
+
+def test_zero_vs_positive_close_is_a_conflict_not_a_match():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": f"2026-01-0{i}", "close": 1e-12, "volume": 1e-12, "amount": 1e-12}
+        for i in range(1, 5)
+    ]
+    em.append({"date": "2026-01-05", "close": 2e-12, "volume": 2e-12, "amount": 2e-12})
+    sina = [
+        {"date": f"2026-01-0{i}", "close": 0.0, "volume": 0.0, "amount": 0.0}
+        for i in range(1, 6)
+    ]
+    cross = _compare_history(em, sina)
+    assert cross["status"] == "conflict"
 
 
 def test_primary_missing_trading_day_is_detected():

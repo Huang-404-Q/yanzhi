@@ -13,26 +13,39 @@ No look-ahead: a position taken at close i only earns returns after close i.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from typing import Any
 
 STRATEGIES = ("buy_hold", "ma_cross")
 
 
-def _ma(values: list[float], window: int) -> list[float | None]:
-    # Recompute instead of a running sum: adding then subtracting a huge outlier
-    # destroys the small remaining values. Scale before summing so two 1e308
-    # values do not overflow fsum.
-    out: list[float | None] = []
-    for i in range(len(values)):
-        if i < window - 1:
-            out.append(None)
-            continue
-        chunk = values[i - window + 1 : i + 1]
-        scale = max(abs(v) for v in chunk)
-        if scale == 0:
-            out.append(0.0)
-        else:
-            out.append(math.fsum(v / scale for v in chunk) / window * scale)
+def _log_ratio(before: float, after: float) -> float:
+    """log(after/before) without losing a tiny difference to log rounding.
+
+    Sterbenz: when before and after are close, their difference is exact, so
+    log1p((after-before)/before) keeps precision that log(after)-log(before) loses.
+    """
+    rel = (after - before) / before
+    if rel > -1 and math.isfinite(rel):
+        return math.log1p(rel)
+    return math.log(after) - math.log(before)
+
+
+def _ma(values: list[float], window: int) -> list[Fraction | None]:
+    """Exact moving average of the binary floats.
+
+    Float averages make economically equal lines differ by an ulp, while genuine
+    tiny crosses can be only 1–2 ulp. Exact rational sums separate the two
+    without an arbitrary tolerance (and cannot overflow).
+    """
+    exact = [Fraction.from_float(value) for value in values]
+    out: list[Fraction | None] = []
+    running = Fraction(0)
+    for i, value in enumerate(exact):
+        running += value
+        if i >= window:
+            running -= exact[i - window]
+        out.append(running / window if i >= window - 1 else None)
     return out
 
 
@@ -89,9 +102,7 @@ def run_backtest(
             if fast_ma[i] is None or slow_ma[i] is None:
                 signals.append(0)
                 continue
-            gap = fast_ma[i] - slow_ma[i]
-            tol = 1e-15 * max(abs(slow_ma[i]), 1.0)
-            if gap <= tol:
+            if fast_ma[i] <= slow_ma[i]:
                 armed = True
                 signals.append(0)
             else:
@@ -130,7 +141,7 @@ def run_backtest(
         if entry_date is None or not entry_price:
             return
         # Work in logs: `exit/entry` can overflow even when both prices are finite.
-        log_gross = math.log(exit_price) - math.log(entry_price)
+        log_gross = _log_ratio(entry_price, exit_price)
         sides = 1 if open_trade else 2
         log_net = log_gross + sides * math.log1p(-fee)
         trade: dict[str, Any] = {
@@ -175,7 +186,7 @@ def run_backtest(
         # trade; today's trade happens at today's close and earns nothing yet.
         # Log differences neither overflow nor cancel for extreme moves.
         if held:
-            log_equity += math.log(closes[i]) - math.log(closes[i - 1])
+            log_equity += _log_ratio(closes[i - 1], closes[i])
             held_intervals += 1
         target = signals[i - 1]  # signal seen at yesterday's close
         if target != held:
@@ -225,7 +236,7 @@ def run_backtest(
             if var_s > 1e-24:
                 sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
-    benchmark = expm1_or_none(math.log(closes[-1]) - math.log(closes[0]))
+    benchmark = expm1_or_none(_log_ratio(closes[0], closes[-1]))
 
     return {
         "strategy": strategy,
