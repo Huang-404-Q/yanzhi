@@ -80,7 +80,7 @@ def run_backtest(
             if (
                 fast_ma[i] is not None
                 and slow_ma[i] is not None
-                and fast_ma[i] - slow_ma[i] > 1e-9 * max(abs(slow_ma[i]), 1.0)
+                and fast_ma[i] - slow_ma[i] > 1e-12 * max(abs(slow_ma[i]), 1.0)
             )
             else 0
             for i in range(n)
@@ -171,7 +171,6 @@ def run_backtest(
 
     total = equity_curve[-1] - 1
     growth_days = max(1, n - 1)
-    cagr_pct: float | None
     cagr: float | None
     if equity_curve[-1] > 0:
         try:
@@ -181,47 +180,45 @@ def run_backtest(
             cagr = None
     else:
         cagr = -1
-    cagr_pct = round(cagr * 100, 4) if cagr is not None else None
-    # `cagr` can be finite but its percent form overflow to inf; the wire format
-    # must never contain Infinity/NaN.
-    if cagr_pct is not None and not math.isfinite(cagr_pct):
-        cagr_pct = None
     # Start the peak at the initial capital, so an entry fee is a real drawdown
     # rather than being hidden by taking the post-fee equity as the high-water mark.
     peak, max_dd = 1.0, 0.0
     for value in equity_curve:
         peak = max(peak, value)
         max_dd = min(max_dd, value / peak - 1)
-    mean = sum(daily_returns) / len(daily_returns) if daily_returns else 0.0
-    variance = (
-        sum((r - mean) ** 2 for r in daily_returns) / len(daily_returns)
-        if daily_returns
-        else 0.0
-    )
-    std = variance ** 0.5
-    # Identical geometric returns differ only by float noise; std ~1e-16 must be
-    # treated as zero, not annualised into a ~1e16 Sharpe.
-    sharpe = (
-        mean / std * (252 ** 0.5)
-        if len(daily_returns) >= 2 and std > 1e-12
-        else None
-    )
+    # Scale before squaring: returns like 1e156 would overflow `(r-mean)**2`.
+    # Mean/std scale cancels in Sharpe, so compute directly on scaled returns.
+    sharpe = None
+    if len(daily_returns) >= 2:
+        scale = max(abs(r) for r in daily_returns)
+        if scale > 0 and math.isfinite(scale):
+            scaled = [r / scale for r in daily_returns]
+            mean_s = sum(scaled) / len(scaled)
+            var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
+            if var_s > 1e-24:
+                sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
     benchmark = closes[-1] / closes[0] - 1
+
+    def pct(value: float | None) -> float | None:
+        if value is None:
+            return None
+        rounded = round(value * 100, 4)
+        return rounded if math.isfinite(rounded) else None
 
     return {
         "strategy": strategy,
         "params": {"fast": fast, "slow": slow, "fee_bps": fee_bps} if strategy == "ma_cross" else {"fee_bps": fee_bps},
         "window": {"start": dates[0], "end": dates[-1], "observations": n},
         "metrics": {
-            "total_return_pct": round(total * 100, 4),
-            "cagr_pct": cagr_pct,
-            "max_drawdown_pct": round(max_dd * 100, 4),
-            "sharpe": round(sharpe, 4) if sharpe is not None else None,
-            "exposure_pct": round(exposure * 100, 4),
+            "total_return_pct": pct(total),
+            "cagr_pct": pct(cagr),
+            "max_drawdown_pct": pct(max_dd),
+            "sharpe": round(sharpe, 4) if sharpe is not None and math.isfinite(sharpe) else None,
+            "exposure_pct": pct(exposure),
             "trades": len(trades),
         },
-        "benchmark_buy_hold_pct": round(benchmark * 100, 4),
+        "benchmark_buy_hold_pct": pct(benchmark),
         "trades_detail": trades[:100],
         "trades_truncated": len(trades) > 100,
         # Kept outside the 100-row cap: truncation must not hide that a position

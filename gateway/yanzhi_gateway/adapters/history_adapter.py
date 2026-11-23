@@ -7,6 +7,7 @@ sources answer, overlapping closes/volumes are compared as identity evidence.
 
 from __future__ import annotations
 
+import math
 from datetime import datetime, timedelta
 
 from ..provenance import CST
@@ -75,7 +76,7 @@ class HistoryAdapter(DataAdapter):
                 )
                 if part
             )
-        missing_close = sum(1 for row in primary if row.get("close") is None)
+        missing_close = sum(1 for row in primary if not _valid_close(row.get("close")))
         return AdapterResult(
             data={
                 "symbol": sec.code,
@@ -188,6 +189,11 @@ def _turnover(value):
     return round(number * 100, 4)
 
 
+def _valid_close(value) -> bool:
+    number = to_number(value)
+    return number is not None and math.isfinite(number) and number > 0
+
+
 def _drop_partial_today(rows: list[dict], now: datetime | None = None) -> list[dict]:
     """Drop today's bar while the session is still open.
 
@@ -260,10 +266,13 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
     # omits means the primary series has a hole; backtest windows must not
     # silently compress it into one interval.
     em_dates = {row["date"] for row in em}
-    # No bounds at all: a completed day the second source has but the primary
-    # omits (first, middle or latest) is a hole in the primary series. Both
-    # sides are already sliced to the requested window.
-    primary_missing = sorted(d for d in by_date if d not in em_dates)
+    # Define the comparison window as the last `days` dates of the union, not
+    # of either side alone: when one source is stale it backfills old dates that
+    # are outside the window, while a genuine missing first day sits inside it.
+    window = max(len(em), len(sina))
+    union = sorted(em_dates | set(by_date))
+    window_dates = set(union[-window:])
+    primary_missing = sorted(d for d in window_dates if d not in em_dates)
     reason_parts = []
     if conflicts:
         status = "conflict"

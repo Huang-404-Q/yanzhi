@@ -1,0 +1,2 @@
+- **P1 · 夏普方差溢出中断回测。** 输入 `buy_hold, days=5, fee_bps=0`，顺序收盘 `[10, 10, 1e156, 10, 10]`。期望总收益 `0%`、夏普约 `9.1652`。实际计算离差平方时抛出 `OverflowError`，整次回测无指标。位置 `gateway/yanzhi_gateway/backtest.py:195–200`、`gateway/yanzhi_gateway/server.py:875–884`。
+- **P1 · 基准百分比溢出。** 输入 `ma_cross, fast=1, slow=2, days=5, fee_bps=0`，顺序收盘 `[1, 1, 1, 1, 1e307]`。期望基准约 `1e309%`，超出浮点范围时返回 `null` 或明确报错。实际回包字典的 `benchmark_buy_hold_pct` 为 `inf`，无法作为标准 JSON 数字。位置 `gateway/yanzhi_gateway/backtest.py:210,224`。

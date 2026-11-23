@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from yanzhi_gateway.backtest import run_backtest
@@ -94,6 +96,14 @@ def test_missing_close_is_rejected_not_compressed():
     rows[3]["close"] = None
     with pytest.raises(ValueError, match="缺失"):
         run_backtest(rows, strategy="ma_cross", fast=2, slow=3, fee_bps=0)
+
+
+def test_tiny_but_real_ma_cross_is_not_suppressed():
+    closes = [1500.0] * 92 + [1575.0]
+    closes[2] = 1500.01
+    result = run_backtest(_rows(closes), strategy="ma_cross", fast=90, slow=91, fee_bps=0)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(5.0)
+    assert result["metrics"]["trades"] == 1
 
 
 def test_float_equal_averages_do_not_trigger_a_trade():
@@ -231,6 +241,39 @@ def test_primary_missing_trading_day_is_detected():
     assert "缺少" in cross["reason"]
 
 
+def test_union_window_detects_a_missing_early_day_when_ranges_differ():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
+        for d in (18, 19, 20, 23)
+    ]
+    sina = [
+        {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
+        for d in (16, 17, 18, 19, 20)
+    ]
+    cross = _compare_history(em, sina)
+    # Union's last 5 days are 17..23; 16 falls outside, 17 is a real gap.
+    assert cross["primary_missing"] == ["2026-11-17"]
+    assert cross["status"] == "partial"
+
+
+def test_stale_secondary_early_extra_is_not_a_primary_gap():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
+        for d in (16, 17, 18, 19, 20)
+    ]
+    sina = [
+        {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
+        for d in (13, 16, 17, 18, 19)
+    ]
+    cross = _compare_history(em, sina)
+    assert cross["primary_missing"] == []
+    assert cross["status"] in {"ok", "partial"}
+
+
 def test_missing_first_day_counts_as_primary_missing():
     from yanzhi_gateway.adapters.history_adapter import _compare_history
 
@@ -246,6 +289,24 @@ def test_missing_first_day_counts_as_primary_missing():
     cross = _compare_history(em, sina)
     assert cross["primary_missing"] == ["2026-01-16"]
     assert cross["status"] == "partial"
+
+
+def test_variance_overflow_does_not_abort_the_backtest():
+    result = run_backtest(
+        _rows([10.0, 10.0, 1e156, 10.0, 10.0]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
+    assert result["metrics"]["sharpe"] is None or math.isfinite(result["metrics"]["sharpe"])
+
+
+def test_benchmark_percent_overflow_is_null():
+    result = run_backtest(
+        _rows([1.0, 1.0, 1.0, 1.0, 1e307]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
+    )
+    assert result["benchmark_buy_hold_pct"] is None
+    assert result["metrics"]["total_return_pct"] is None or math.isfinite(
+        result["metrics"]["total_return_pct"]
+    )
 
 
 def test_extreme_round_trip_does_not_zero_the_equity():
@@ -507,6 +568,54 @@ def test_derived_backtest_keeps_live_conflict_evidence(monkeypatch, tmp_path):
     prov = result["provenance"]
     assert prov["cache_state"] == "stale"
     assert prov["live_cross_check"]["status"] == "conflict"
+
+
+def test_invalid_live_close_blocks_the_stale_preference(monkeypatch):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+
+    trusted = {
+        "data": {
+            "symbol": "600519",
+            "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)],
+            "missing_close_days": 0,
+        },
+        "source": "eastmoney",
+        "endpoint": "fake",
+        "as_of": "2026-01-05",
+        "fields": {"identity_verified": True},
+        "cross_check": {"status": "ok"},
+    }
+
+    class FakeCache:
+        def get(self, key):
+            return None
+
+        def get_stale(self, key):
+            return trusted, 3600.0
+
+        def put(self, *args, **kwargs):
+            return None
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120):
+            days_rows = [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)]
+            days_rows[2]["close"] = 0.0
+            return AdapterResult(
+                data={"symbol": "600519", "days": days_rows, "missing_close_days": 1},
+                source="eastmoney",
+                endpoint="fake",
+                as_of="2026-01-05",
+                identity_verified=False,
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    monkeypatch.setattr(srv, "_cache", FakeCache())
+    history = srv.get_history("600519", 5)
+    assert history["provenance"]["cache_state"] == "miss"
+    assert history["data"]["missing_close_days"] == 1
 
 
 def test_history_cache_key_follows_the_history_route(monkeypatch):

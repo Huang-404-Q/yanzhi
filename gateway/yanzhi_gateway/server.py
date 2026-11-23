@@ -142,7 +142,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v8"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v9"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
