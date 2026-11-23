@@ -1,0 +1,2 @@
+- P1 `/yanzhi:backtest 000001 ma_cross 20 60 500 5 上证指数` 触发「其余文字不复述、不执行」。按 README 的裸码示例使用命令，丢掉「上证指数」并把 `000001` 补为 `000001.SZ` 后，工具会返回平安银行的收益、回撤和基准，指数请求被静默换成个股回测。`commands/backtest.md:8`、`README.md:92`、`gateway/yanzhi_gateway/utils.py:48,68–87`
+- P1 模板「交叉校验：…；降级/缓存：…」在 `cache_state=stale`、缓存 `cross_check.status=ok`、本轮 `live_cross_check.status=conflict` 时可直接填成「双源一致，身份已验证，使用过期缓存」，漏报本轮两源收盘价冲突，让旧的校验结论看起来适用于本轮。`skills/strategy-backtest/SKILL.md:16,66–67`、`commands/backtest.md:15`、`gateway/yanzhi_gateway/server.py:253–280,916–923`

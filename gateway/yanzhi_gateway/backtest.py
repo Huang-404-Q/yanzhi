@@ -145,8 +145,10 @@ def run_backtest(
     for i in range(1, n):
         # The close-to-close move belongs to the position held BEFORE today's
         # trade; today's trade happens at today's close and earns nothing yet.
-        equity *= 1 + held * (closes[i] / closes[i - 1] - 1)
+        # Multiply by the price ratio directly: `1 + (ratio - 1)` cancels to
+        # zero for extreme moves (e.g. 10 -> 1e18 -> 10) and destroys the path.
         if held:
+            equity *= closes[i] / closes[i - 1]
             held_intervals += 1
         target = signals[i - 1]  # signal seen at yesterday's close
         if target != held:
@@ -160,7 +162,7 @@ def run_backtest(
         # The first sample is measured from initial capital, so an entry fee
         # paid at the first close is part of the return series (and Sharpe),
         # not hidden by taking the post-fee equity as the starting mark.
-        daily_returns.append(equity / prev_mark - 1)
+        daily_returns.append(equity / prev_mark - 1 if prev_mark > 0 else -1.0)
         prev_mark = equity
         equity_curve.append(equity)
 
@@ -232,7 +234,7 @@ def run_backtest(
             f"每次仓位变化按成交时净值收取 {fee_bps} bps 手续费，未计滑点",
             "全仓、仅收盘成交；未模拟停牌、涨跌停无法成交、滑点与冲击成本",
             "使用源站未复权日收盘价，未计分红与拆股调整",
-            "年化按 252 个交易日折算；夏普以真实日收益计算、无风险利率按 0，收益段不足 2 或波动为 0 时为空",
+            "年化按 252 个交易日折算；夏普用 n−1 段相邻收盘区间收益（首段含首个收盘建仓费），无风险利率按 0，收益段不足 2 或波动为 0 时为空",
             "基准与交易明细 ret_pct 为毛收益；net_ret_pct 已扣该笔手续费；open=true 为未平仓估值",
         ],
     }

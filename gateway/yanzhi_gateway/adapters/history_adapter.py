@@ -260,10 +260,10 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
     # omits means the primary series has a hole; backtest windows must not
     # silently compress it into one interval.
     em_dates = {row["date"] for row in em}
-    first = em[0]["date"]
-    # No upper bound: a second source with a newer completed close means the
-    # primary is missing the latest day, which would end the backtest early.
-    primary_missing = sorted(d for d in by_date if d >= first and d not in em_dates)
+    # No bounds at all: a completed day the second source has but the primary
+    # omits (first, middle or latest) is a hole in the primary series. Both
+    # sides are already sliced to the requested window.
+    primary_missing = sorted(d for d in by_date if d not in em_dates)
     reason_parts = []
     if conflicts:
         status = "conflict"

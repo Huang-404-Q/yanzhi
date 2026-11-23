@@ -75,6 +75,17 @@ def _start_run() -> RunManifest:
     return manifest
 
 
+def _json_safe(value: Any) -> Any:
+    """Replace non-finite floats so manifests/archives stay strict JSON."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 def _record_payload(run_id: str, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
     rid = run_id or _current_run_id
     _run_payloads.setdefault(rid, []).append(
@@ -251,7 +262,9 @@ def _serve(
             # A non-identity-verified fresh response must not displace an older
             # response whose identity was verified: prefer the labelled stale one.
             stale = _cache.get_stale(key) if not result.identity_verified else None
-            live_gap = bool((result.data or {}).get("primary_missing_days"))
+            live_gap = bool((result.data or {}).get("primary_missing_days")) or int(
+                (result.data or {}).get("missing_close_days") or 0
+            ) > 0
             stale_as_of = str(stale[0].get("as_of") or "") if stale is not None else ""
             prefer_stale = (
                 stale is not None
@@ -346,7 +359,7 @@ def _error(
 ) -> dict[str, Any]:
     code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
     recorded_symbol = _security_id(symbol) or symbol
-    recorded_args = {"symbol": recorded_symbol, **args}
+    recorded_args = _json_safe({"symbol": recorded_symbol, **args})
     _manifest_for(run_id).record_error(tool, recorded_args, code)
     # Failed calls are part of the run too: keep the original arguments and the
     # error so an archive can explain a run that produced no numbers.
@@ -812,6 +825,9 @@ def run_backtest(
     run_id: str = "",
 ) -> dict[str, Any]:
     """日线回测：buy_hold 或 ma_cross。信号收盘计算、次日收盘执行，无未来函数。"""
+    # Pin the run for the whole call: a reset in another request must not split
+    # the history fetch and the derived result across two manifests.
+    rid = run_id or _manifest_for("").run_id
     try:
         sec = resolve_symbol(symbol)
         if strategy not in {"buy_hold", "ma_cross"}:
@@ -835,12 +851,12 @@ def run_backtest(
                     f"当前 days={days}、slow={slow}；不会自动扩大你给的窗口"
                 )
         n = days
-        history = get_history(sec.canonical, n, run_id=run_id)
+        history = get_history(sec.canonical, n, run_id=rid)
     except (SymbolError, ValueError) as exc:
-        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=run_id)
+        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
     if "error" in history:
         return _error(
-            "run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, AdapterError(history["error"]), run_id=run_id
+            "run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, AdapterError(history["error"]), run_id=rid
         )
     missing_days = history["data"].get("primary_missing_days") or []
     if missing_days:
@@ -853,7 +869,7 @@ def run_backtest(
                 f"主源历史缺少 {len(missing_days)} 个交易日（{sample}），"
                 "无法按交易日回测；不会把缺口压成一日收益"
             ),
-            run_id=run_id,
+            run_id=rid,
         )
 
     try:
@@ -865,7 +881,7 @@ def run_backtest(
             fee_bps=fee_bps,
         )
     except ValueError as exc:
-        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=run_id)
+        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
 
     hprov = history["provenance"]
     is_demo = hprov.get("source") == "fixture"
@@ -898,11 +914,11 @@ def run_backtest(
             "total_return_pct": "(策略净值末值 − 1) × 100",
             "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1；极端收益导致溢出时为空",
             "max_drawdown_pct": "min(净值 / 从初始净值 1 起算的滚动峰值 − 1) × 100；入场手续费计入回撤",
-            "sharpe": "日收益均值 / 日收益标准差 × √252，无风险利率按 0；不足 2 段或标准差为 0 时为空",
+            "sharpe": "n−1 段相邻收盘区间收益的均值 / 标准差 × √252（首段含首个收盘建仓费），无风险利率按 0；不足 2 段或标准差为 0 时为空",
             "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 收盘信号、下一根可用日线收盘成交（通常次日，源站漏行会顺延）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
             "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；ret_pct 为毛收益，open_position 为未平仓估值且未扣卖出费",
         },
-        run_id=run_id,
+        run_id=rid,
         args={
             "strategy": strategy,
             "fast": fast,
@@ -1021,23 +1037,27 @@ def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "runs"
     base.mkdir(parents=True, exist_ok=True)
     path = base / f"{rid}.json"
+    # Snapshot once: the returned counts/digests must describe the file that is
+    # written, even if another call appends to this run while exporting.
+    snapshot = manifest.to_dict()
+    calls = _json_safe(_run_payloads.get(rid, []))
     payload = {
         "run_id": rid,
         "exported_at": now_cst(),
-        "manifest": manifest.to_dict(),
-        "calls": _run_payloads.get(rid, []),
+        "manifest": snapshot,
+        "calls": calls,
         "note": "仅包含网关工具返回与证据；模型回答/提示词不在其中。",
     }
     path.write_text(
-        __import__("json").dumps(payload, ensure_ascii=False, indent=2),
+        json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False),
         encoding="utf-8",
     )
     return {
         "path": str(path),
         "run_id": rid,
-        "tool_calls": len(payload["calls"]),
-        "data_digest": manifest.data_digest(),
-        "evidence_digest": manifest.evidence_digest(),
+        "tool_calls": len(calls),
+        "data_digest": snapshot["data_digest"],
+        "evidence_digest": snapshot["evidence_digest"],
     }
 
 

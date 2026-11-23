@@ -517,6 +517,41 @@ def test_backtest_tool_uses_fixture_history(monkeypatch, tmp_path):
     assert history["provenance"]["fields"]["identity_verified"] is False
 
 
+def test_non_finite_fee_error_is_strict_json_in_archive(monkeypatch, tmp_path):
+    import json
+
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    run_id = srv.reset_run_manifest()["run_id"]
+    result = srv.run_backtest(
+        "600519", strategy="buy_hold", days=10, fee_bps=float("inf"), run_id=run_id
+    )
+    assert "error" in result
+    exported = srv.export_run_archive(run_id, str(tmp_path))
+    text = open(exported["path"], encoding="utf-8").read()
+    assert "Infinity" not in text
+    payload = json.loads(text, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+    assert payload["calls"][0]["args"]["fee_bps"] == "inf"
+
+
+def test_run_backtest_pins_its_run_across_a_reset(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    run_id = srv.reset_run_manifest()["run_id"]
+    original = srv.compute_backtest
+
+    def resetting(*args, **kwargs):
+        srv.reset_run_manifest()
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(srv, "compute_backtest", resetting)
+    srv.run_backtest("600519", strategy="buy_hold", days=10)
+    tools = [entry.tool for entry in srv._manifests[run_id].entries]
+    assert tools == ["get_history", "run_backtest"]
+
+
 def test_failed_backtest_is_archived_with_its_arguments(monkeypatch, tmp_path):
     import json
 

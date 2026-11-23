@@ -231,6 +231,31 @@ def test_primary_missing_trading_day_is_detected():
     assert "缺少" in cross["reason"]
 
 
+def test_missing_first_day_counts_as_primary_missing():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": "2026-01-17", "close": 9.0, "volume": 90.0, "amount": 900.0},
+        {"date": "2026-01-20", "close": 9.0, "volume": 90.0, "amount": 900.0},
+    ]
+    sina = [
+        {"date": "2026-01-16", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+        {"date": "2026-01-17", "close": 9.0, "volume": 90.0, "amount": 900.0},
+        {"date": "2026-01-20", "close": 9.0, "volume": 90.0, "amount": 900.0},
+    ]
+    cross = _compare_history(em, sina)
+    assert cross["primary_missing"] == ["2026-01-16"]
+    assert cross["status"] == "partial"
+
+
+def test_extreme_round_trip_does_not_zero_the_equity():
+    result = run_backtest(
+        _rows([10.0, 10.0, 1e18, 10.0, 10.0]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
+    assert result["benchmark_buy_hold_pct"] == pytest.approx(0.0, abs=1e-9)
+
+
 def test_newer_secondary_close_counts_as_primary_missing():
     from yanzhi_gateway.adapters.history_adapter import _compare_history
 
