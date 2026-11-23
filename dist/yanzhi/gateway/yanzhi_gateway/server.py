@@ -204,24 +204,21 @@ def _history_cache_crossed_close(
 ) -> bool:
     """True when a history cache was written before a close that has since passed.
 
-    A 14:50 fetch legitimately ends at yesterday; after 15:05 the same payload is
-    no longer the latest close, even though its TTL has not expired.
+    Before 15:30 history legitimately ends at the previous close; after the
+    settlement buffer, a payload written earlier may predate the final print.
     """
     current = now or datetime.now(CST)
-    if current.weekday() >= 5 or (current.hour, current.minute) < (15, 5):
+    if current.weekday() >= 5 or (current.hour, current.minute) < (15, 30):
+        # Before settlement, history legitimately ends at the previous close.
         return False
     fetched = str(payload.get("fetched_at") or "")
     try:
         fetched_at = datetime.fromisoformat(fetched).astimezone(CST)
     except ValueError:
         return False
+    # After settlement, a cache written before 15:30 may predate the final
+    # publication; refresh once, then trust caches written at/after 15:30.
     settle = current.replace(hour=15, minute=30, second=0, microsecond=0)
-    if current < settle:
-        # Sources publish at different moments; never serve a pre-close cache
-        # during the settlement window.
-        return True
-    # A cache written before 15:30 may predate the final publication; refresh
-    # once after settlement, then trust caches written at/after 15:30.
     return fetched_at < settle
 
 
@@ -879,6 +876,8 @@ def run_backtest(
     # the history fetch and the derived result across two manifests.
     rid = run_id or _manifest_for("").run_id
     try:
+        if any(isinstance(v, bool) for v in (fast, slow, days, fee_bps)):
+            raise ValueError("fast/slow/days/fee_bps 必须是数字，不接受布尔值")
         sec = resolve_symbol(symbol)
         if strategy not in {"buy_hold", "ma_cross"}:
             raise ValueError("strategy 只支持 buy_hold / ma_cross")
@@ -1120,6 +1119,34 @@ def reset_run_manifest() -> dict[str, Any]:
     """开始一次新的运行：生成独立清单与 run_id；后续工具调用请把它传回 run_id。"""
     manifest = _start_run()
     return {"ok": True, "run_id": manifest.run_id}
+
+
+def _install_call_tool_recorder() -> None:
+    """Record argument-validation failures, which happen before the tool body.
+
+    Without this, a typo like `fee_bp` is rejected by the SDK but the run
+    manifest still looks complete.
+    """
+    manager = mcp._tool_manager
+    original = manager.call_tool
+
+    async def recorded(name, arguments, context, convert_result=False):
+        try:
+            return await original(
+                name, arguments, context, convert_result=convert_result
+            )
+        except Exception:
+            run_id = str((arguments or {}).get("run_id") or "")
+            with _run_lock:
+                _manifest_for(run_id).record_error(
+                    name, _json_safe(arguments or {}), "INVALID_ARGUMENTS"
+                )
+            raise
+
+    manager.call_tool = recorded
+
+
+_install_call_tool_recorder()
 
 
 def main() -> None:

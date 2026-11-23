@@ -560,6 +560,36 @@ def test_evicted_run_is_not_reported_complete():
     assert "run_evicted_or_unknown" in manifest["problems"]
 
 
+def test_boolean_numeric_parameters_are_rejected():
+    from yanzhi_gateway import server as srv
+
+    result = srv.run_backtest("600519", strategy="buy_hold", days=5, fee_bps=False)
+    assert "error" in result
+    assert "布尔" in result["error"]
+
+
+def test_mcp_validation_failure_is_recorded():
+    import asyncio
+
+    from yanzhi_gateway import server as srv
+
+    run_id = srv.reset_run_manifest()["run_id"]
+    tool = srv.mcp._tool_manager.get_tool("run_backtest")
+    try:
+        asyncio.run(
+            srv.mcp._tool_manager.call_tool(
+                "run_backtest",
+                {"symbol": "600519.SH", "fee_bp": 200, "run_id": run_id},
+                None,
+            )
+        )
+    except Exception:
+        pass
+    manifest = srv.get_run_manifest(expected_run_id=run_id, symbol="600519")
+    assert manifest["failures"] == 1
+    assert manifest["complete"] is False
+
+
 def test_non_finite_fee_error_is_strict_json_in_archive(monkeypatch, tmp_path):
     import json
 

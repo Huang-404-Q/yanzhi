@@ -1,0 +1,1 @@
+- **P1 参数类型被静默改写**。输入为 fixture 模式下的 MCP `run_backtest(symbol="600519.SH", strategy="buy_hold", days=5, fee_bps=false)`。期望报手续费类型错误。实际宽松校验把 `false` 转为 `0.0`，工具成功返回零手续费回测，`total_return_pct=1.127`。位置 `gateway/yanzhi_gateway/server.py:24–28, 868–889`。

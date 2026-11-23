@@ -113,6 +113,14 @@ def test_constant_huge_prices_do_not_overflow_ma():
     assert result["metrics"]["trades"] == 0
 
 
+def test_two_huge_but_different_returns_keep_a_finite_sharpe():
+    result = run_backtest(
+        _rows([5e-309, 0.85, 1.496e308]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["sharpe"] is not None
+    assert math.isfinite(result["metrics"]["sharpe"])
+
+
 def test_huge_daily_return_does_not_flip_sharpe_sign():
     result = run_backtest(
         _rows([1.0, 1.0, 1e308, 1.0, 1.0]), strategy="buy_hold", fee_bps=0
@@ -572,8 +580,11 @@ def test_future_and_intraday_rows_are_dropped():
         {"date": "2026-11-24", "close": 12.0},
     ]
     intraday = datetime(2026, 11, 23, 14, 0, tzinfo=CST)
-    after_close = datetime(2026, 11, 23, 15, 10, tzinfo=CST)
+    near_close = datetime(2026, 11, 23, 15, 10, tzinfo=CST)
+    after_close = datetime(2026, 11, 23, 15, 35, tzinfo=CST)
     assert [r["date"] for r in _drop_partial_today(rows, intraday)][-1] == "2026-11-20"
+    # 15:10 is inside the settlement buffer: today's row is still not trusted.
+    assert [r["date"] for r in _drop_partial_today(rows, near_close)][-1] == "2026-11-20"
     kept = [r["date"] for r in _drop_partial_today(rows, after_close)]
     assert kept == [
         "2026-11-16",
@@ -593,7 +604,7 @@ def test_intraday_bar_is_not_treated_as_a_close():
 
     rows = [{"date": "2026-11-19", "close": 10.0}, {"date": "2026-11-23", "close": 8.0}]
     intraday = datetime(2026, 11, 23, 10, 30, tzinfo=CST)
-    after_close = datetime(2026, 11, 23, 15, 30, tzinfo=CST)
+    after_close = datetime(2026, 11, 23, 15, 35, tzinfo=CST)
     assert _drop_partial_today(rows, intraday)[-1]["date"] == "2026-11-19"
     assert _drop_partial_today(rows, after_close)[-1]["date"] == "2026-11-23"
     # Drop before taking the last N: six rows with today's partial bar must
@@ -614,7 +625,7 @@ def test_history_cache_written_before_close_is_not_reused_after_it():
     from yanzhi_gateway.provenance import CST
 
     payload = {"fetched_at": "2026-11-23T14:50:00+08:00"}
-    assert srv._history_cache_crossed_close(
+    assert not srv._history_cache_crossed_close(
         payload, datetime(2026, 11, 23, 15, 10, tzinfo=CST)
     )
     assert not srv._history_cache_crossed_close(
@@ -625,7 +636,7 @@ def test_history_cache_written_before_close_is_not_reused_after_it():
     )
     # Settlement window: a 15:06 cache must not serve at 15:10 after sources update.
     early = {"fetched_at": "2026-11-23T15:06:00+08:00"}
-    assert srv._history_cache_crossed_close(
+    assert not srv._history_cache_crossed_close(
         early, datetime(2026, 11, 23, 15, 10, tzinfo=CST)
     )
     # After 15:30, caches written before 15:30 are refreshed once; later ones stay.

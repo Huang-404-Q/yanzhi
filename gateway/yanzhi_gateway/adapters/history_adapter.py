@@ -207,7 +207,9 @@ def _drop_partial_today(rows: list[dict], now: datetime | None = None) -> list[d
     today = current.date().isoformat()
     # Future-dated rows are never valid, whatever the time of day.
     rows = [row for row in rows if str(row.get("date") or "") <= today]
-    if (current.hour, current.minute) < (15, 5):
+    # Data captured near the close can still be an intraday sample; only trust
+    # today's row after a 15:30 settlement buffer.
+    if (current.hour, current.minute) < (15, 30):
         rows = [row for row in rows if str(row.get("date") or "") != today]
     return rows
 

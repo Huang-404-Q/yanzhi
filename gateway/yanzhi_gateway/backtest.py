@@ -13,7 +13,6 @@ No look-ahead: a position taken at close i only earns returns after close i.
 from __future__ import annotations
 
 import math
-import sys
 from typing import Any
 
 STRATEGIES = ("buy_hold", "ma_cross")
@@ -101,7 +100,8 @@ def run_backtest(
     fee = fee_bps / 10_000
     trades: list[dict[str, Any]] = []
     log_equity = 0.0
-    daily_returns: list[float] = []
+    daily_returns: list[float | None] = []
+    daily_logs: list[float] = []
     held_intervals = 0
     entry_date = entry_price = None
 
@@ -118,14 +118,6 @@ def run_backtest(
             return None
         return result if math.isfinite(result) else None
 
-    def daily_return(delta: float) -> float:
-        # For Sharpe only: a segment too large for a float is capped at the
-        # largest finite value so one unrepresentable up-move cannot flip the
-        # sign by being silently dropped.
-        value = expm1_or_none(delta)
-        if value is None:
-            return sys.float_info.max if delta > 0 else -1.0
-        return value
 
     def pct(value: float | None) -> float | None:
         if value is None:
@@ -197,7 +189,9 @@ def run_backtest(
         # The first sample is measured from initial capital, so an entry fee
         # paid at the first close is part of the return series (and Sharpe),
         # not hidden by taking the post-fee equity as the starting mark.
-        daily_returns.append(daily_return(log_equity - prev_log))
+        delta = log_equity - prev_log
+        daily_returns.append(expm1_or_none(delta))
+        daily_logs.append(delta)
         prev_log = log_equity
         log_marks.append(log_equity)
 
@@ -211,14 +205,25 @@ def run_backtest(
     for mark in log_marks:
         peak_log = max(peak_log, mark)
         max_dd = min(max_dd, math.expm1(mark - peak_log))
-    scale = max((abs(r) for r in daily_returns), default=0.0)
     sharpe = None
-    if len(daily_returns) >= 2 and scale > 0 and math.isfinite(scale):
-        scaled = [r / scale for r in daily_returns]
+    if daily_logs and max(daily_logs) > 709.7:
+        # At least one simple return is not representable. Compare segments in
+        # a common exponent space instead of capping them to the same value.
+        max_log = max(daily_logs)
+        scaled = [math.exp(delta - max_log) for delta in daily_logs]
         mean_s = sum(scaled) / len(scaled)
         var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
-        if var_s > 1e-24:
+        if len(scaled) >= 2 and var_s > 1e-24:
             sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
+    else:
+        finite_returns = [r for r in daily_returns if r is not None]
+        scale = max((abs(r) for r in finite_returns), default=0.0)
+        if len(finite_returns) >= 2 and scale > 0 and math.isfinite(scale):
+            scaled = [r / scale for r in finite_returns]
+            mean_s = sum(scaled) / len(scaled)
+            var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
+            if var_s > 1e-24:
+                sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
     benchmark = expm1_or_none(math.log(closes[-1]) - math.log(closes[0]))
 
