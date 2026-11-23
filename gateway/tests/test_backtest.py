@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+import pytest
+
+from yanzhi_gateway.backtest import run_backtest
+
+
+def _rows(closes):
+    return [{"date": f"2026-01-{i + 1:02d}", "close": c} for i, c in enumerate(closes)]
+
+
+def test_buy_hold_metrics():
+    result = run_backtest(_rows([100, 110, 121]), strategy="buy_hold", fee_bps=0)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(21.0)
+    assert result["metrics"]["exposure_pct"] == pytest.approx(100.0)
+    assert result["benchmark_buy_hold_pct"] == pytest.approx(21.0)
+    assert result["metrics"]["trades"] == 1
+    # Two real +10% daily returns have zero dispersion: no Sharpe, not 22.45.
+    assert result["metrics"]["sharpe"] is None
+
+
+def test_ma_cross_execution_day_earns_nothing():
+    # Signal turns on at the 20 close; execution is the NEXT close (30), so the
+    # 20→30 move before the trade must not be credited.
+    result = run_backtest(_rows([10, 10, 10, 20, 30]), strategy="ma_cross", fast=2, slow=3, fee_bps=0)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+    assert result["metrics"]["exposure_pct"] == pytest.approx(0.0)
+    assert result["benchmark_buy_hold_pct"] == pytest.approx(200.0)
+
+
+def test_ma_cross_round_trip_uses_execution_prices():
+    # Buy at close 30, sell at close 5: 0.3333 * 0.5 - 1 = -83.3333%.
+    result = run_backtest(
+        _rows([10, 10, 10, 20, 30, 10, 5]), strategy="ma_cross", fast=2, slow=3, fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-83.3333, abs=1e-4)
+
+
+def test_fee_is_charged_on_traded_notional():
+    # 100 bps per side on an all-in trade: 0.99 * 0.5 * 1.5 * 0.99 - 1.
+    result = run_backtest(
+        _rows([10, 10, 10, 20, 20, 10, 15]), strategy="ma_cross", fast=2, slow=3, fee_bps=100
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-26.4925, abs=1e-4)
+    closed = [trade for trade in result["trades_detail"] if not trade.get("open")]
+    assert closed[-1]["ret_pct"] == pytest.approx(-25.0)
+    assert closed[-1]["net_ret_pct"] == pytest.approx(-26.4925, abs=1e-4)
+
+
+def test_missing_close_is_rejected_not_compressed():
+    rows = _rows([10, 10, 10, 20, 30])
+    rows[3]["close"] = None
+    with pytest.raises(ValueError, match="缺失"):
+        run_backtest(rows, strategy="ma_cross", fast=2, slow=3, fee_bps=0)
+
+
+def test_rejects_bad_input():
+    with pytest.raises(ValueError):
+        run_backtest(_rows([1, 2, 3]), strategy="ma_cross", fast=3, slow=2)
+    with pytest.raises(ValueError):
+        run_backtest(_rows([1, 2, 3]), strategy="ma_cross", fast=2, slow=10)
+    with pytest.raises(ValueError):
+        run_backtest(_rows([1, 2]), strategy="buy_hold")
+
+
+def test_gateway_refuses_short_window(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.fixture import FixtureAdapter
+    from yanzhi_gateway.cache import SqliteCache
+
+    monkeypatch.setattr(srv, "_history_adapter", FixtureAdapter())
+    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+    result = srv.run_backtest("600519", strategy="ma_cross", fast=20, slow=60, days=20)
+    assert "error" in result
+    assert "窗口过短" in result["error"]
+    assert "不会自动扩大" in result["error"]
+
+
+def test_fixture_env_routes_history(monkeypatch):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.fixture import FixtureAdapter
+
+    monkeypatch.setattr(srv, "_history_adapter", None)
+    monkeypatch.setenv("YANZHI_ADAPTER", "fixture")
+    assert isinstance(srv._history_source(), FixtureAdapter)
+
+
+def test_history_identity_needs_a_close_comparison():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": "2026-01-05", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+        {"date": "2026-01-06", "close": 11.0, "volume": 110.0, "amount": 1100.0},
+    ]
+    # Sina answers the same dates but with no closes; one volume match must not
+    # be treated as identity evidence.
+    sina = [
+        {"date": "2026-01-05", "close": None, "volume": 100.0, "amount": None},
+        {"date": "2026-01-06", "close": None, "volume": 110.0, "amount": None},
+    ]
+    cross = _compare_history(em, sina)
+    assert cross["status"] == "partial"
+    assert cross["price_checked"] == 0
+    assert "收盘价" in cross["reason"]

@@ -8,7 +8,7 @@
 
 - **数字可溯源**：每个数字都来自工具调用，带来源、接口、数据时间与字段口径；模型不许凭记忆写数字。
 - **数据可复现、校验可追溯**：每次运行给出两个摘要——`data_digest` 覆盖数据与参数，`evidence_digest` 额外覆盖交叉校验、降级与过期状态。模型自己的回答不在摘要范围内。
-- **一份插件多端复用**：同一套 `skills/`；Claude Code 已验证，Codex 为实验性、尚未实机验证。
+- **一份插件多端复用**：同一套 `skills/`；Claude Code 已验证，Codex 为实验性、但已完成实机安装与一次真实 MCP 取数验证。
 
 ## 当前状态
 
@@ -19,17 +19,17 @@
 - **双源校验**：行情逐字段比对；财报只比较口径完全一致的 5 个指标（EPS/加权 ROE/毛利率/净利率/资产负债率），口径不同会明确跳过而不是假装一致。新浪财报回包没有证券代码，**不计入财报双源证据**，只在主源失败时作为明确标注的兜底；配置 `YANZHI_TUSHARE_TOKEN` 后，tushare 只取 `report_type=1`（合并报表），带证券身份，可作为可验证的第二财报源，比较营收、归母净利润、毛利率、净利率与资产负债率
 - **自动故障转移**：主源（东财）限流或失败时切到腾讯/新浪/巨潮，并强制标注 `degraded` 与原因
 - **证券身份校验**：保留显式交易所，拒绝 B 股与错配的指数代码，并核对返回报文里的代码市场
-- **六个 skill**：公司速览、财报解读、静态估值、公告事件雷达、持仓复盘、价格风险扫描
+- **七个 skill**：公司速览、财报解读、静态估值、公告事件雷达、持仓复盘、价格风险扫描、日线策略回测
 - **HTML 研报**：自包含单文件，含分模块状态、数据出处、校验明细、演示/降级标识、双摘要
 - 降级策略：全部实时源失败时回退到 stale cache（按数据类型设上限），并标注过期秒数
-- 63 个单元/集成测试通过；MCP stdio 握手与 `tools/list` 已验证
+- 74 个单元/集成测试通过；MCP stdio 握手与 `tools/list` 已验证
 
-**尚未实现**：回测、Codex 端实际安装验证、分析级重放（保存模型回答与提示词）。
+**尚未实现**：分析级重放（保存模型回答与提示词）、单次分析成本实测。
 
 ## 质量与审查
 
-- **7 轮 × 8 个独立审查进程 = 56 次复核**（Codex CLI，干净上下文，只读仓库），覆盖工程、产品、安全、金融口径、可复现、UX、打包跨端、对抗故障。
-- 最终 52 项测试通过；最后一轮 8/8 确认 **0 P0**。
+- **基础工程 7 轮 × 8 个独立审查进程 = 56 次复核**（Codex CLI，干净上下文，只读仓库），覆盖工程、产品、安全、金融口径、可复现、UX、打包跨端、对抗故障；之后每个 skill 再独立跑多轮审查。回测 skill 的首轮 8 个进程中有 7 份有效报告（1 个进程因 tree-sitter 内存分配失败未产出），可复现 P1 已修复并补了回归测试。
+- 74 项测试通过（含回测执行时点、手续费基数、夏普、窗口与身份回归）；基础工程最后一轮 8/8 确认 **0 P0**。
 - 逐条修复记录、残余 P1 与已知限制：[reviews/FIXES.md](reviews/FIXES.md)；原始审查报告在 `reviews/round{1..7}-*.md`。
 
 ## 安装
@@ -52,14 +52,18 @@ claude plugin install yanzhi@yanzhi
 
 只有仓库发布到 GitHub 后，才能用 `owner/repo` 形式；当前文档只保证本地安装。
 
-### Codex（实验性，尚未实机验证）
+### Codex（实验性，已做基础实机验证）
 
 ```bash
+python scripts/build_plugin.py
 codex plugin marketplace add "$PWD"
-# 然后在 Codex 中执行 /plugins 选择 yanzhi
+codex plugin add yanzhi@yanzhi
+python scripts/install_codex_mcp.py
 ```
 
-Codex 的 MCP 根变量是 `${PLUGIN_ROOT}`，与 Claude 的 `${CLAUDE_PLUGIN_ROOT}` 不同。仓库已在 `.codex-plugin/plugin.json` 中绑定 [.codex-plugin/mcp.json](.codex-plugin/mcp.json)；若仍未能挂载，把该文件 `--project` 后的路径改为**实际安装副本**里 `gateway` 的绝对路径，不要修改根 `.mcp.json`（那是 Claude 的）。Codex 端整体尚未实机验证，请把报错附到 issue。
+**Codex 0.170 实测发现**：它从 `config.toml` 加载 MCP，不读插件清单里的 MCP 配置。因此插件安装后还需要 `install_codex_mcp.py` 写入 `[mcp_servers.yanzhi-data]`。已验证 `get_quote("600519.SH")` 返回“贵州茅台 1439”（需 `codex exec --approve-for-me` 允许 MCP 工具调用）。
+
+Codex 的 MCP 根变量是 `${PLUGIN_ROOT}`，与 Claude 的 `${CLAUDE_PLUGIN_ROOT}` 不同。仓库已在 `.codex-plugin/plugin.json` 中绑定 [.codex-plugin/mcp.json](.codex-plugin/mcp.json)；若仍未能挂载，把该文件 `--project` 后的路径改为**实际安装副本**里 `gateway` 的绝对路径，不要修改根 `.mcp.json`（那是 Claude 的）。已验证安装、注册与一次 `get_quote` 调用；完整 skill 流程尚未在 Codex 端逐条走查，请把报错附到 issue。
 
 ### 依赖
 
@@ -85,6 +89,7 @@ MCP 启动使用 `uv run --locked`，不会在运行时改写锁文件；首次�
 /yanzhi:catalysts 600519
 /yanzhi:risk 600519
 /yanzhi:portfolio 600519 100 1500
+/yanzhi:backtest 600519 ma_cross 20 60 500 5
 /yanzhi:report 600519
 ```
 
@@ -126,6 +131,7 @@ uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 
 ```
 
 - `content_hash` 只覆盖数据、来源、代码、数据时间；抓取时间与缓存冷热不参与。
+- `export_run_archive(run_id)` 把该次运行的工具返回、证据与 manifest 导出为 JSON，供事后审计/复算；不含模型回答与提示词。
 - `get_run_manifest` 返回两个摘要：
   - `data_digest`：同样的数据与参数、无论调用顺序或缓存状态，应得到同一值。
   - `evidence_digest`：追溯本次取数与字段比对记录（范围、冲突值、次源及时点、降级/过期）。它不是审计意见，**也不保证跨时间稳定**；跨运行比较数据请用 `data_digest`。
@@ -141,8 +147,10 @@ skills/valuation/SKILL.md                         静态 PE/PB/盈利收益率�
 skills/catalyst-radar/SKILL.md                    公告事件时间线
 skills/portfolio-review/SKILL.md                  持仓复盘
 skills/risk-scan/SKILL.md                         波动率/回撤/区间收益
+skills/strategy-backtest/SKILL.md                 日线回测与执行假设
 commands/stock.md · earnings.md · valuation.md    快捷命令
 commands/catalysts.md · risk.md · portfolio.md    快捷命令
+commands/backtest.md                              /backtest 快捷命令
 .mcp.json                                         只挂一个数据网关
 gateway/                                          Python 数据网关
   adapters/akshare_adapter.py                     东财（主源：行情/公司/财报）
@@ -153,6 +161,7 @@ gateway/                                          Python 数据网关
   adapters/multi.py                               故障转移 + 交叉校验
   adapters/fixture.py                             离线测试与演示
   crosscheck.py                                   行情/财报字段级一致性比对
+  backtest.py                                     纯函数回测引擎（执行时点/费用/指标）
   report.py                                       自包含 HTML 研报生成器
   provenance.py                                   溯源与 run manifest
   cache.py                                        SQLite TTL 缓存
@@ -205,7 +214,8 @@ uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
 - tushare 是日频数据，`as_of` 为交易日期；跨日比较会被拒绝（`as_of_mismatch`）。tushare SDK 当前使用 HTTP 端点并把 token 放在请求体，若网络环境不可信，请谨慎启用；本网关不会调用 `ts.set_token()` 写 `~/tk.csv`。
 - `fixture` 适配器的数字是演示数据；报告、聊天回答和文件名都会带「演示」标识。
 - **覆盖范围是 A 股股票**：B 股、指数（如 `SH000001`）、港股/美股会被明确拒绝，不会悄悄换成另一只证券。
-- `.mcp.json` 使用 `${CLAUDE_PLUGIN_ROOT}`，Claude Code 可用；Codex 的插件根变量尚未实测。
+- **回测是日线、全仓、仅收盘成交的简化模型**：信号在收盘计算、下一交易日收盘执行；成交日只计成交后的涨跌；每次仓位变化按成交时净值收 `fee_bps`；使用未复权收盘价，**不计分红、拆股、滑点、停牌与涨跌停无法成交**。窗口内出现缺失收盘价时直接报错，不会剔除后压缩成一日收益。`days` 不会被自动放大：`ma_cross` 要求 `days > slow + 1`。
+- `.mcp.json` 使用 `${CLAUDE_PLUGIN_ROOT}`，Claude Code 可用；Codex 0.170 不读插件清单中的 MCP，需用 `scripts/install_codex_mcp.py` 写入 `config.toml`。
 - 「单次深度分析 < ¥1」是目标值，尚未做成本实测；当前只实现了缓存与按需取数。
 - **运行清单是进程级的**：同一网关进程里并发发起多次分析，`run_id` 仍可能交错；MCP stdio 通常串行执行，但不做硬保证。需要严格隔离时，请每次分析使用独立的网关进程。
 - 本地 SQLite 缓存未做内容签名；拿到本机文件的人可以篡改缓存。报告会展示来源与内容哈希，但无法证明本机缓存未被改动。

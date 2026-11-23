@@ -77,8 +77,10 @@ def evidence_hash(provenance: dict[str, Any]) -> str:
         "as_of": provenance.get("as_of"),
         "degraded": bool(provenance.get("degraded")),
         "stale": provenance.get("cache_state") == "stale",
+        # Unknown identity is not verified identity: a missing flag must never
+        # be hashed as if the data's security had been checked.
         "identity_verified": bool(
-            (provenance.get("fields") or {}).get("identity_verified", True)
+            (provenance.get("fields") or {}).get("identity_verified", False)
         ),
         "cross_check": {
             "status": cross.get("status"),

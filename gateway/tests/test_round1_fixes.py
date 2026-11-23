@@ -300,6 +300,7 @@ def test_manifest_reports_run_consistency(monkeypatch, tmp_path):
 def test_evidence_digest_includes_identity_flag():
     a = _env("600519", {"price": 100.0})
     b = _env("600519", {"price": 100.0})
+    a["provenance"]["fields"]["identity_verified"] = True
     b["provenance"]["fields"]["identity_verified"] = False
     m1, m2 = RunManifest(), RunManifest()
     m1.record("get_financials", {"symbol": "600519.SH"}, a)
@@ -497,6 +498,38 @@ def test_announcements_drop_unidentified_rows_and_flag_truncation(monkeypatch):
     assert all(item["title"] != "他司公告" for item in result.data["items"])
     assert result.data["truncated"] is True
     assert result.data["total_items"] == rows
+
+
+def test_backtest_tool_uses_fixture_history(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    result = srv.run_backtest("600519", strategy="buy_hold", days=10)
+    assert result["data"]["metrics"]["total_return_pct"] is not None
+    assert result["data"]["window"]["observations"] == 10
+    assert result["provenance"]["source"] == "derived"
+    # Demo data must never claim verified identity or untagged results.
+    assert result["data"]["demo"] is True
+    assert result["data"]["history_identity_verified"] is False
+    assert "演示" in result["provenance"]["degraded_reason"]
+    assert result["provenance"]["fields"]["identity_verified"] is False
+
+
+def test_export_run_archive_writes_calls(monkeypatch, tmp_path):
+    import json
+
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    run_id = srv.reset_run_manifest()["run_id"]
+    srv.get_quote("600519", run_id=run_id)
+    exported = srv.export_run_archive(run_id, str(tmp_path))
+    path = exported["path"]
+    payload = json.loads(open(path, encoding="utf-8").read())
+    assert payload["run_id"] == run_id
+    assert payload["calls"][0]["tool"] == "get_quote"
+    assert payload["manifest"]["tool_calls"] == 1
+    assert "模型回答" in payload["note"]
 
 
 def test_cache_key_includes_schema_version():

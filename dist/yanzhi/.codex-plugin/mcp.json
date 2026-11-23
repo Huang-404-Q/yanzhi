@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "yanzhi-data": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "--project",
+        "${PLUGIN_ROOT}/gateway",
+        "--extra",
+        "akshare",
+        "yanzhi-gateway"
+      ],
+      "env": {
+        "YANZHI_ADAPTER": "auto"
+      }
+    }
+  }
+}

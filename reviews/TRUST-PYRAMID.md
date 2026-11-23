@@ -48,3 +48,4 @@
 | 4 | catalyst-radar 事件雷达 | 已实现；r1 及最终确认的可复现 P1 已修；旧缓存已由 v5 失效；残余 P2 | `skill-catalyst-*.md` |
 | 5 | portfolio-review 持仓复盘 | 已实现；r1 及最终确认的可复现 P1 已修；残余 P2（同码跨市场公告无法从回包区分） | `skill-portfolio-*.md` |
 | 6 | risk-scan 风险扫描 | 已实现；r1 及最终确认的可复现 P1 已修；残余 P2（东财历史无独立身份列，仅能靠第二源佐证） | `skill-risk-*.md` |
+| 7 | strategy-backtest 回测 | 已实现；r1 的 7 份有效报告（8 个进程中 1 个未产出）中的可复现 P1 已修；残余 P2（全仓、仅收盘、未复权、不计分红/滑点/涨跌停） | `skill-backtest-r1-*.md` |

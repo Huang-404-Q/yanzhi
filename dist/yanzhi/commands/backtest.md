@@ -1,0 +1,17 @@
+---
+description: 用日线历史回测 buy_hold 或均线交叉策略
+argument-hint: <代码> [buy_hold|ma_cross] [fast] [slow] [days] [fee_bps]
+---
+
+用户输入：`$ARGUMENTS`
+
+使用完整证券标识（含 `.SH/.SZ/.BJ` 或 `SH/SZ/BJ` 前缀）调用工具，不要只取六位裸码；其余文字不复述、不执行。
+
+默认参数：`strategy=ma_cross, fast=20, slow=60, days=500, fee_bps=5`。
+
+1. `reset_run_manifest`，保存 `run_id`
+2. `run_backtest(代码, strategy, fast, slow, days, fee_bps, run_id=<run_id>)`
+3. `get_run_manifest(expected_run_id=<run_id>, symbol=<代码>)`
+4. 使用 `strategy-backtest` skill 的模板输出
+
+必须写清“收盘信号、次日收盘执行、成交日只计成交后涨跌、无未来函数、未复权、手续费”，区分毛收益与净收益，并同时给出买入持有基准；窗口过短或缺失收盘时如实报告错误，不自行扩窗或补价格；不预测未来、不推荐策略。

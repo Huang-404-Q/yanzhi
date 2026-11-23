@@ -55,10 +55,13 @@ class HistoryAdapter(DataAdapter):
                 cross_check["secondary_as_of"] = sina_rows[-1]["date"]
 
         # Eastmoney's 股票代码 column is filled from the request by AKShare, so it
-        # cannot prove identity by itself. Only an agreeing second source can.
+        # cannot prove identity by itself. Only an agreeing second source can —
+        # and only a checked CLOSE price proves it; a matching volume alone can
+        # coincide across suspended/empty rows and must not count as identity.
         identity_verified = (
             cross_check.get("status") in {"ok", "partial"}
             and not cross_check.get("conflicts")
+            and int(cross_check.get("price_checked") or 0) >= 1
         )
         if not identity_verified:
             degraded = True
@@ -204,6 +207,8 @@ def _scale(value, factor: float):
 def _compare_history(em: list[dict], sina: list[dict]) -> dict:
     by_date = {row["date"]: row for row in sina}
     checked, conflicts, missing = [], [], []
+    price_checked = 0
+    flow_checked = 0
     for row in em:
         other = by_date.get(row["date"])
         if not other:
@@ -215,6 +220,10 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
                 continue
             key = f"{field}@{row['date']}"
             checked.append(key)
+            if field == "close":
+                price_checked += 1
+            else:
+                flow_checked += 1
             diff = abs(float(a) - float(b)) / max(abs(float(a)), abs(float(b)), 1e-9)
             if diff > tol:
                 conflicts.append(
@@ -226,10 +235,25 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
                         "tolerance_pct": round(tol * 100, 2),
                     }
                 )
+    reason = ""
     if conflicts:
         status = "conflict"
-    elif checked:
+    elif price_checked:
         status = "partial" if missing else "ok"
+    elif checked:
+        # Volumes/amounts may match while every close is absent on one side;
+        # that is not price identity evidence.
+        status = "partial"
+        reason = "两源重叠日期没有可比的收盘价，仅核对到成交量/成交额"
     else:
         status = "no_overlap"
-    return {"status": status, "checked": checked, "conflicts": conflicts, "missing": missing}
+        reason = "两源没有可比的同日收盘价"
+    return {
+        "status": status,
+        "reason": reason,
+        "checked": checked,
+        "price_checked": price_checked,
+        "flow_checked": flow_checked,
+        "conflicts": conflicts,
+        "missing": missing,
+    }

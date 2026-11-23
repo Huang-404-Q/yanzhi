@@ -1,0 +1,14 @@
+{
+  "name": "yanzhi",
+  "plugins": [
+    {
+      "name": "yanzhi",
+      "description": "Traceable, reproducible A-share research assistant",
+      "version": "0.1.0",
+      "source": {
+        "source": "local",
+        "path": "./dist/yanzhi"
+      }
+    }
+  ]
+}

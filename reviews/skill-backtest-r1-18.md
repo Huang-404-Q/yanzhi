@@ -1,0 +1,6 @@
+- **P1｜次日收盘成交的仓位提前计盈亏。** `ma_cross(fast=2, slow=3, fee_bps=0)` 输入收盘价 `[10,10,10,20,30]`，第 5 日以 30 入场却计入 20→30 的涨幅，返回 `+50%`，应为 `0%`。退出日也提前撤掉旧仓位。现有测试用 `20→20` 掩盖了错误。见 `gateway/yanzhi_gateway/backtest.py:50,63,71–92`、`gateway/tests/test_backtest.py:20–26`。
+- **P1｜回测静默扩大用户指定的窗口。** `/backtest 600519.SH ma_cross 20 60 20 5` 应按技能约定报告窗口过短，网关实际请求并回测 70 根日线（历史数据充足时）。见 `commands/backtest.md:3,12–15`、`skills/strategy-backtest/SKILL.md:15`、`gateway/yanzhi_gateway/server.py:701–719`。
+- **P1｜离线模式的回测仍走线上历史源。** 以 `YANZHI_ADAPTER=fixture` 启动并使用空缓存，调用 `run_backtest('600519.SH', strategy='buy_hold', days=10)` 仍走东财和新浪历史适配器，断网时拿不到演示回测。见 `README.md:187–191`、`gateway/yanzhi_gateway/server.py:67–69,319–329,701–705`。
+- **P1｜夏普把零号占位当成真实日收益。** `buy_hold`、零手续费、收盘价 `[100,110,121]` 的两段日收益均为 `10%`，波动为零，夏普应为空。代码把首根占位 `0%` 纳入均值与方差，返回 `22.4499`。见 `gateway/yanzhi_gateway/backtest.py:50,90–91,113–116,128`。
+- **P1｜收益字段的溯源公式与返回单位不一致。** `buy_hold`、零手续费、收盘价 `[100,110,121]` 返回 `total_return_pct=21.0`，公开公式却给出 `0.21`。年化公式也漏写 `×100`，且应以两段收益区间为指数分母。见 `gateway/yanzhi_gateway/server.py:739–742`、`gateway/yanzhi_gateway/backtest.py:106–108,124–128`。
+- **P1｜交易与基准毛收益被当作与策略净收益同口径展示。** `buy_hold` 输入 `[100,101,101]`、`fee_bps=200`，工具返回策略 `−1.02%`、基准与未平仓交易均为 `+1%`，模板把三者都标成收益并统一声明手续费，未说明后两项未扣费。见 `gateway/yanzhi_gateway/backtest.py:64–75,90–103,118–133`、`skills/strategy-backtest/SKILL.md:37–49,51–55`。

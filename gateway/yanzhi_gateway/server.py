@@ -16,6 +16,7 @@ from mcp.server.mcpserver import MCPServer
 from .adapters.announcement_adapter import AnnouncementAdapter
 from .adapters.base import AdapterError, AdapterResult
 from .adapters.history_adapter import HistoryAdapter
+from .backtest import run_backtest as compute_backtest
 from .cache import SqliteCache
 from .provenance import Provenance, RunManifest, make_envelope, now_cst
 from .registry import get_adapter
@@ -25,6 +26,7 @@ mcp = MCPServer("yanzhi-data")
 
 _cache = SqliteCache()
 _manifests: dict[str, RunManifest] = {}
+_run_payloads: dict[str, list[dict[str, Any]]] = {}
 _current_run_id = ""
 
 
@@ -37,7 +39,15 @@ def _start_run() -> RunManifest:
     if len(_manifests) > 20:
         for old in list(_manifests)[: len(_manifests) - 20]:
             _manifests.pop(old, None)
+            _run_payloads.pop(old, None)
     return manifest
+
+
+def _record_payload(run_id: str, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
+    rid = run_id or _current_run_id
+    _run_payloads.setdefault(rid, []).append(
+        {"tool": tool, "args": args, "envelope": envelope}
+    )
 
 
 def _manifest_for(run_id: str = "") -> RunManifest:
@@ -56,8 +66,20 @@ def _manifest_for(run_id: str = "") -> RunManifest:
 
 _start_run()
 _adapter = get_adapter()
-_history_adapter = HistoryAdapter()
+# Resolved per call so YANZHI_ADAPTER=fixture actually reaches history/backtest
+# instead of quietly querying live sources. Tests may still inject an adapter.
+_history_adapter: Any = None
 _announcement_adapter = AnnouncementAdapter()
+
+
+def _history_source():
+    if _history_adapter is not None:
+        return _history_adapter
+    if (os.environ.get("YANZHI_ADAPTER") or "auto").lower() == "fixture":
+        from .adapters.fixture import FixtureAdapter
+
+        return FixtureAdapter()
+    return HistoryAdapter()
 
 TTL = {
     "quote": 60,
@@ -73,7 +95,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v5"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v6"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
@@ -226,7 +248,9 @@ def _serve(
         cross_check=payload.get("cross_check") or {},
     )
     envelope = make_envelope(payload["data"], prov)
-    _manifest_for(run_id).record(tool, {"symbol": sec.canonical, **args}, envelope)
+    recorded_args = {"symbol": sec.canonical, **args}
+    _manifest_for(run_id).record(tool, recorded_args, envelope)
+    _record_payload(run_id, tool, recorded_args, envelope)
     return envelope
 
 
@@ -313,7 +337,7 @@ def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any
             "get_history",
             "history",
             sec.canonical,
-            lambda: _history_adapter.get_history(sec.canonical, n),
+            lambda: _history_source().get_history(sec.canonical, n),
             args={"days": n},
             variant=f"d{n}",
             run_id=run_id,
@@ -350,6 +374,7 @@ def _derived_envelope(
     as_of: str,
     formulas: dict[str, str],
     run_id: str,
+    identity_verified: bool = False,
     degraded: bool = False,
     degraded_reason: str = "",
     cache_state: str = "miss",
@@ -363,7 +388,7 @@ def _derived_envelope(
         as_of=as_of,
         fetched_at=now_cst(),
         returned_at=now_cst(),
-        fields={"formulas": formulas},
+        fields={"formulas": formulas, "identity_verified": identity_verified},
         cache_state=cache_state,
         stale_age_s=stale_age_s,
         degraded=degraded,
@@ -374,8 +399,10 @@ def _derived_envelope(
             "reason": "派生指标：核对状态见底层工具",
         },
     )
+    recorded_args = {"symbol": resolve_symbol(symbol).canonical}
     envelope = make_envelope(data, prov)
-    _manifest_for(run_id).record(tool, {"symbol": resolve_symbol(symbol).canonical}, envelope)
+    _manifest_for(run_id).record(tool, recorded_args, envelope)
+    _record_payload(run_id, tool, recorded_args, envelope)
     return envelope
 
 
@@ -656,6 +683,95 @@ def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
         as_of=hprov["as_of"],
         formulas=data["formulas"],
         run_id=run_id,
+        identity_verified=identity_ok,
+        degraded=bool(reasons) or hprov.get("cache_state") == "stale",
+        degraded_reason="；".join(reasons),
+        cache_state=hprov.get("cache_state", "miss"),
+        stale_age_s=float(hprov.get("stale_age_s") or 0),
+        cross_check=hprov.get("cross_check") or None,
+    )
+
+
+@mcp.tool()
+def run_backtest(
+    symbol: str,
+    strategy: str = "ma_cross",
+    fast: int = 20,
+    slow: int = 60,
+    days: int = 500,
+    fee_bps: float = 5.0,
+    run_id: str = "",
+) -> dict[str, Any]:
+    """日线回测：buy_hold 或 ma_cross。信号收盘计算、次日收盘执行，无未来函数。"""
+    try:
+        sec = resolve_symbol(symbol)
+        if strategy not in {"buy_hold", "ma_cross"}:
+            raise ValueError("strategy 只支持 buy_hold / ma_cross")
+        fast = int(fast)
+        slow = int(slow)
+        fee_bps = float(fee_bps)
+        if fee_bps < 0 or fee_bps > 200:
+            raise ValueError("fee_bps 应在 0–200 之间")
+        days = int(days)
+        if days < 5:
+            raise ValueError("days 至少为 5（回测窗口过短）")
+        if strategy == "ma_cross":
+            if slow + 2 > 500:
+                raise ValueError("ma_cross 的 slow 过大，超出 500 日窗口")
+            if days <= slow + 1:
+                raise ValueError(
+                    f"回测窗口过短：ma_cross 需要 days > slow + 1，"
+                    f"当前 days={days}、slow={slow}；不会自动扩大你给的窗口"
+                )
+        n = min(days, 500)
+        history = get_history(sec.canonical, n, run_id=run_id)
+    except (SymbolError, ValueError) as exc:
+        return _error("run_backtest", symbol, {"strategy": strategy}, exc, run_id=run_id)
+    if "error" in history:
+        return _error(
+            "run_backtest", symbol, {"strategy": strategy}, AdapterError(history["error"]), run_id=run_id
+        )
+
+    try:
+        result = compute_backtest(
+            history["data"].get("days", []),
+            strategy=strategy,
+            fast=fast,
+            slow=slow,
+            fee_bps=fee_bps,
+        )
+    except ValueError as exc:
+        return _error("run_backtest", symbol, {"strategy": strategy}, exc, run_id=run_id)
+
+    hprov = history["provenance"]
+    is_demo = hprov.get("source") == "fixture"
+    identity_ok = bool((hprov.get("fields") or {}).get("identity_verified", False)) and not is_demo
+    result["symbol"] = sec.code
+    result["history_identity_verified"] = identity_ok
+    result["demo"] = is_demo
+    reasons = []
+    if is_demo:
+        reasons.append("演示数据（fixture），非真实行情；仅用于流程演示")
+    if hprov.get("degraded"):
+        reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))
+    if not identity_ok and not is_demo:
+        reasons.append("历史身份未独立验证，回测仅作参考")
+    return _derived_envelope(
+        "run_backtest",
+        sec.canonical,
+        result,
+        endpoint="formula:daily_backtest",
+        as_of=hprov["as_of"],
+        formulas={
+            "total_return_pct": "(策略净值末值 − 1) × 100",
+            "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1",
+            "max_drawdown_pct": "min(净值 / 滚动峰值 − 1) × 100",
+            "sharpe": "日收益均值 / 日收益标准差 × √252，无风险利率按 0；不足 2 段或标准差为 0 时为空",
+            "execution": "收盘信号，次日收盘成交；成交日只计成交后的涨跌",
+            "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；交易明细 ret_pct 为毛收益",
+        },
+        run_id=run_id,
+        identity_verified=identity_ok,
         degraded=bool(reasons) or hprov.get("cache_state") == "stale",
         degraded_reason="；".join(reasons),
         cache_state=hprov.get("cache_state", "miss"),
@@ -743,6 +859,41 @@ def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, A
     data["consistent"] = not problems
     data["problems"] = sorted(set(problems))
     return data
+
+
+@mcp.tool()
+def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
+    """导出一次运行的全部工具返回与证据为 JSON，供事后审计/复算。
+
+    不包含宿主模型的回答与提示词（那部分不在网关范围内）。
+    """
+    from pathlib import Path
+
+    rid = run_id or _current_run_id
+    manifest = _manifests.get(rid)
+    if manifest is None:
+        return {"error": "unknown run_id", "run_id": rid}
+    base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "runs"
+    base.mkdir(parents=True, exist_ok=True)
+    path = base / f"{rid}.json"
+    payload = {
+        "run_id": rid,
+        "exported_at": now_cst(),
+        "manifest": manifest.to_dict(),
+        "calls": _run_payloads.get(rid, []),
+        "note": "仅包含网关工具返回与证据；模型回答/提示词不在其中。",
+    }
+    path.write_text(
+        __import__("json").dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return {
+        "path": str(path),
+        "run_id": rid,
+        "tool_calls": len(payload["calls"]),
+        "data_digest": manifest.data_digest(),
+        "evidence_digest": manifest.evidence_digest(),
+    }
 
 
 @mcp.tool()

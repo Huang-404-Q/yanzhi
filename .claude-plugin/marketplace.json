@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "yanzhi",
-      "source": "./",
+      "source": "./dist/yanzhi",
       "description": "Traceable, reproducible A-share research assistant. Every number has a source; every analysis can be re-run.",
       "tags": [
         "finance",

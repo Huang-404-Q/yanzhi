@@ -1,0 +1,34 @@
+{
+  "name": "yanzhi",
+  "version": "0.1.0",
+  "description": "Traceable, reproducible A-share research assistant",
+  "author": {
+    "name": "YanZhi contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "finance",
+    "a-share",
+    "investment-research",
+    "provenance",
+    "reproducible"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "研值 YanZhi",
+    "shortDescription": "可信、可复现的 A 股研究助手",
+    "longDescription": "YanZhi turns Claude Code and Codex into an A-share research assistant where every number is traceable to its source and every analysis can be re-run to the same result.",
+    "developerName": "YanZhi contributors",
+    "category": "Finance",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "帮我看一下 600519 的公司速览",
+      "分析一下这只票最新的财报变化"
+    ],
+    "brandColor": "#0F766E"
+  }
+}

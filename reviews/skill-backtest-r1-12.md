@@ -1,0 +1,6 @@
+- P1 · 成交前计入收益。`gateway/yanzhi_gateway/backtest.py:63–92` 先切换仓位再计算截至本次收盘的收益。`ma_cross(2,3)`、费率 0、连续收盘 `[10,10,10,20,30,10,5]`，第 5 日以 30 买、第 7 日以 5 卖，净值回报却是 −50%，按成交价应为 −83.3333%。`gateway/tests/test_backtest.py:20–26` 用相同的信号日与成交日收盘价，漏掉了这个错误。
+- P1 · 指定窗口被扩大。`gateway/yanzhi_gateway/server.py:701–705` 将 `ma_cross(fast=20,slow=60,days=20)` 改为请求 70 根日线，有足够历史就返回 70 日回测。`skills/strategy-backtest/SKILL.md:15` 承诺窗口过短时报错。
+- P1 · 缺收盘日被压缩。`gateway/yanzhi_gateway/backtest.py:38–50,63–77,107–108` 对连续交易日 `[10,10,10,20,None,30]` 使用 `ma_cross(2,3)` 时，把第 4 日信号记为第 6 日成交，并以 4 个区间年化，首尾实际跨 5 个交易日区间。
+- P1 · 夏普纳入虚构的首日收益。`gateway/yanzhi_gateway/backtest.py:50,113–116` 对 `buy_hold`、费率 0、收盘 `[100,110,121]` 用 `[0%,10%,10%]` 算出 22.4499。实际两个日收益均为 10%，标准差为零，夏普应为空。
+- P1 · 溯源公式错报百分数单位。`gateway/yanzhi_gateway/server.py:739–742` 的 `total_return_pct` 和 `cagr_pct` 公式都漏乘 100。`buy_hold`、费率 0、收盘 `[100,110,121]` 时，总收益字段为 21，公布的同名公式算出 0.21。
+- P1 · 离线演示模式绕过 fixture。`YANZHI_ADAPTER=fixture` 启动后，用空缓存请求 `600519.SH` 的 `buy_hold` 回测，`gateway/yanzhi_gateway/server.py:68–69,319–334` 仍调用东财/新浪历史。离线时返回源错误，有网时可能输出真实行情回测，无法触发 `skills/strategy-backtest/SKILL.md:16` 的 fixture 演示标记。

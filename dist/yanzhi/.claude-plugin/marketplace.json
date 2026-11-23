@@ -1,0 +1,24 @@
+{
+  "name": "yanzhi",
+  "owner": {
+    "name": "YanZhi contributors"
+  },
+  "metadata": {
+    "description": "Trustworthy A-share research plugins for Claude Code and Codex",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "yanzhi",
+      "source": "./dist/yanzhi",
+      "description": "Traceable, reproducible A-share research assistant. Every number has a source; every analysis can be re-run.",
+      "tags": [
+        "finance",
+        "a-share",
+        "equity-research",
+        "provenance",
+        "reproducible"
+      ]
+    }
+  ]
+}

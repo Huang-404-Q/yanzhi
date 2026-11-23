@@ -1,0 +1,6 @@
+- P1 成交时点错。`ma_cross(fast=2, slow=3, fee_bps=0)` 输入收盘价 `[10,10,10,20,30]`，第 4 日出信号，第 5 日以 30 建仓，当日策略收益应为 0%，实际为 50%。同一公式也漏记平仓日收盘前的涨跌，现有测试用持平的成交日掩盖了错误。[回测循环](../gateway/yanzhi_gateway/backtest.py#L61) [测试](../gateway/tests/test_backtest.py#L20)
+- P1 卖出手续费按日初净值扣。`ma_cross(fast=2, slow=3, fee_bps=100)` 输入 `[10,10,10,20,20,10,15]`，第 7 日从 10 涨到 15 后平仓。以日初净值 100 折算，收盘成交额为 150，应扣 1.50，实际只扣 1.00。[手续费与净值](../gateway/yanzhi_gateway/backtest.py#L64)
+- P1 夏普多算首日，暴露计入末日收盘才建的仓。零费 `buy_hold` 收盘价 `[100,110,121]` 的两段收益均为 10%，零波动应返回空，首日补零后却报 22.4499。现有均线测试最后一个收盘才建仓，期间未持有，却报暴露 20%。[指标公式](../gateway/yanzhi_gateway/backtest.py#L106) [测试](../gateway/tests/test_backtest.py#L20)
+- P1 收益率溯源公式缺少百分比换算。零费 `buy_hold` 收盘价 `[100,110,121]`，`total_return_pct` 返回 21，但溯源公式算出 0.21，`cagr_pct` 同样相差 100 倍。[溯源公式](../gateway/yanzhi_gateway/server.py#L739) [返回值](../gateway/yanzhi_gateway/backtest.py#L124)
+- P1 窗口被静默扩大。`ma_cross(fast=2, slow=3, days=5)` 有足够行情时会计算 13 根，`buy_hold(days=1)` 会计算 10 根，违背 skill 对过短窗口报错的说明。[窗口计算](../gateway/yanzhi_gateway/server.py#L701) [窗口约定](../skills/strategy-backtest/SKILL.md#L15)
+- P1 离线演示绕过 fixture 路由。按文档以 `YANZHI_ADAPTER=fixture` 启动，缓存未命中时 `run_backtest` 仍尝试连接东财／新浪，可把真实行情作为离线演示返回。现有集成测试手动替换了 `_history_adapter`，未覆盖该入口。[离线约定](../README.md#L186) [路由](../gateway/yanzhi_gateway/server.py#L68) [测试设置](../gateway/tests/test_round1_fixes.py#L434)

@@ -1,0 +1,6 @@
+- **P1 成交损益错位**。`ma_cross(2,3)`、零费、收盘 `[10,10,10,20,40]` 时，第 4 日发信号、第 5 日以 40 买入，当日应为 0%，实报 +100%。卖出日同理会漏算旧仓位到成交收盘的损益。现有断言用 `20→20` 掩盖了错位。`gateway/yanzhi_gateway/backtest.py:50,63,71–92`，`gateway/tests/test_backtest.py:20–26`。
+- **P1 手续费基数错误**。按成交收盘扣比例费应在当日市值上乘 `1−fee`，当前直接从日收益减 `fee`。用 `ma_cross(2,3)`、200 bps、收盘 `[10,10,10,20,40,10,10,20]`，零费时两种成交口径收益均为 −50%，按每侧扣 2% 应为 −51.98%，实报 −51.49%。`gateway/yanzhi_gateway/backtest.py:64,71–92`。
+- **P1 夏普混入虚构首日收益**。`buy_hold`、零费、收盘 `[100,110,121]` 的两个日收益都是 +10%，标准差为 0，按现有零波动规则应返回 `null`。计算加入首日 `0.0` 后返回 22.4499。`gateway/yanzhi_gateway/backtest.py:50,90–91,113–116`。
+- **P1 短窗口被静默放大**。`days=30, fast=20, slow=60` 会拉取并回测最多 70 条日线，有 70 条有效行情时结果覆盖 70 个交易日。Skill 承诺窗口过短时返回错误。`gateway/yanzhi_gateway/server.py:701–720`，`skills/strategy-backtest/SKILL.md:15`。
+- **P1 证据字段的收益公式少百分比换算**。`buy_hold`、零费、收盘 `[100,110,121]` 返回 `total_return_pct=21.0`，按工具公布的同名公式复算为 `0.21`。`cagr_pct` 公式也少 `×100`，且未注明年化分母为 `observations−1`。`gateway/yanzhi_gateway/server.py:739–743`，`gateway/yanzhi_gateway/backtest.py:106–108,125–126`。
+- **P1 派生证据摘要误记身份**。只返回新浪历史且无可用缓存时，回测 `data.history_identity_verified=false`，但 `run_backtest` 清单条目的证据哈希把缺失的 `provenance.fields.identity_verified` 算作 `true`。`gateway/yanzhi_gateway/server.py:371–391,724–733`，`gateway/yanzhi_gateway/provenance.py:71–82,140–150`。
