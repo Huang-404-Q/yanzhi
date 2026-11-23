@@ -568,8 +568,9 @@ def test_boolean_numeric_parameters_are_rejected():
     assert "布尔" in result["error"]
 
 
-def test_mcp_validation_failure_is_recorded():
+def test_mcp_validation_failure_is_recorded(tmp_path):
     import asyncio
+    import json
 
     from yanzhi_gateway import server as srv
 
@@ -588,6 +589,23 @@ def test_mcp_validation_failure_is_recorded():
     manifest = srv.get_run_manifest(expected_run_id=run_id, symbol="600519")
     assert manifest["failures"] == 1
     assert manifest["complete"] is False
+    exported = srv.export_run_archive(run_id, str(tmp_path))
+    assert exported["tool_calls"] == 1
+    payload = json.loads(open(exported["path"], encoding="utf-8").read())
+    assert payload["calls"][0]["envelope"]["error_code"] == "INVALID_ARGUMENTS"
+
+
+def test_mcp_strict_validation_rejects_boolean_fee():
+    import pytest as _pytest
+    from pydantic import ValidationError
+
+    from yanzhi_gateway import server as srv
+
+    tool = srv.mcp._tool_manager.get_tool("run_backtest")
+    with _pytest.raises(ValidationError):
+        tool.fn_metadata.validate_arguments(
+            {"symbol": "600519.SH", "days": 5, "fee_bps": False}
+        )
 
 
 def test_non_finite_fee_error_is_strict_json_in_archive(monkeypatch, tmp_path):

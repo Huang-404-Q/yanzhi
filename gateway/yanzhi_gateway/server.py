@@ -24,7 +24,7 @@ from pydantic import ConfigDict
 # Reject misspelled/unknown tool arguments instead of silently dropping them and
 # using a default (e.g. `fee_bp` must not quietly become fee_bps=5).
 ArgModelBase.model_config = ConfigDict(
-    arbitrary_types_allowed=True, extra="forbid"
+    arbitrary_types_allowed=True, extra="forbid", strict=True
 )
 
 from .adapters.announcement_adapter import AnnouncementAdapter
@@ -1137,9 +1137,21 @@ def _install_call_tool_recorder() -> None:
             )
         except Exception:
             run_id = str((arguments or {}).get("run_id") or "")
+            recorded = _json_safe(arguments or {})
+            symbol = str(recorded.get("symbol") or "")
             with _run_lock:
                 _manifest_for(run_id).record_error(
-                    name, _json_safe(arguments or {}), "INVALID_ARGUMENTS"
+                    name, recorded, "INVALID_ARGUMENTS"
+                )
+                _record_payload(
+                    run_id,
+                    name,
+                    recorded,
+                    {
+                        "error": "invalid or unknown tool arguments",
+                        "error_code": "INVALID_ARGUMENTS",
+                        "symbol": symbol,
+                    },
                 )
             raise
 
