@@ -216,6 +216,10 @@ def _history_cache_crossed_close(
         # Settlement window: never serve a cached window; sources may still be
         # publishing today's final close.
         return True
+    if (payload.get("data") or {}).get("unsettled_today_dropped"):
+        # This snapshot deliberately omitted an unsettled today; it must not be
+        # served after settlement when both sources should have caught up.
+        return True
     fetched = str(payload.get("fetched_at") or "")
     try:
         fetched_at = datetime.fromisoformat(fetched).astimezone(CST)
@@ -404,6 +408,7 @@ def _error(
     tool: str, symbol: str, args: dict[str, Any], exc: Exception, run_id: str = ""
 ) -> dict[str, Any]:
     code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
+    message = sanitize_error(exc) or exc.__class__.__name__
     recorded_symbol = _security_id(symbol) or symbol
     recorded_args = _json_safe({"symbol": recorded_symbol, **args})
     # Failed calls are part of the run too: keep the original arguments and the
@@ -415,13 +420,13 @@ def _error(
             tool,
             recorded_args,
             {
-                "error": sanitize_error(exc),
+                "error": message,
                 "error_code": code,
                 "symbol": recorded_symbol,
             },
         )
     return {
-        "error": sanitize_error(exc),
+        "error": message,
         "error_code": code,
         "symbol": symbol,
         "hint": "把失败原因告诉用户，不要用记忆补全缺失数字。",
@@ -884,7 +889,7 @@ def run_backtest(
     try:
         if any(isinstance(v, bool) for v in (fast, slow, days, fee_bps)):
             raise ValueError("fast/slow/days/fee_bps 必须是数字，不接受布尔值")
-        if str(symbol).strip().upper() in {"000001", "SH000001"}:
+        if str(symbol).replace(" ", "").strip().upper() in {"000001", "SH000001"}:
             raise ValueError(
                 "裸码 000001 有歧义（平安银行 000001.SZ / 上证指数 SH000001）；"
                 "回测只覆盖 A 股股票，请使用 000001.SZ"
@@ -1115,6 +1120,12 @@ def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "runs"
     base.mkdir(parents=True, exist_ok=True)
     path = base / f"{rid}.json"
+    if path.exists():
+        return {
+            "error": "archive file already exists; choose another out_dir",
+            "path": str(path),
+            "run_id": rid,
+        }
     payload = {
         "run_id": rid,
         "exported_at": now_cst(),

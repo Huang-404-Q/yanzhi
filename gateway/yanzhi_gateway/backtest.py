@@ -241,12 +241,16 @@ def run_backtest(
                 sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
     benchmark = expm1_or_none(_log_ratio(closes[0], closes[-1]))
+    total_pct = pct(total)
+    cagr_pct = pct(cagr)
+    max_dd_pct = pct(max_dd)
+    benchmark_pct = pct(benchmark)
     overflow_metrics = [
         name
         for name, value in (
-            ("total_return_pct", total),
-            ("cagr_pct", cagr),
-            ("benchmark_buy_hold_pct", benchmark),
+            ("total_return_pct", total_pct),
+            ("cagr_pct", cagr_pct),
+            ("benchmark_buy_hold_pct", benchmark_pct),
         )
         if value is None
     ]
@@ -256,14 +260,14 @@ def run_backtest(
         "params": {"fast": fast, "slow": slow, "fee_bps": fee_bps} if strategy == "ma_cross" else {"fee_bps": fee_bps},
         "window": {"start": dates[0], "end": dates[-1], "observations": n},
         "metrics": {
-            "total_return_pct": pct(total),
-            "cagr_pct": pct(cagr),
-            "max_drawdown_pct": pct(max_dd),
+            "total_return_pct": total_pct,
+            "cagr_pct": cagr_pct,
+            "max_drawdown_pct": max_dd_pct,
             "sharpe": round(sharpe, 4) if sharpe is not None and math.isfinite(sharpe) else None,
             "exposure_pct": pct(exposure),
             "trades": len(trades),
         },
-        "benchmark_buy_hold_pct": pct(benchmark),
+        "benchmark_buy_hold_pct": benchmark_pct,
         "overflow_metrics": overflow_metrics,
         "trades_detail": trades[:100],
         "trades_truncated": len(trades) > 100,

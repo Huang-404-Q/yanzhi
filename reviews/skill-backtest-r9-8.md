@@ -1,0 +1,3 @@
+﻿P1 裸码歧义校验可被内嵌空格绕过。输入 `run_backtest("000 001", strategy="buy_hold", days=5, fee_bps=0)`，假设深市回包收盘为 `[10,10,10,10,11]`。期望拒绝歧义，实际查询平安银行 `000001.SZ` 并返回总收益 `+10%`。`gateway/yanzhi_gateway/server.py:891–918` 先检查原串，`gateway/yanzhi_gateway/utils.py:37` 随后才去空格，`gateway/tests/test_backtest.py:229–234` 只测无空格裸码。
+
+P1 Claude Code 安装包在结算后仍命中漏掉末日的缓存。`600519.SH`、`buy_hold`、`days=5`、零费率，2026-11-23 16:01（北京时间）两源均已提供当日收盘 11，之前五个收盘均为 10。若缓存标记 `unsettled_today_dropped=2026-11-23` 且 `fetched_at=16:00:01`，期望刷新至 11-23、总收益 `+10%`，实际命中缓存至 11-20、总收益 `0%`。`.claude-plugin/marketplace.json:13` 指向 `dist/yanzhi`，其 `gateway/yanzhi_gateway/server.py:202–226,264–272` 仍只按时间戳失效。

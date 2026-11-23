@@ -209,6 +209,23 @@ def test_large_but_finite_cagr_is_not_null():
     assert result["metrics"]["cagr_pct"] is not None
 
 
+def test_only_the_overflowed_metric_is_listed():
+    result = run_backtest(
+        _rows([1.0, 20.0, 400.0, 8000.0, 75000.0]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["cagr_pct"] is None
+    assert result["metrics"]["total_return_pct"] is not None
+    assert result["overflow_metrics"] == ["cagr_pct"]
+
+
+def test_suspension_placeholder_is_not_a_missing_session():
+    from yanzhi_gateway.adapters.history_adapter import _is_traded
+
+    assert not _is_traded({"volume": 0, "amount": 0})
+    assert _is_traded({"volume": 0, "amount": 1000})
+    assert _is_traded({"volume": None, "amount": None})
+
+
 def test_overflowed_total_return_is_flagged():
     result = run_backtest(
         _rows([200.0, 10.0] * 250), strategy="ma_cross", fast=1, slow=2, fee_bps=0
@@ -220,9 +237,10 @@ def test_overflowed_total_return_is_flagged():
 def test_ambiguous_bare_code_is_rejected():
     from yanzhi_gateway import server as srv
 
-    result = srv.run_backtest("000001", strategy="buy_hold", days=5)
-    assert "error" in result
-    assert "歧义" in result["error"]
+    for symbol in ("000001", "000 001", "sh000001"):
+        result = srv.run_backtest(symbol, strategy="buy_hold", days=5)
+        assert "error" in result
+        assert "歧义" in result["error"]
 
 
 def test_ratio_overflow_round_trip_returns_to_par():
@@ -774,6 +792,14 @@ def test_history_cache_written_before_close_is_not_reused_after_it():
     )
     assert not srv._history_cache_crossed_close(
         {"fetched_at": "2026-11-23T16:01:00+08:00"},
+        datetime(2026, 11, 23, 16, 5, tzinfo=CST),
+    )
+    # A snapshot that dropped an unsettled today is never served after 16:00.
+    assert srv._history_cache_crossed_close(
+        {
+            "fetched_at": "2026-11-23T16:00:01+08:00",
+            "data": {"unsettled_today_dropped": "2026-11-23"},
+        },
         datetime(2026, 11, 23, 16, 5, tzinfo=CST),
     )
 

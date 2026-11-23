@@ -127,7 +127,9 @@ class HistoryAdapter(DataAdapter):
         end = datetime.now(CST)
         # Generous calendar buffer: suspensions/holidays can make N trading days
         # span far more than 2N calendar days.
-        start = end - timedelta(days=max(days * 3, 90))
+        # Long suspensions can gap years; fetch a wide calendar window and slice
+        # to the last N traded sessions afterwards.
+        start = end - timedelta(days=max(days * 10, 3650))
         try:
             frame = ak.stock_zh_a_hist_em(
                 symbol=sec.code,
@@ -162,7 +164,7 @@ class HistoryAdapter(DataAdapter):
                     "turnover": to_number(row.get("换手率")),
                 }
             )
-        return _drop_partial_today(_clean_rows(rows))
+        return _drop_partial_today(_clean_rows([r for r in rows if _is_traded(r)]))
 
     def _sina(self, sec, days: int) -> list[dict]:
         try:
@@ -189,7 +191,7 @@ class HistoryAdapter(DataAdapter):
                     "turnover": _turnover(row.get("turnover")),
                 }
             )
-        return _drop_partial_today(_clean_rows(rows))
+        return _drop_partial_today(_clean_rows([r for r in rows if _is_traded(r)]))
 
     def get_quote(self, symbol: str) -> AdapterResult:
         raise AdapterError("history adapter only supports daily history")
@@ -230,6 +232,15 @@ def _align_unsettled_today(
         sina = [row for row in sina if str(row.get("date")) != today]
         return em, sina, today
     return em, sina, ""
+
+
+def _is_traded(row: dict) -> bool:
+    """A suspension placeholder (zero volume AND amount) is not a session."""
+    volume = to_number(row.get("volume"))
+    amount = to_number(row.get("amount"))
+    if volume is None and amount is None:
+        return True
+    return (volume or 0) > 0 or (amount or 0) > 0
 
 
 def _valid_close(value) -> bool:

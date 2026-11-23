@@ -1,0 +1,2 @@
+P1｜触发 `/yanzhi:backtest 600519.SH buy_hold 20 60 5 0`，以收盘序列 `1、20、400、8000、75000` 喂给历史源。年化收益转为百分比时溢出，回包 `cagr_pct=null`、`overflow_metrics=[]`，按提示输出会漏报年化超出范围。位置 `gateway/yanzhi_gateway/backtest.py:123–139,216–267`、`skills/strategy-backtest/SKILL.md:15,41`。
+P1｜同一命令，历史输入末价改为 `80000`。回包仅把 `cagr_pct` 列入 `overflow_metrics`，策略累计与基准均为 7,999,900%。提示词却要求写「累计/年化/基准收益超出可表示范围，未给出数值」，照写会把两个有效收益一起误报为缺失。位置 `skills/strategy-backtest/SKILL.md:15`、`gateway/yanzhi_gateway/backtest.py:243–267`。
