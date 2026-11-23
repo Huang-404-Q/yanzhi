@@ -235,12 +235,18 @@ def _align_unsettled_today(
 
 
 def _is_traded(row: dict) -> bool:
-    """A suspension placeholder (zero volume AND amount) is not a session."""
+    """Keep incomplete rows; drop only explicit zero-volume/zero-amount placeholders.
+
+    A row with a missing close must survive so the backtest can reject the gap,
+    not disappear as if it were a suspension.
+    """
     volume = to_number(row.get("volume"))
     amount = to_number(row.get("amount"))
-    if volume is None and amount is None:
+    if volume is None or amount is None:
         return True
-    return (volume or 0) > 0 or (amount or 0) > 0
+    if volume > 0 or amount > 0:
+        return True
+    return not _valid_close(row.get("close"))
 
 
 def _valid_close(value) -> bool:

@@ -176,7 +176,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v11"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v12"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
@@ -208,6 +208,11 @@ def _history_cache_crossed_close(
     settlement buffer, a payload written earlier may predate the final print.
     """
     current = now or datetime.now(CST)
+    dropped = (payload.get("data") or {}).get("unsettled_today_dropped")
+    if dropped and str(dropped) < current.date().isoformat():
+        # A previous day's unsettled snapshot is stale for good, even before
+        # today's settlement window.
+        return True
     if current.weekday() >= 5 or (current.hour, current.minute) < (15, 30):
         # Before settlement, history legitimately ends at the previous close.
         return False
@@ -280,7 +285,12 @@ def _serve(
         except AdapterError as exc:
             stale = _cache.get_stale(key)
             age = stale[1] if stale else 0.0
-            if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+            if (
+                stale is None
+                or not _payload_matches(stale[0], sec.code)
+                or age > STALE_MAX[kind]
+                or (kind == "history" and _history_cache_crossed_close(stale[0]))
+            ):
                 raise
             payload, stale_age = stale
             cache_state = "stale"
@@ -323,6 +333,7 @@ def _serve(
                 and not live_gap
                 and not live_short
                 and not stale_gap
+                and not (kind == "history" and _history_cache_crossed_close(stale[0]))
                 and str(result.as_of) <= stale_as_of
             )
             if prefer_stale:
@@ -989,7 +1000,7 @@ def run_backtest(
             "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1；极端收益导致溢出时为空",
             "max_drawdown_pct": "min(净值 / 从初始净值 1 起算的滚动峰值 − 1) × 100；入场手续费计入回撤",
             "sharpe": "n−1 段相邻收盘区间收益的均值 / 标准差 × √252（首段含首个收盘建仓费），无风险利率按 0；不足 2 段或标准差为 0 时为空",
-            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 严格上穿（先 fast<=slow，再 fast>slow），收盘信号、下一根可用日线收盘成交（通常次日，源站漏行会顺延）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
+            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 严格上穿买入、严格下穿卖出（相等保持仓位），收盘信号、下一根可用日线收盘成交（通常次日，源站漏行会顺延）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
             "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；ret_pct 为毛收益，open_position 为未平仓估值且未扣卖出费",
         },
         run_id=rid,

@@ -100,15 +100,22 @@ def run_backtest(
         # already above does not back-fill an entry.
         signals: list[int] = []
         armed = False
+        state = 0
         for i in range(n):
             if fast_ma[i] is None or slow_ma[i] is None:
                 signals.append(0)
                 continue
-            if fast_ma[i] <= slow_ma[i]:
+            if fast_ma[i] < slow_ma[i]:
+                # Strict death cross: equality alone does not exit.
                 armed = True
-                signals.append(0)
+                state = 0
+            elif fast_ma[i] > slow_ma[i]:
+                state = 1 if armed else 0
             else:
-                signals.append(1 if armed else 0)
+                # Equality is "at or below" for the next entry, but does not
+                # change an existing position.
+                armed = True
+            signals.append(state)
 
     fee = fee_bps / 10_000
     trades: list[dict[str, Any]] = []
@@ -228,7 +235,7 @@ def run_backtest(
         scaled = [math.exp(delta - max_log) for delta in daily_logs]
         mean_s = sum(scaled) / len(scaled)
         var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
-        if len(scaled) >= 2 and var_s > 1e-30:
+        if len(scaled) >= 2 and var_s > 1e-27:
             sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     else:
         finite_returns = [r for r in daily_returns if r is not None]
@@ -237,7 +244,7 @@ def run_backtest(
             scaled = [r / scale for r in finite_returns]
             mean_s = sum(scaled) / len(scaled)
             var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
-            if var_s > 1e-30:
+            if var_s > 1e-27:
                 sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
     benchmark = expm1_or_none(_log_ratio(closes[0], closes[-1]))
@@ -276,7 +283,7 @@ def run_backtest(
         "open_position": open_position,
         "assumptions": [
             "buy_hold 在窗口首个收盘价建仓并持有到窗口末；期末不强制卖出，不扣卖出费",
-            "ma_cross 为严格上穿：先出现 fast<=slow，再在之后 fast>slow 时持有多头；窗口开头已在上方不会追买",
+            "ma_cross 严格上穿买入、严格下穿卖出；fast 等于 slow 时保持原仓位，窗口开头已在上方不会追买",
             "买入日从买入收盘起计收益；卖出日计到卖出收盘为止（卖出前当日涨跌仍归原持仓）",
             f"每次仓位变化按成交时净值收取 {fee_bps} bps 手续费，未计滑点",
             "全仓、仅收盘成交；未模拟停牌、涨跌停无法成交、滑点与冲击成本",

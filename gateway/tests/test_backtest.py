@@ -45,6 +45,13 @@ def test_nearly_identical_returns_keep_a_finite_sharpe():
     assert math.isfinite(result["metrics"]["sharpe"])
 
 
+def test_thirty_identical_doubling_days_have_no_sharpe():
+    result = run_backtest(
+        _rows([0.01 * (2**i) for i in range(30)]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["sharpe"] is None
+
+
 def test_flat_geometric_series_has_no_sharpe():
     # Four identical +10% moves: float noise must not become a huge Sharpe.
     result = run_backtest(
@@ -79,6 +86,18 @@ def test_sell_day_move_belongs_to_the_old_position():
         _rows([10, 9, 10, 12, 9, 8]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
     )
     assert result["metrics"]["total_return_pct"] == pytest.approx(-33.3333, abs=1e-4)
+
+
+def test_equal_lines_hold_the_position_until_strict_death_cross():
+    result = run_backtest(
+        _rows([10.0, 9.50, 10.0, 10.0, 9.20, 10.0]),
+        strategy="ma_cross",
+        fast=1,
+        slow=2,
+        fee_bps=0,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+    assert result["metrics"]["trades"] == 1
 
 
 def test_window_starting_above_does_not_backfill_an_entry():
@@ -231,9 +250,11 @@ def test_only_the_overflowed_metric_is_listed():
 def test_suspension_placeholder_is_not_a_missing_session():
     from yanzhi_gateway.adapters.history_adapter import _is_traded
 
-    assert not _is_traded({"volume": 0, "amount": 0})
-    assert _is_traded({"volume": 0, "amount": 1000})
-    assert _is_traded({"volume": None, "amount": None})
+    assert not _is_traded({"volume": 0, "amount": 0, "close": 10.0})
+    assert _is_traded({"volume": 0, "amount": 1000, "close": 10.0})
+    assert _is_traded({"volume": None, "amount": None, "close": 10.0})
+    # Missing volume + zero amount + missing close is a gap, not a suspension.
+    assert _is_traded({"volume": None, "amount": 0, "close": None})
 
 
 def test_overflowed_total_return_is_flagged():
@@ -813,6 +834,14 @@ def test_history_cache_written_before_close_is_not_reused_after_it():
             "data": {"unsettled_today_dropped": "2026-11-23"},
         },
         datetime(2026, 11, 23, 16, 5, tzinfo=CST),
+    )
+    # The same snapshot is unusable the next morning, before 15:30.
+    assert srv._history_cache_crossed_close(
+        {
+            "fetched_at": "2026-11-23T16:00:01+08:00",
+            "data": {"unsettled_today_dropped": "2026-11-23"},
+        },
+        datetime(2026, 11, 24, 9, 0, tzinfo=CST),
     )
 
 
