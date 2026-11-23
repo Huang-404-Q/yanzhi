@@ -1,0 +1,2 @@
+- **P1 标的歧义**｜自然语言「回测 000001 的买入持有」触发 skill。提示词未要求消歧，原样传入的裸码会被网关解析为 `000001.SZ`。若用户指上证指数，报告会把平安银行的回测当成所请求标的的结果，即使行情通过双源校验。`skills/strategy-backtest/SKILL.md:12,23–25`，`commands/backtest.md:8`，`gateway/yanzhi_gateway/utils.py:48–49,68–69,89`。
+- **P1 金叉口径**｜触发「回测 600519.SH，MA2/MA3、5 日、0 手续费，只在快线从下往上穿过慢线后买入」。以收盘 `10,11,12,13,14` 为例，均线首次同时可算时快线已在上方，工具仍在第 4 日买入并返回 `7.6923%`，严格上穿口径下应为空仓、`0%`。提示词只写执行时点，按「均线交叉策略」标签套模板会把这笔收益归给用户指定的上穿规则。`skills/strategy-backtest/SKILL.md:3,13,56`，`commands/backtest.md:2,17`，`gateway/yanzhi_gateway/backtest.py:75–87,145–157`。

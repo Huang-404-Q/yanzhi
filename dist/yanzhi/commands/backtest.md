@@ -14,4 +14,4 @@ argument-hint: <代码> [buy_hold|ma_cross] [fast] [slow] [days] [fee_bps]
 3. `get_run_manifest(expected_run_id=<run_id>, symbol=<代码>)`
 4. 使用 `strategy-backtest` skill 的模板输出
 
-必须写清“buy_hold 首个收盘建仓、ma_cross 收盘信号在下一根可用日线收盘执行（通常次日，漏行会顺延）、买入日从买入收盘起计收益、卖出日计到卖出收盘为止、全仓仅收盘成交且未模拟停牌/涨跌停、未复权、手续费”，区分毛收益与净收益及未平仓估值，并同时给出买入持有基准；`data.demo=true` 时首行写「演示数据 · 非真实行情」；`provenance.live_cross_check` 非空时单独报告本轮实时比对，不得用过期缓存的 `cross_check=ok` 代替；窗口过短或缺失收盘时如实报告错误，不自行扩窗或补价格；不预测未来、不推荐策略。
+必须写清“buy_hold 首个收盘建仓、ma_cross 为严格上穿（先 fast≤slow 再 fast>slow，窗口开头已在上方不追买）、收盘信号在下一根可用日线收盘执行（通常次日，漏行会顺延）、买入日从买入收盘起计收益、卖出日计到卖出收盘为止、全仓仅收盘成交且未模拟停牌/涨跌停、未复权、手续费”，区分毛收益与净收益及未平仓估值，并同时给出买入持有基准；`data.demo=true` 时首行写「演示数据 · 非真实行情」；`provenance.live_cross_check` 非空时单独报告本轮实时比对，不得用过期缓存的 `cross_check=ok` 代替；窗口过短或缺失收盘时如实报告错误，不自行扩窗或补价格；不预测未来、不推荐策略。

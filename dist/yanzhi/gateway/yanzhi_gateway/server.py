@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+import threading
 from datetime import datetime
 from functools import wraps
 from typing import Any, Callable
@@ -60,18 +61,20 @@ _cache = SqliteCache()
 _manifests: dict[str, RunManifest] = {}
 _run_payloads: dict[str, list[dict[str, Any]]] = {}
 _current_run_id = ""
+_run_lock = threading.RLock()
 
 
 def _start_run() -> RunManifest:
     """Each analysis gets its own manifest so overlapping runs cannot mix."""
     global _current_run_id
     manifest = RunManifest()
-    _manifests[manifest.run_id] = manifest
-    _current_run_id = manifest.run_id
-    if len(_manifests) > 20:
-        for old in list(_manifests)[: len(_manifests) - 20]:
-            _manifests.pop(old, None)
-            _run_payloads.pop(old, None)
+    with _run_lock:
+        _manifests[manifest.run_id] = manifest
+        _current_run_id = manifest.run_id
+        if len(_manifests) > 20:
+            for old in list(_manifests)[: len(_manifests) - 20]:
+                _manifests.pop(old, None)
+                _run_payloads.pop(old, None)
     return manifest
 
 
@@ -142,7 +145,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v9"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v10"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
@@ -349,8 +352,9 @@ def _serve(
     )
     envelope = make_envelope(payload["data"], prov)
     recorded_args = {"symbol": sec.canonical, **args}
-    _manifest_for(run_id).record(tool, recorded_args, envelope)
-    _record_payload(run_id, tool, recorded_args, envelope)
+    with _run_lock:
+        _manifest_for(run_id).record(tool, recorded_args, envelope)
+        _record_payload(run_id, tool, recorded_args, envelope)
     return envelope
 
 
@@ -360,19 +364,20 @@ def _error(
     code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
     recorded_symbol = _security_id(symbol) or symbol
     recorded_args = _json_safe({"symbol": recorded_symbol, **args})
-    _manifest_for(run_id).record_error(tool, recorded_args, code)
     # Failed calls are part of the run too: keep the original arguments and the
     # error so an archive can explain a run that produced no numbers.
-    _record_payload(
-        run_id,
-        tool,
-        recorded_args,
-        {
-            "error": sanitize_error(exc),
-            "error_code": code,
-            "symbol": recorded_symbol,
-        },
-    )
+    with _run_lock:
+        _manifest_for(run_id).record_error(tool, recorded_args, code)
+        _record_payload(
+            run_id,
+            tool,
+            recorded_args,
+            {
+                "error": sanitize_error(exc),
+                "error_code": code,
+                "symbol": recorded_symbol,
+            },
+        )
     return {
         "error": sanitize_error(exc),
         "error_code": code,
@@ -520,8 +525,9 @@ def _derived_envelope(
     )
     recorded_args = {"symbol": resolve_symbol(symbol).canonical, **(args or {})}
     envelope = make_envelope(data, prov, hash_exclude=hash_exclude)
-    _manifest_for(run_id).record(tool, recorded_args, envelope)
-    _record_payload(run_id, tool, recorded_args, envelope)
+    with _run_lock:
+        _manifest_for(run_id).record(tool, recorded_args, envelope)
+        _record_payload(run_id, tool, recorded_args, envelope)
     return envelope
 
 
@@ -715,7 +721,10 @@ def get_valuation(symbol: str, run_id: str = "") -> dict[str, Any]:
         },
     )
     envelope = make_envelope(data, prov)
-    _manifest_for(run_id).record("get_valuation", {"symbol": sec.canonical}, envelope)
+    recorded_args = {"symbol": sec.canonical}
+    with _run_lock:
+        _manifest_for(run_id).record("get_valuation", recorded_args, envelope)
+        _record_payload(run_id, "get_valuation", recorded_args, envelope)
     return envelope
 
 
@@ -915,7 +924,7 @@ def run_backtest(
             "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1；极端收益导致溢出时为空",
             "max_drawdown_pct": "min(净值 / 从初始净值 1 起算的滚动峰值 − 1) × 100；入场手续费计入回撤",
             "sharpe": "n−1 段相邻收盘区间收益的均值 / 标准差 × √252（首段含首个收盘建仓费），无风险利率按 0；不足 2 段或标准差为 0 时为空",
-            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 收盘信号、下一根可用日线收盘成交（通常次日，源站漏行会顺延）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
+            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 严格上穿（先 fast<=slow，再 fast>slow），收盘信号、下一根可用日线收盘成交（通常次日，源站漏行会顺延）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
             "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；ret_pct 为毛收益，open_position 为未平仓估值且未扣卖出费",
         },
         run_id=rid,
@@ -1039,8 +1048,9 @@ def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
     path = base / f"{rid}.json"
     # Snapshot once: the returned counts/digests must describe the file that is
     # written, even if another call appends to this run while exporting.
-    snapshot = manifest.to_dict()
-    calls = _json_safe(_run_payloads.get(rid, []))
+    with _run_lock:
+        snapshot = manifest.to_dict()
+        calls = _json_safe(list(_run_payloads.get(rid, [])))
     payload = {
         "run_id": rid,
         "exported_at": now_cst(),

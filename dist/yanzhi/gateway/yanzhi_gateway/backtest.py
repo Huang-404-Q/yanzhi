@@ -19,14 +19,12 @@ STRATEGIES = ("buy_hold", "ma_cross")
 
 
 def _ma(values: list[float], window: int) -> list[float | None]:
-    out: list[float | None] = []
-    running = 0.0
-    for i, value in enumerate(values):
-        running += value
-        if i >= window:
-            running -= values[i - window]
-        out.append(running / window if i >= window - 1 else None)
-    return out
+    # Recompute with fsum instead of a running sum: adding then subtracting a
+    # huge outlier (e.g. 1e18) destroys the small remaining values.
+    return [
+        math.fsum(values[i - window + 1 : i + 1]) / window if i >= window - 1 else None
+        for i in range(len(values))
+    ]
 
 
 def run_backtest(
@@ -73,42 +71,57 @@ def run_backtest(
         signals = [1] * n
     else:
         fast_ma, slow_ma = _ma(closes, fast), _ma(closes, slow)
-        # Float addition can make two economically equal averages differ by ~1e-16.
-        # Require a meaningful gap so a flat market does not trigger a trade.
-        signals = [
-            1
-            if (
-                fast_ma[i] is not None
-                and slow_ma[i] is not None
-                and fast_ma[i] - slow_ma[i] > 1e-12 * max(abs(slow_ma[i]), 1.0)
-            )
-            else 0
-            for i in range(n)
-        ]
+        # Strict crossover state: long only after the fast line has been at or
+        # below the slow line and then rises above it. A window that starts
+        # already above does not back-fill an entry.
+        signals: list[int] = []
+        armed = False
+        for i in range(n):
+            if fast_ma[i] is None or slow_ma[i] is None:
+                signals.append(0)
+                continue
+            gap = fast_ma[i] - slow_ma[i]
+            tol = 1e-12 * max(abs(slow_ma[i]), 1.0)
+            if gap <= tol:
+                armed = True
+                signals.append(0)
+            else:
+                signals.append(1 if armed else 0)
 
     fee = fee_bps / 10_000
     trades: list[dict[str, Any]] = []
-    equity = 1.0
-    daily_returns: list[float] = []
+    log_equity = 0.0
+    daily_returns: list[float | None] = []
     held_intervals = 0
     entry_date = entry_price = None
 
     open_position: dict[str, Any] | None = None
 
+    def expm1_or_none(value: float) -> float | None:
+        # Beyond ~700 the simple return is not representable as a JSON float.
+        if not math.isfinite(value) or value > 700:
+            return None
+        return math.expm1(value)
+
+    def pct(value: float | None) -> float | None:
+        if value is None:
+            return None
+        rounded = round(value * 100, 4)
+        return rounded if math.isfinite(rounded) else None
+
     def close_trade(exit_date: str, exit_price: float, *, open_trade: bool) -> None:
         nonlocal open_position
         if entry_date is None or not entry_price:
             return
-        gross = exit_price / entry_price - 1
-        # All-in: entry fee shrinks the stake, a closed trade also pays an exit
-        # fee. ret_pct stays gross; net_ret_pct is the same trade after fees.
+        # Work in logs: `exit/entry` can overflow even when both prices are finite.
+        log_gross = math.log(exit_price) - math.log(entry_price)
         sides = 1 if open_trade else 2
-        net = (1 + gross) * (1 - fee) ** sides - 1
+        log_net = log_gross + sides * math.log1p(-fee)
         trade: dict[str, Any] = {
             "entry_date": entry_date,
             "entry": entry_price,
-            "ret_pct": round(gross * 100, 4),
-            "net_ret_pct": round(net * 100, 4),
+            "ret_pct": pct(expm1_or_none(log_gross)),
+            "net_ret_pct": pct(expm1_or_none(log_net)),
         }
         if open_trade:
             # Not a sale: the last close is a valuation mark, not an exit price,
@@ -131,28 +144,26 @@ def run_backtest(
     # buy_hold is invested from the first close; timing strategies start flat.
     held = 0
     if strategy == "buy_hold":
-        if fee:
-            equity *= 1 - fee
+        log_equity += math.log1p(-fee)
         held = 1
         entry_date, entry_price = dates[0], closes[0]
-    equity_curve = [1.0]
+    log_marks = [0.0]
     if strategy == "buy_hold":
         # Record the post-entry mark so the entry fee appears as a drawdown even
         # if the next bar rallies above the starting capital.
-        equity_curve.append(equity)
-    prev_mark = 1.0
+        log_marks.append(log_equity)
+    prev_log = 0.0
 
     for i in range(1, n):
         # The close-to-close move belongs to the position held BEFORE today's
         # trade; today's trade happens at today's close and earns nothing yet.
-        # Multiply by the price ratio directly: `1 + (ratio - 1)` cancels to
-        # zero for extreme moves (e.g. 10 -> 1e18 -> 10) and destroys the path.
+        # Log differences neither overflow nor cancel for extreme moves.
         if held:
-            equity *= closes[i] / closes[i - 1]
+            log_equity += math.log(closes[i]) - math.log(closes[i - 1])
             held_intervals += 1
         target = signals[i - 1]  # signal seen at yesterday's close
         if target != held:
-            equity *= 1 - fee
+            log_equity += math.log1p(-fee)
             if target == 1:
                 entry_date, entry_price = dates[i], closes[i]
             else:
@@ -162,49 +173,32 @@ def run_backtest(
         # The first sample is measured from initial capital, so an entry fee
         # paid at the first close is part of the return series (and Sharpe),
         # not hidden by taking the post-fee equity as the starting mark.
-        daily_returns.append(equity / prev_mark - 1 if prev_mark > 0 else -1.0)
-        prev_mark = equity
-        equity_curve.append(equity)
+        daily_returns.append(expm1_or_none(log_equity - prev_log))
+        prev_log = log_equity
+        log_marks.append(log_equity)
 
     if held == 1 and entry_date is not None and entry_price:
         close_trade(dates[-1], closes[-1], open_trade=True)
 
-    total = equity_curve[-1] - 1
+    total = expm1_or_none(log_equity)
     growth_days = max(1, n - 1)
-    cagr: float | None
-    if equity_curve[-1] > 0:
-        try:
-            cagr = (equity_curve[-1]) ** (252 / growth_days) - 1
-        except OverflowError:
-            # Extremely short windows with extreme moves can overflow annualising.
-            cagr = None
-    else:
-        cagr = -1
-    # Start the peak at the initial capital, so an entry fee is a real drawdown
-    # rather than being hidden by taking the post-fee equity as the high-water mark.
-    peak, max_dd = 1.0, 0.0
-    for value in equity_curve:
-        peak = max(peak, value)
-        max_dd = min(max_dd, value / peak - 1)
-    # Scale before squaring: returns like 1e156 would overflow `(r-mean)**2`.
-    # Mean/std scale cancels in Sharpe, so compute directly on scaled returns.
+    cagr = expm1_or_none(log_equity * 252 / growth_days)
+    peak_log, max_dd = 0.0, 0.0
+    for mark in log_marks:
+        peak_log = max(peak_log, mark)
+        max_dd = min(max_dd, math.expm1(mark - peak_log))
+    finite_returns = [r for r in daily_returns if r is not None]
     sharpe = None
-    if len(daily_returns) >= 2:
-        scale = max(abs(r) for r in daily_returns)
+    if len(finite_returns) >= 2:
+        scale = max(abs(r) for r in finite_returns)
         if scale > 0 and math.isfinite(scale):
-            scaled = [r / scale for r in daily_returns]
+            scaled = [r / scale for r in finite_returns]
             mean_s = sum(scaled) / len(scaled)
             var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
             if var_s > 1e-24:
                 sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
-    benchmark = closes[-1] / closes[0] - 1
-
-    def pct(value: float | None) -> float | None:
-        if value is None:
-            return None
-        rounded = round(value * 100, 4)
-        return rounded if math.isfinite(rounded) else None
+    benchmark = expm1_or_none(math.log(closes[-1]) - math.log(closes[0]))
 
     return {
         "strategy": strategy,
@@ -226,7 +220,7 @@ def run_backtest(
         "open_position": open_position,
         "assumptions": [
             "buy_hold 在窗口首个收盘价建仓并持有到窗口末；期末不强制卖出，不扣卖出费",
-            "ma_cross 信号在收盘计算，下一交易日收盘执行（无未来函数）",
+            "ma_cross 为严格上穿：先出现 fast<=slow，再在之后 fast>slow 时持有多头；窗口开头已在上方不会追买",
             "买入日从买入收盘起计收益；卖出日计到卖出收盘为止（卖出前当日涨跌仍归原持仓）",
             f"每次仓位变化按成交时净值收取 {fee_bps} bps 手续费，未计滑点",
             "全仓、仅收盘成交；未模拟停牌、涨跌停无法成交、滑点与冲击成本",

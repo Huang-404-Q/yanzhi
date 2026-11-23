@@ -49,7 +49,7 @@ class HistoryAdapter(DataAdapter):
 
         cross_check: dict = {"status": "unavailable", "reason": "single source"}
         if em_rows and sina_rows:
-            cross_check = _compare_history(em_rows, sina_rows)
+            cross_check = _compare_history(em_rows, sina_rows, window=days)
             if cross_check["status"] in {"ok", "partial", "conflict"}:
                 cross_check["secondary_source"] = "sina"
                 cross_check["secondary_endpoint"] = "akshare:stock_zh_a_hist_sina"
@@ -228,7 +228,7 @@ def _scale(value, factor: float):
     return None if number is None else number * factor
 
 
-def _compare_history(em: list[dict], sina: list[dict]) -> dict:
+def _compare_history(em: list[dict], sina: list[dict], window: int | None = None) -> dict:
     by_date = {row["date"]: row for row in sina}
     checked, conflicts, missing = [], [], []
     price_checked = 0
@@ -269,9 +269,9 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
     # Define the comparison window as the last `days` dates of the union, not
     # of either side alone: when one source is stale it backfills old dates that
     # are outside the window, while a genuine missing first day sits inside it.
-    window = max(len(em), len(sina))
+    span = window or max(len(em), len(sina))
     union = sorted(em_dates | set(by_date))
-    window_dates = set(union[-window:])
+    window_dates = set(union[-span:])
     primary_missing = sorted(d for d in window_dates if d not in em_dates)
     reason_parts = []
     if conflicts:

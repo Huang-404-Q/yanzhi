@@ -56,11 +56,45 @@ def test_entry_fee_is_in_the_sharpe_sample():
 
 
 def test_sell_day_move_belongs_to_the_old_position():
-    # Buy at close 12, sell at close 8: the 9→8 move before the sale is held.
+    # Below, then cross above (buy 12), then cross below (sell 8): -33.3333%.
     result = run_backtest(
-        _rows([10, 11, 12, 9, 8]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
+        _rows([10, 9, 10, 12, 9, 8]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
     )
     assert result["metrics"]["total_return_pct"] == pytest.approx(-33.3333, abs=1e-4)
+
+
+def test_window_starting_above_does_not_backfill_an_entry():
+    # First computable fast MA is already above; strict crossover stays flat.
+    result = run_backtest(
+        _rows([10, 11, 12, 13, 14]), strategy="ma_cross", fast=2, slow=3, fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+    assert result["metrics"]["trades"] == 0
+
+
+def test_ma_rolling_window_survives_a_huge_outlier():
+    result = run_backtest(
+        _rows([1e18, 10, 12, 11, 11, 10]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
+    )
+    # No false signal from a corrupted 2-day average after the outlier.
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_ma_signal_after_outlier_matches_clean_averages():
+    result = run_backtest(
+        _rows([1e18, 20, 10, 11, 12, 13]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
+    )
+    # Cross above at 11, buy 12, mark 13: +8.3333%, held 1 of 5 intervals.
+    assert result["metrics"]["total_return_pct"] == pytest.approx(8.3333, abs=1e-4)
+    assert result["metrics"]["exposure_pct"] == pytest.approx(20.0)
+
+
+def test_ratio_overflow_round_trip_returns_to_par():
+    result = run_backtest(
+        _rows([0.01, 0.01, 1e307, 0.01, 0.01]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
+    assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-100.0)
 
 
 def test_ma_cross_execution_day_earns_nothing():
@@ -99,7 +133,10 @@ def test_missing_close_is_rejected_not_compressed():
 
 
 def test_tiny_but_real_ma_cross_is_not_suppressed():
-    closes = [1500.0] * 92 + [1575.0]
+    # Day 0 is high enough to arm the crossover; the actual cross is only
+    # ~1.2e-6 above the slow line and must not be swallowed by the tolerance.
+    closes = [1500.0] * 93 + [1575.0]
+    closes[0] = 1501.0
     closes[2] = 1500.01
     result = run_backtest(_rows(closes), strategy="ma_cross", fast=90, slow=91, fee_bps=0)
     assert result["metrics"]["total_return_pct"] == pytest.approx(5.0)
@@ -252,10 +289,37 @@ def test_union_window_detects_a_missing_early_day_when_ranges_differ():
         {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
         for d in (16, 17, 18, 19, 20)
     ]
-    cross = _compare_history(em, sina)
+    cross = _compare_history(em, sina, window=5)
     # Union's last 5 days are 17..23; 16 falls outside, 17 is a real gap.
     assert cross["primary_missing"] == ["2026-11-17"]
     assert cross["status"] == "partial"
+
+
+def test_requested_window_not_row_count_sets_the_gap_window():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
+        for d in (18, 19, 20, 23)
+    ]
+    sina = [
+        {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
+        for d in (17, 18, 19, 20)
+    ]
+    cross = _compare_history(em, sina, window=5)
+    assert cross["primary_missing"] == ["2026-11-17"]
+
+    # Both sources have four rows but the union still covers five sessions.
+    sina_stale = [
+        {"date": f"2026-11-{d}", "close": 10.0, "volume": 100.0, "amount": 1000.0}
+        for d in (16, 17, 18, 19)
+    ]
+    em_short = [
+        {"date": f"2026-11-{d}", "close": 11.0, "volume": 110.0, "amount": 1100.0}
+        for d in (17, 18, 19, 20)
+    ]
+    cross = _compare_history(em_short, sina_stale, window=5)
+    assert cross["primary_missing"] == ["2026-11-16"]
 
 
 def test_stale_secondary_early_extra_is_not_a_primary_gap():
