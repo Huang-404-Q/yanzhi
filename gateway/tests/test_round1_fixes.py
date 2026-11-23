@@ -517,6 +517,30 @@ def test_backtest_tool_uses_fixture_history(monkeypatch, tmp_path):
     assert history["provenance"]["fields"]["identity_verified"] is False
 
 
+def test_unknown_tool_arguments_are_rejected_not_defaulted():
+    import pytest as _pytest
+    from pydantic import ValidationError
+
+    from yanzhi_gateway import server as srv
+
+    tool = srv.mcp._tool_manager.get_tool("run_backtest")
+    with _pytest.raises(ValidationError):
+        tool.fn_metadata.validate_arguments(
+            {"symbol": "600519.SH", "strategy": "buy_hold", "days": 5, "fee_bp": 200}
+        )
+
+
+def test_evicted_run_is_not_reported_complete():
+    from yanzhi_gateway import server as srv
+
+    run_id = "evictedtest1"
+    srv._manifest_for(run_id)
+    manifest = srv.get_run_manifest(expected_run_id=run_id, symbol="600519")
+    assert manifest["complete"] is False
+    assert manifest["rebuilt"] is True
+    assert "run_evicted_or_unknown" in manifest["problems"]
+
+
 def test_non_finite_fee_error_is_strict_json_in_archive(monkeypatch, tmp_path):
     import json
 

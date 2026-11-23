@@ -55,6 +55,7 @@ class HistoryAdapter(DataAdapter):
                 cross_check["secondary_endpoint"] = "akshare:stock_zh_a_hist_sina"
                 cross_check["secondary_as_of"] = sina_rows[-1]["date"]
 
+        missing_close = sum(1 for row in primary if not _valid_close(row.get("close")))
         # Eastmoney's 股票代码 column is filled from the request by AKShare, so it
         # cannot prove identity by itself. Only an agreeing second source can —
         # and only a checked CLOSE price proves it; a matching volume alone can
@@ -65,6 +66,7 @@ class HistoryAdapter(DataAdapter):
             and int(cross_check.get("price_checked") or 0) >= 1
             and int(cross_check.get("one_sided_close") or 0) == 0
             and not cross_check.get("primary_missing")
+            and missing_close == 0
         )
         if not identity_verified:
             degraded = True
@@ -72,11 +74,11 @@ class HistoryAdapter(DataAdapter):
                 part
                 for part in (
                     reason,
+                    "历史回包存在缺失/无效收盘价，不能作为已验证序列" if missing_close else "",
                     "历史回包身份未能独立验证（缺第二源或两源不一致），仅作参考",
                 )
                 if part
             )
-        missing_close = sum(1 for row in primary if not _valid_close(row.get("close")))
         return AdapterResult(
             data={
                 "symbol": sec.code,

@@ -98,10 +98,15 @@ def run_backtest(
     open_position: dict[str, Any] | None = None
 
     def expm1_or_none(value: float) -> float | None:
-        # Beyond ~700 the simple return is not representable as a JSON float.
-        if not math.isfinite(value) or value > 700:
+        # exp(709.78) is the largest finite float; only reject beyond that, and
+        # still verify the result (rounding at the boundary can overflow).
+        if not math.isfinite(value) or value > 709.0:
             return None
-        return math.expm1(value)
+        try:
+            result = math.expm1(value)
+        except OverflowError:
+            return None
+        return result if math.isfinite(result) else None
 
     def pct(value: float | None) -> float | None:
         if value is None:

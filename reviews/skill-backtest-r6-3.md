@@ -1,0 +1,3 @@
+﻿**P1 缓存回退掩盖实时窗口过短。** 调用 `run_backtest("600519.SH", strategy="ma_cross", fast=2, slow=3, days=5)`，东财实时只回 2026-01-06 至 01-09 共 4 根、新浪失败，同键有截至 01-09、已过期 3601 秒的双源已验证 5 根缓存（所有收盘均为 10）。期望返回样本不足错误（4 ≤ slow + 1）。实际返回 `cache_state=stale`、`observations=5`、`history_shortfall_days=0`、策略收益 0%，回包未披露实时只有 4 根。见 `gateway/yanzhi_gateway/server.py:267–295,885–910`、`gateway/yanzhi_gateway/backtest.py:60–64`。
+
+**P1 MCP 丢弃拼错的手续费参数并按默认值计算。** 启用 fixture 后向 MCP 工具 `run_backtest` 传 `{"symbol":"600519.SH","strategy":"buy_hold","days":5,"fee_bp":200}`。期望返回未知参数错误。实际成功返回 `data.params.fee_bps=5.0`、`total_return_pct=1.0765`。工具注册见 `gateway/yanzhi_gateway/server.py:34–58`，默认手续费见同文件第 833 行，SDK 丢弃额外字段见 `.venv/Lib/site-packages/mcp/server/mcpserver/utilities/func_metadata.py:96–112,139–147`。

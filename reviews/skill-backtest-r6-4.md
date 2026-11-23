@@ -1,0 +1,4 @@
+- **P1 失效缓存遮蔽完整日线。** 11 月 20 日 16:00，两源 11 月 16–20 日收盘均为 `[10,10,null,11,12]`，`get_history("600519.SH", 5)` 写入 `identity_verified=true`、`missing_close_days=1` 的缓存。17:01 东财失败，新浪补齐为 `[10,10,10,11,12]`，调用 `run_backtest("600519.SH", strategy="buy_hold", days=5, fee_bps=0)`。
+  期望用完整新浪序列返回降级结果 `total_return_pct=20`。实际因新旧 `as_of` 相同而选中旧缓存，报 11 月 18 日收盘无效。位置见 `gateway/yanzhi_gateway/adapters/history_adapter.py:62–85`、`gateway/yanzhi_gateway/server.py:265–296,884–893`。
+- **P1 回测输入从证据清单消失。** 对最早且仍保留的 `run_id`（其后已重置 19 次）调用 fixture `run_backtest("600519.SH", strategy="buy_hold", days=5, run_id=原ID)`，在 `get_history` 记账后、派生结果记账前再重置一次。
+  期望原运行含 `get_history` 和 `run_backtest` 两条记录，或明确标记证据不完整。实际原 ID 被重建，返回 `consistent=true`、`complete=true`、`tool_calls=1`，摘要和归档均缺历史输入。位置见 `gateway/yanzhi_gateway/server.py:67–78,99–109,528–530,1014–1030`、`gateway/yanzhi_gateway/provenance.py:218–227`。

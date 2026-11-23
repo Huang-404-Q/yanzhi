@@ -238,6 +238,16 @@
 | 极端交易收益 `Infinity` 进入内容哈希 | 交易毛/净收益统一经对数换算与有限性检查 |
 | v9 旧缓存绕过新的并集窗口检查 | 缓存 schema 升到 v10 |
 
+## strategy-backtest 第六轮（1–4 号报告）
+
+| 问题 | 做法 |
+|---|---|
+| 1e305 等有限收益被 700 阈值误删，夏普变号 | 阈值放宽到 709 并实际检查 `isfinite`；补 1e305 夏普与 70000 CAGR 回归 |
+| 实时只有 4 根时旧缓存 5 根被优先 | `prefer_stale` 增加「实时行数少于缓存」条件；样本不足交由回测报错 |
+| 拼错参数 `fee_bp` 被 SDK 静默丢弃 | 在注册前把 MCP 参数模型设为 `extra=forbid`；补未知参数拒绝测试 |
+| 缓存自身有缺收盘/缺日却仍被当已验证回退 | `prefer_stale` 排除带缺口的缓存；历史身份验证同时要求 `missing_close_days=0` |
+| 被淘汰的 run_id 重建后仍报 complete | 重建清单标记 `rebuilt=true`，`complete=false`，`problems` 加 `run_evicted_or_unknown`；缓存 schema v11 |
+
 ## 发布前工程项
 
 | 项目 | 结果 |

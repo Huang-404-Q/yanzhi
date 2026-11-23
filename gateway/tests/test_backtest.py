@@ -89,6 +89,23 @@ def test_ma_signal_after_outlier_matches_clean_averages():
     assert result["metrics"]["exposure_pct"] == pytest.approx(20.0)
 
 
+def test_large_finite_returns_are_kept():
+    result = run_backtest(
+        _rows([1.0, 1.0, 1e305, 1.0, 1e305]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["sharpe"] == pytest.approx(15.8745, abs=1e-3)
+    assert result["metrics"]["total_return_pct"] is not None
+    assert result["metrics"]["total_return_pct"] > 0
+    assert result["benchmark_buy_hold_pct"] is not None
+
+
+def test_large_but_finite_cagr_is_not_null():
+    result = run_backtest(
+        _rows([1.0, 1.0, 1.0, 1.0, 70000.0]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["cagr_pct"] is not None
+
+
 def test_ratio_overflow_round_trip_returns_to_par():
     result = run_backtest(
         _rows([0.01, 0.01, 1e307, 0.01, 0.01]), strategy="buy_hold", fee_bps=0
@@ -632,6 +649,106 @@ def test_derived_backtest_keeps_live_conflict_evidence(monkeypatch, tmp_path):
     prov = result["provenance"]
     assert prov["cache_state"] == "stale"
     assert prov["live_cross_check"]["status"] == "conflict"
+
+
+def test_stale_cache_with_a_gap_is_not_preferred(monkeypatch):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+
+    stale_payload = {
+        "data": {
+            "symbol": "600519",
+            "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)],
+            "missing_close_days": 1,
+        },
+        "source": "eastmoney",
+        "endpoint": "fake",
+        "as_of": "2026-01-05",
+        "fields": {"identity_verified": True},
+        "cross_check": {"status": "ok"},
+    }
+
+    class FakeCache:
+        def get(self, key):
+            return None
+
+        def get_stale(self, key):
+            return stale_payload, 3600.0
+
+        def put(self, *args, **kwargs):
+            return None
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120):
+            return AdapterResult(
+                data={
+                    "symbol": "600519",
+                    "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)],
+                    "missing_close_days": 0,
+                },
+                source="sina",
+                endpoint="fake",
+                as_of="2026-01-05",
+                identity_verified=False,
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    monkeypatch.setattr(srv, "_cache", FakeCache())
+    history = srv.get_history("600519", 5)
+    assert history["provenance"]["source"] == "sina"
+    assert history["provenance"]["cache_state"] == "miss"
+
+
+def test_short_live_window_is_not_masked_by_a_longer_stale_cache(monkeypatch):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+
+    stale_payload = {
+        "data": {
+            "symbol": "600519",
+            "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)],
+            "missing_close_days": 0,
+        },
+        "source": "eastmoney",
+        "endpoint": "fake",
+        "as_of": "2026-01-05",
+        "fields": {"identity_verified": True},
+        "cross_check": {"status": "ok"},
+    }
+
+    class FakeCache:
+        def get(self, key):
+            return None
+
+        def get_stale(self, key):
+            return stale_payload, 3600.0
+
+        def put(self, *args, **kwargs):
+            return None
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120):
+            return AdapterResult(
+                data={
+                    "symbol": "600519",
+                    "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(2, 6)],
+                    "missing_close_days": 0,
+                },
+                source="eastmoney",
+                endpoint="fake",
+                as_of="2026-01-05",
+                identity_verified=False,
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    monkeypatch.setattr(srv, "_cache", FakeCache())
+    history = srv.get_history("600519", 5)
+    assert history["provenance"]["cache_state"] == "miss"
+    assert len(history["data"]["days"]) == 4
 
 
 def test_invalid_live_close_blocks_the_stale_preference(monkeypatch):

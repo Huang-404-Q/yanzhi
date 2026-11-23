@@ -155,6 +155,9 @@ class RunManifest:
     def __init__(self) -> None:
         self.run_id = uuid.uuid4().hex[:12]
         self.entries: list[ManifestEntry] = []
+        # True when this manifest was re-created for an evicted/unknown run id:
+        # it cannot claim to be the complete record of that run.
+        self.rebuilt = False
 
     def record(self, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
         prov = envelope["provenance"]
@@ -223,7 +226,8 @@ class RunManifest:
             "tool_calls": len(self.entries),
             "failures": self.failures,
             "empty": not self.entries,
-            "complete": bool(self.entries) and self.failures == 0,
+            "complete": bool(self.entries) and self.failures == 0 and not self.rebuilt,
+            "rebuilt": self.rebuilt,
             "entries": [asdict(entry) for entry in self.entries],
         }
 

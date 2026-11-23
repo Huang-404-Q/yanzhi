@@ -17,7 +17,15 @@ from functools import wraps
 from typing import Any, Callable
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
 from mcp.types import CallToolResult, TextContent
+from pydantic import ConfigDict
+
+# Reject misspelled/unknown tool arguments instead of silently dropping them and
+# using a default (e.g. `fee_bp` must not quietly become fee_bps=5).
+ArgModelBase.model_config = ConfigDict(
+    arbitrary_types_allowed=True, extra="forbid"
+)
 
 from .adapters.announcement_adapter import AnnouncementAdapter
 from .adapters.base import AdapterError, AdapterResult
@@ -105,6 +113,7 @@ def _manifest_for(run_id: str = "") -> RunManifest:
         # manifest under that id so the caller sees zero calls, not foreign ones.
         manifest = RunManifest()
         manifest.run_id = run_id
+        manifest.rebuilt = True
         _manifests[run_id] = manifest
         return manifest
     return _manifests.get(_current_run_id) or _start_run()
@@ -145,7 +154,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v10"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v11"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
@@ -265,18 +274,28 @@ def _serve(
             # A non-identity-verified fresh response must not displace an older
             # response whose identity was verified: prefer the labelled stale one.
             stale = _cache.get_stale(key) if not result.identity_verified else None
-            live_gap = bool((result.data or {}).get("primary_missing_days")) or int(
-                (result.data or {}).get("missing_close_days") or 0
+            live_data = result.data or {}
+            stale_data = (stale[0].get("data") or {}) if stale else {}
+            live_gap = bool(live_data.get("primary_missing_days")) or int(
+                live_data.get("missing_close_days") or 0
             ) > 0
             stale_as_of = str(stale[0].get("as_of") or "") if stale is not None else ""
+            live_short = bool(stale) and len(live_data.get("days") or []) < len(
+                stale_data.get("days") or []
+            )
+            stale_gap = bool(stale_data.get("primary_missing_days")) or int(
+                stale_data.get("missing_close_days") or 0
+            ) > 0
             prefer_stale = (
                 stale is not None
                 and _payload_matches(stale[0], sec.code)
                 and stale[1] <= STALE_MAX[kind]
                 and (stale[0].get("fields") or {}).get("identity_verified", False)
-                # Do not hide a newer/gapped live series behind older verified
-                # data: a stale cache is not "more correct" than fresher rows.
+                # Do not hide a newer/gapped/short live series behind older
+                # verified data: a stale cache is not "more correct".
                 and not live_gap
+                and not live_short
+                and not stale_gap
                 and str(result.as_of) <= stale_as_of
             )
             if prefer_stale:
@@ -1013,6 +1032,8 @@ def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, A
         manifest = _manifests.get(_current_run_id) or _start_run()
     data = manifest.to_dict()
     problems: list[str] = []
+    if data.get("rebuilt"):
+        problems.append("run_evicted_or_unknown")
     if expected_run_id and data.get("run_id") != expected_run_id:
         problems.append("run_id")
     if symbol:
