@@ -17,6 +17,33 @@ def test_buy_hold_metrics():
     assert result["metrics"]["trades"] == 1
     # Two real +10% daily returns have zero dispersion: no Sharpe, not 22.45.
     assert result["metrics"]["sharpe"] is None
+    # The buy_hold trade is open at the window end: a mark, not an exit sale.
+    trade = result["trades_detail"][0]
+    assert trade["open"] is True and trade["realized"] is False
+    assert "exit_date" not in trade and "exit" not in trade
+    assert trade["mark_price"] == 121
+    assert result["open_position"]["mark_date"] == "2026-01-03"
+
+
+def test_flat_geometric_series_has_no_sharpe():
+    # Four identical +10% moves: float noise must not become a huge Sharpe.
+    result = run_backtest(
+        _rows([100, 110, 121, 133.1, 146.41]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["sharpe"] is None
+
+
+def test_entry_fee_counts_as_drawdown():
+    result = run_backtest(_rows([100, 100, 100, 100, 100]), strategy="buy_hold", fee_bps=200)
+    assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-2.0)
+
+
+def test_sell_day_move_belongs_to_the_old_position():
+    # Buy at close 12, sell at close 8: the 9→8 move before the sale is held.
+    result = run_backtest(
+        _rows([10, 11, 12, 9, 8]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-33.3333, abs=1e-4)
 
 
 def test_ma_cross_execution_day_earns_nothing():

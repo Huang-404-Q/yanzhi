@@ -74,7 +74,10 @@ def run_backtest(
     held_intervals = 0
     entry_date = entry_price = None
 
+    open_position: dict[str, Any] | None = None
+
     def close_trade(exit_date: str, exit_price: float, *, open_trade: bool) -> None:
+        nonlocal open_position
         if entry_date is None or not entry_price:
             return
         gross = exit_price / entry_price - 1
@@ -82,16 +85,28 @@ def run_backtest(
         # fee. ret_pct stays gross; net_ret_pct is the same trade after fees.
         sides = 1 if open_trade else 2
         net = (1 + gross) * (1 - fee) ** sides - 1
-        trade = {
+        trade: dict[str, Any] = {
             "entry_date": entry_date,
-            "exit_date": exit_date,
             "entry": entry_price,
-            "exit": exit_price,
             "ret_pct": round(gross * 100, 4),
             "net_ret_pct": round(net * 100, 4),
         }
         if open_trade:
-            trade["open"] = True
+            # Not a sale: the last close is a valuation mark, not an exit price,
+            # and the exit fee has not been charged.
+            trade.update(
+                {
+                    "open": True,
+                    "realized": False,
+                    "mark_date": exit_date,
+                    "mark_price": exit_price,
+                }
+            )
+            open_position = dict(trade)
+        else:
+            trade.update(
+                {"exit_date": exit_date, "exit": exit_price, "realized": True}
+            )
         trades.append(trade)
 
     # buy_hold is invested from the first close; timing strategies start flat.
@@ -128,8 +143,10 @@ def run_backtest(
     total = equity_curve[-1] - 1
     growth_days = max(1, n - 1)
     cagr = (equity_curve[-1]) ** (252 / growth_days) - 1 if equity_curve[-1] > 0 else -1
-    peak, max_dd = equity_curve[0], 0.0
-    for value in equity_curve[1:]:
+    # Start the peak at the initial capital, so an entry fee is a real drawdown
+    # rather than being hidden by taking the post-fee equity as the high-water mark.
+    peak, max_dd = 1.0, 0.0
+    for value in equity_curve:
         peak = max(peak, value)
         max_dd = min(max_dd, value / peak - 1)
     mean = sum(daily_returns) / len(daily_returns) if daily_returns else 0.0
@@ -139,7 +156,13 @@ def run_backtest(
         else 0.0
     )
     std = variance ** 0.5
-    sharpe = (mean / std * (252 ** 0.5)) if len(daily_returns) >= 2 and std > 0 else None
+    # Identical geometric returns differ only by float noise; std ~1e-16 must be
+    # treated as zero, not annualised into a ~1e16 Sharpe.
+    sharpe = (
+        mean / std * (252 ** 0.5)
+        if len(daily_returns) >= 2 and std > 1e-12
+        else None
+    )
     exposure = held_intervals / (n - 1)
     benchmark = closes[-1] / closes[0] - 1
 
@@ -158,12 +181,17 @@ def run_backtest(
         "benchmark_buy_hold_pct": round(benchmark * 100, 4),
         "trades_detail": trades[:100],
         "trades_truncated": len(trades) > 100,
+        # Kept outside the 100-row cap: truncation must not hide that a position
+        # is still open at the end of the window.
+        "open_position": open_position,
         "assumptions": [
-            "信号在收盘价计算，下一交易日收盘执行（无未来函数）",
-            "成交日只计成交后的涨跌；成交前当日涨跌不归策略",
+            "buy_hold 在窗口首个收盘价建仓并持有到窗口末；期末不强制卖出，不扣卖出费",
+            "ma_cross 信号在收盘计算，下一交易日收盘执行（无未来函数）",
+            "买入日从买入收盘起计收益；卖出日计到卖出收盘为止（卖出前当日涨跌仍归原持仓）",
             f"每次仓位变化按成交时净值收取 {fee_bps} bps 手续费，未计滑点",
+            "全仓、仅收盘成交；未模拟停牌、涨跌停无法成交、滑点与冲击成本",
             "使用源站未复权日收盘价，未计分红与拆股调整",
             "年化按 252 个交易日折算；夏普以真实日收益计算、无风险利率按 0，收益段不足 2 或波动为 0 时为空",
-            "基准与交易明细 ret_pct 为毛收益；net_ret_pct 已扣该笔手续费",
+            "基准与交易明细 ret_pct 为毛收益；net_ret_pct 已扣该笔手续费；open=true 为未平仓估值",
         ],
     }

@@ -765,10 +765,10 @@ def run_backtest(
         formulas={
             "total_return_pct": "(策略净值末值 − 1) × 100",
             "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1",
-            "max_drawdown_pct": "min(净值 / 滚动峰值 − 1) × 100",
+            "max_drawdown_pct": "min(净值 / 从初始净值 1 起算的滚动峰值 − 1) × 100；入场手续费计入回撤",
             "sharpe": "日收益均值 / 日收益标准差 × √252，无风险利率按 0；不足 2 段或标准差为 0 时为空",
-            "execution": "收盘信号，次日收盘成交；成交日只计成交后的涨跌",
-            "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；交易明细 ret_pct 为毛收益",
+            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 收盘信号、次日收盘成交；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
+            "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；ret_pct 为毛收益，open_position 为未平仓估值且未扣卖出费",
         },
         run_id=run_id,
         identity_verified=identity_ok,

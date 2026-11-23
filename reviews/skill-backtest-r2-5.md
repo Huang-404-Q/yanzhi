@@ -1,0 +1,5 @@
+- P1 — 按提示转述「成交前当日涨跌不归策略」时，`ma_cross(1,2)` 遇到收盘序列 `10,11,12,9,8` 会被解读为第 5 日跌幅不计入策略。实际第 5 日收盘卖出前仍持仓，须计入 `9→8`。`skills/strategy-backtest/SKILL.md:13`、`commands/backtest.md:17`、`README.md:217`、`gateway/yanzhi_gateway/backtest.py:106-119,161-163`。
+- P1 — `/yanzhi:backtest 600519.SH buy_hold 20 60 5 5` 套用「收盘信号，次日收盘成交」会把首次买入说成窗口第 2 日收盘。`buy_hold` 在第 1 日收盘建仓扣费，并计入首段涨跌。`skills/strategy-backtest/SKILL.md:13,52`、`commands/backtest.md:17`、`gateway/yanzhi_gateway/backtest.py:97-110`。
+- P1 — `buy_hold` 的 `open=true` 明细按「出场／出场价」填入 `exit_date/exit` 会把期末估值写成卖出成交，并把仅扣入场费的 `net_ret_pct` 写成已实现净收益。`skills/strategy-backtest/SKILL.md:18,46-49`、`gateway/yanzhi_gateway/backtest.py:77-95,125-126`。
+- P1 — 按「说明是否还有未平仓交易（`open=true`）」输出时，`ma_cross(1,2)` 取循环 `1,2,3,1` 的前 403 个收盘价，前 100 笔全已平仓，第 101 笔仍持仓。`trades_truncated=true` 隐去唯一的 `open=true`，仅查看返回明细会误报「无未平仓」。`skills/strategy-backtest/SKILL.md:18`、`gateway/yanzhi_gateway/backtest.py:125-126,156-160`。
+- P1 — 按「必须写清」及执行假设模板输出时，碰到信号后的次日封涨停且有收盘价，仍会列出按该收盘价买入及随后收益，却漏掉全仓和未模拟停牌、涨跌停无法成交的前提。`commands/backtest.md:17`、`skills/strategy-backtest/SKILL.md:51-56`、`gateway/yanzhi_gateway/backtest.py:106-121`、`README.md:217`。
