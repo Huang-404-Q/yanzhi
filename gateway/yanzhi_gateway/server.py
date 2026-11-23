@@ -889,10 +889,11 @@ def run_backtest(
     try:
         if any(isinstance(v, bool) for v in (fast, slow, days, fee_bps)):
             raise ValueError("fast/slow/days/fee_bps 必须是数字，不接受布尔值")
-        if str(symbol).replace(" ", "").strip().upper() in {"000001", "SH000001"}:
+        raw_symbol = str(symbol).replace(" ", "").strip().upper()
+        if raw_symbol.isdigit() and raw_symbol.startswith("000"):
             raise ValueError(
-                "裸码 000001 有歧义（平安银行 000001.SZ / 上证指数 SH000001）；"
-                "回测只覆盖 A 股股票，请使用 000001.SZ"
+                "000 开头的裸码可能与上证指数代码冲突（如 000001/000016/000300）；"
+                "回测只覆盖 A 股股票，请使用完整标识，如 000001.SZ"
             )
         sec = resolve_symbol(symbol)
         if strategy not in {"buy_hold", "ma_cross"}:

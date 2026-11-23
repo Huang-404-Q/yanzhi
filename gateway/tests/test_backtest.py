@@ -35,6 +35,16 @@ def test_fee_exactly_offsetting_a_tick_move_has_no_sharpe():
     assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
 
 
+def test_nearly_identical_returns_keep_a_finite_sharpe():
+    result = run_backtest(
+        _rows([57028.87, 35245.78, 21783.09, 13462.69, 8320.40]),
+        strategy="buy_hold",
+        fee_bps=0,
+    )
+    assert result["metrics"]["sharpe"] is not None
+    assert math.isfinite(result["metrics"]["sharpe"])
+
+
 def test_flat_geometric_series_has_no_sharpe():
     # Four identical +10% moves: float noise must not become a huge Sharpe.
     result = run_backtest(
@@ -237,10 +247,12 @@ def test_overflowed_total_return_is_flagged():
 def test_ambiguous_bare_code_is_rejected():
     from yanzhi_gateway import server as srv
 
-    for symbol in ("000001", "000 001", "sh000001"):
+    for symbol in ("000001", "000 001", "000016"):
         result = srv.run_backtest(symbol, strategy="buy_hold", days=5)
         assert "error" in result
-        assert "歧义" in result["error"]
+        assert "完整标识" in result["error"]
+    result = srv.run_backtest("sh000001", strategy="buy_hold", days=5)
+    assert "error" in result
 
 
 def test_ratio_overflow_round_trip_returns_to_par():
