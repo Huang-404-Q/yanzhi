@@ -211,15 +211,19 @@ def _history_cache_crossed_close(
     if current.weekday() >= 5 or (current.hour, current.minute) < (15, 30):
         # Before settlement, history legitimately ends at the previous close.
         return False
+    settle = current.replace(hour=15, minute=30, second=0, microsecond=0)
+    if current < current.replace(hour=16, minute=0, second=0, microsecond=0):
+        # Settlement window: never serve a cached window; sources may still be
+        # publishing today's final close.
+        return True
     fetched = str(payload.get("fetched_at") or "")
     try:
         fetched_at = datetime.fromisoformat(fetched).astimezone(CST)
     except ValueError:
         return False
-    # After settlement, a cache written before 15:30 may predate the final
-    # publication; refresh once, then trust caches written at/after 15:30.
-    settle = current.replace(hour=15, minute=30, second=0, microsecond=0)
-    return fetched_at < settle
+    # After 16:00, refresh anything written before then once.
+    final = current.replace(hour=16, minute=0, second=0, microsecond=0)
+    return fetched_at < final
 
 
 def _payload_matches(payload: dict[str, Any], code: str) -> bool:
@@ -497,6 +501,8 @@ def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any
             run_id=run_id,
         )
     except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
+    except Exception as exc:
         return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
 
 
@@ -903,6 +909,9 @@ def run_backtest(
         history = get_history(sec.canonical, n, run_id=rid)
     except (SymbolError, ValueError) as exc:
         return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
+    except Exception as exc:
+        # Unexpected (e.g. a locked cache) must be attributed to the pinned run.
+        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
     if "error" in history:
         return _error(
             "run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, AdapterError(history["error"]), run_id=rid
@@ -1083,17 +1092,19 @@ def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
     from pathlib import Path
 
     rid = run_id or _current_run_id
-    manifest = _manifests.get(rid)
-    if manifest is None:
-        return {"error": "unknown run_id", "run_id": rid}
+    # Snapshot before touching the filesystem: an eviction between mkdir and the
+    # write must not produce an archive whose manifest and calls disagree.
+    with _run_lock:
+        manifest = _manifests.get(rid)
+        if manifest is None:
+            return {"error": "unknown run_id", "run_id": rid}
+        snapshot = manifest.to_dict()
+        calls = _json_safe(list(_run_payloads.get(rid, [])))
+    if len(calls) != snapshot["tool_calls"]:
+        return {"error": "run archive is incomplete (run was evicted)", "run_id": rid}
     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "runs"
     base.mkdir(parents=True, exist_ok=True)
     path = base / f"{rid}.json"
-    # Snapshot once: the returned counts/digests must describe the file that is
-    # written, even if another call appends to this run while exporting.
-    with _run_lock:
-        snapshot = manifest.to_dict()
-        calls = _json_safe(list(_run_payloads.get(rid, [])))
     payload = {
         "run_id": rid,
         "exported_at": now_cst(),

@@ -39,6 +39,11 @@ class HistoryAdapter(DataAdapter):
         if not em_rows and not sina_rows:
             raise AdapterError("all history sources failed: " + " | ".join(errors))
 
+        em_rows, sina_rows = _align_unsettled_today(em_rows, sina_rows)
+        # Slice only after alignment: dropping today first must not consume the
+        # last slot and silently lose the oldest completed session.
+        em_rows = (em_rows or [])[-days:]
+        sina_rows = (sina_rows or [])[-days:]
         primary = em_rows or sina_rows
         source = "eastmoney" if em_rows else "sina"
         endpoint = "akshare:stock_zh_a_hist_em" if em_rows else "akshare:stock_zh_a_hist_sina"
@@ -109,7 +114,9 @@ class HistoryAdapter(DataAdapter):
         except Exception as exc:
             raise AdapterError("akshare is not installed") from exc
         end = datetime.now(CST)
-        start = end - timedelta(days=max(days * 2, 30))
+        # Generous calendar buffer: suspensions/holidays can make N trading days
+        # span far more than 2N calendar days.
+        start = end - timedelta(days=max(days * 3, 90))
         try:
             frame = ak.stock_zh_a_hist_em(
                 symbol=sec.code,
@@ -144,7 +151,7 @@ class HistoryAdapter(DataAdapter):
                     "turnover": to_number(row.get("换手率")),
                 }
             )
-        return _drop_partial_today(_clean_rows(rows))[-days:]
+        return _drop_partial_today(_clean_rows(rows))
 
     def _sina(self, sec, days: int) -> list[dict]:
         try:
@@ -171,7 +178,7 @@ class HistoryAdapter(DataAdapter):
                     "turnover": _turnover(row.get("turnover")),
                 }
             )
-        return _drop_partial_today(_clean_rows(rows))[-days:]
+        return _drop_partial_today(_clean_rows(rows))
 
     def get_quote(self, symbol: str) -> AdapterResult:
         raise AdapterError("history adapter only supports daily history")
@@ -189,6 +196,28 @@ def _turnover(value):
         return None
     # Sina reports turnover as a fraction of float shares, including values > 1.
     return round(number * 100, 4)
+
+
+def _align_unsettled_today(
+    em: list[dict] | None, sina: list[dict] | None, now: datetime | None = None
+) -> tuple[list[dict] | None, list[dict] | None]:
+    """During 15:30–16:00, drop today from both if only one side has it.
+
+    Otherwise a lagging source would be reported as "missing a trading day" or
+    would let the other side's intraday print through.
+    """
+    if not em or not sina:
+        return em, sina
+    current = now or datetime.now(CST)
+    if current.weekday() >= 5 or not ((15, 30) <= (current.hour, current.minute) < (16, 0)):
+        return em, sina
+    today = current.date().isoformat()
+    has_em = any(str(row.get("date")) == today for row in em)
+    has_sina = any(str(row.get("date")) == today for row in sina)
+    if has_em != has_sina:
+        em = [row for row in em if str(row.get("date")) != today]
+        sina = [row for row in sina if str(row.get("date")) != today]
+    return em, sina
 
 
 def _valid_close(value) -> bool:

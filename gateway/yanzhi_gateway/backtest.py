@@ -38,7 +38,9 @@ def _ma(values: list[float], window: int) -> list[Fraction | None]:
     tiny crosses can be only 1–2 ulp. Exact rational sums separate the two
     without an arbitrary tolerance (and cannot overflow).
     """
-    exact = [Fraction.from_float(value) for value in values]
+    # Use the decimal text, not the binary value: 10.08/10.06/10.04 average to
+    # 10.05 economically, while their binary floats differ by ~1e-16.
+    exact = [Fraction(str(value)) for value in values]
     out: list[Fraction | None] = []
     running = Fraction(0)
     for i, value in enumerate(exact):
@@ -201,6 +203,8 @@ def run_backtest(
         # paid at the first close is part of the return series (and Sharpe),
         # not hidden by taking the post-fee equity as the starting mark.
         delta = log_equity - prev_log
+        if abs(delta) < 1e-15:
+            delta = 0.0  # economically zero (fee vs one-tick move cancels)
         daily_returns.append(expm1_or_none(delta))
         daily_logs.append(delta)
         prev_log = log_equity

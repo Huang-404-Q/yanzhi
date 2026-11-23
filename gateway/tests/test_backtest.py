@@ -27,6 +27,14 @@ def test_buy_hold_metrics():
     assert result["open_position"]["mark_date"] == "2026-01-03"
 
 
+def test_fee_exactly_offsetting_a_tick_move_has_no_sharpe():
+    result = run_backtest(
+        _rows([19.99, 20, 20, 20, 20]), strategy="buy_hold", fee_bps=5
+    )
+    assert result["metrics"]["sharpe"] is None
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
+
+
 def test_flat_geometric_series_has_no_sharpe():
     # Four identical +10% moves: float noise must not become a huge Sharpe.
     result = run_backtest(
@@ -111,6 +119,30 @@ def test_ultra_tiny_prices_still_cross():
     )
     assert result["metrics"]["total_return_pct"] == pytest.approx(100.0)
     assert result["metrics"]["trades"] == 1
+
+
+def test_decimal_equal_averages_do_not_trigger():
+    result = run_backtest(
+        _rows([10.08, 10.06, 10.04, 10.05, 10.00, 10.50]),
+        strategy="ma_cross",
+        fast=1,
+        slow=3,
+        fee_bps=0,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+    assert result["metrics"]["trades"] == 0
+
+
+def test_decimal_equal_ma_with_fee_does_not_trade():
+    result = run_backtest(
+        _rows([10.20, 10.03, 10.07, 10.05, 10.00, 10.50]),
+        strategy="ma_cross",
+        fast=1,
+        slow=3,
+        fee_bps=5,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+    assert result["metrics"]["trades"] == 0
 
 
 def test_two_ulp_cross_is_real():
@@ -614,6 +646,25 @@ def test_live_conflict_is_kept_when_stale_data_is_used(monkeypatch):
     assert prov["live_source"] == "eastmoney"
 
 
+def test_one_sided_today_is_dropped_during_settlement():
+    from datetime import datetime
+
+    from yanzhi_gateway.adapters.history_adapter import _align_unsettled_today
+    from yanzhi_gateway.provenance import CST
+
+    em = [{"date": f"2026-11-{d}", "close": 10.0} for d in (16, 17, 18, 19, 20)]
+    sina = em + [{"date": "2026-11-23", "close": 10.5}]
+    settled = datetime(2026, 11, 23, 15, 31, tzinfo=CST)
+    em2, sina2 = _align_unsettled_today(em, sina, settled)
+    assert all(row["date"] != "2026-11-23" for row in em2 + sina2)
+    both = em + [{"date": "2026-11-23", "close": 10.5}]
+    _, sina3 = _align_unsettled_today(both, sina, settled)
+    assert any(row["date"] == "2026-11-23" for row in sina3)
+    # Outside the settlement window nothing is dropped here.
+    _, sina4 = _align_unsettled_today(em, sina, datetime(2026, 11, 23, 14, 0, tzinfo=CST))
+    assert any(row["date"] == "2026-11-23" for row in sina4)
+
+
 def test_future_and_intraday_rows_are_dropped():
     from datetime import datetime
 
@@ -691,9 +742,19 @@ def test_history_cache_written_before_close_is_not_reused_after_it():
     assert srv._history_cache_crossed_close(
         early, datetime(2026, 11, 23, 15, 31, tzinfo=CST)
     )
-    assert not srv._history_cache_crossed_close(
+    # 15:30–16:00 is still a settlement window: no cache is served.
+    assert srv._history_cache_crossed_close(
         {"fetched_at": "2026-11-23T15:31:00+08:00"},
         datetime(2026, 11, 23, 15, 40, tzinfo=CST),
+    )
+    # After 16:00, refresh pre-16:00 caches once; later ones stay.
+    assert srv._history_cache_crossed_close(
+        {"fetched_at": "2026-11-23T15:31:00+08:00"},
+        datetime(2026, 11, 23, 16, 5, tzinfo=CST),
+    )
+    assert not srv._history_cache_crossed_close(
+        {"fetched_at": "2026-11-23T16:01:00+08:00"},
+        datetime(2026, 11, 23, 16, 5, tzinfo=CST),
     )
 
 
