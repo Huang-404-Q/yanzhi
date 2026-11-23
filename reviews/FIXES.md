@@ -274,6 +274,8 @@
 | 均线浮点容差仍吞 1–2 ulp 的真实上穿 | 均线改用 `Fraction` 精确计算，彻底去掉容差，同时避免极值溢出 |
 | `log` 差值丢失 2^-48 级微小收益 | 改用 `log1p((after-before)/before)`（Sterbenz 精确差） |
 | 模板未提均线预热与可交易区间 | skill 硬规则要求说明前 `slow-1` 根无法形成信号 |
+| MCP 把布尔手续费转成 0.0 | MCP 参数模型加 `strict=True`：布尔/字符串数字直接校验失败 |
+| 参数校验失败只在清单、不进归档 | 校验失败同时写 manifest 与 payload；导出 `calls` 含原始参数和 `INVALID_ARGUMENTS` |
 
 ## 发布前工程项
 
