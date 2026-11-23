@@ -128,7 +128,7 @@ class HistoryAdapter(DataAdapter):
                 f"requested {sec.code}"
             )
         rows = []
-        for _, row in frame.tail(days).iterrows():
+        for _, row in frame.iterrows():
             rows.append(
                 {
                     "date": str(row.get("日期"))[:10],
@@ -155,7 +155,7 @@ class HistoryAdapter(DataAdapter):
         if frame is None or frame.empty:
             raise AdapterError("sina history is empty")
         rows = []
-        for _, row in frame.tail(days).iterrows():
+        for _, row in frame.iterrows():
             rows.append(
                 {
                     "date": str(row.get("date"))[:10],

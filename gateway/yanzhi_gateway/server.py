@@ -170,8 +170,14 @@ def _history_cache_crossed_close(
         fetched_at = datetime.fromisoformat(fetched).astimezone(CST)
     except ValueError:
         return False
-    today_close = current.replace(hour=15, minute=5, second=0, microsecond=0)
-    return fetched_at < today_close
+    settle = current.replace(hour=15, minute=30, second=0, microsecond=0)
+    if current < settle:
+        # Sources publish at different moments; never serve a pre-close cache
+        # during the settlement window.
+        return True
+    # A cache written before 15:30 may predate the final publication; refresh
+    # once after settlement, then trust caches written at/after 15:30.
+    return fetched_at < settle
 
 
 def _payload_matches(payload: dict[str, Any], code: str) -> bool:
@@ -245,11 +251,17 @@ def _serve(
             # A non-identity-verified fresh response must not displace an older
             # response whose identity was verified: prefer the labelled stale one.
             stale = _cache.get_stale(key) if not result.identity_verified else None
+            live_gap = bool((result.data or {}).get("primary_missing_days"))
+            stale_as_of = str(stale[0].get("as_of") or "") if stale is not None else ""
             prefer_stale = (
                 stale is not None
                 and _payload_matches(stale[0], sec.code)
                 and stale[1] <= STALE_MAX[kind]
                 and (stale[0].get("fields") or {}).get("identity_verified", False)
+                # Do not hide a newer/gapped live series behind older verified
+                # data: a stale cache is not "more correct" than fresher rows.
+                and not live_gap
+                and str(result.as_of) <= stale_as_of
             )
             if prefer_stale:
                 payload, stale_age = stale
@@ -463,6 +475,9 @@ def _derived_envelope(
     args: dict[str, Any] | None = None,
     hash_exclude: tuple[str, ...] = (),
     identity_verified: bool = False,
+    live_cross_check: dict[str, Any] | None = None,
+    live_source: str = "",
+    live_error: str = "",
     degraded: bool = False,
     degraded_reason: str = "",
     cache_state: str = "miss",
@@ -486,6 +501,9 @@ def _derived_envelope(
             "status": "unavailable",
             "reason": "派生指标：核对状态见底层工具",
         },
+        live_cross_check=live_cross_check or {},
+        live_source=live_source,
+        live_error=live_error,
     )
     recorded_args = {"symbol": resolve_symbol(symbol).canonical, **(args or {})}
     envelope = make_envelope(data, prov, hash_exclude=hash_exclude)
@@ -777,6 +795,9 @@ def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
         cache_state=hprov.get("cache_state", "miss"),
         stale_age_s=float(hprov.get("stale_age_s") or 0),
         cross_check=hprov.get("cross_check") or None,
+        live_cross_check=hprov.get("live_cross_check") or None,
+        live_source=str(hprov.get("live_source") or ""),
+        live_error=str(hprov.get("live_error") or ""),
     )
 
 
@@ -898,6 +919,9 @@ def run_backtest(
         cache_state=hprov.get("cache_state", "miss"),
         stale_age_s=float(hprov.get("stale_age_s") or 0),
         cross_check=hprov.get("cross_check") or None,
+        live_cross_check=hprov.get("live_cross_check") or None,
+        live_source=str(hprov.get("live_source") or ""),
+        live_error=str(hprov.get("live_error") or ""),
     )
 
 

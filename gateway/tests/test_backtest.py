@@ -114,6 +114,14 @@ def test_cagr_overflow_is_reported_as_null():
     assert result["metrics"]["total_return_pct"] > 0
 
 
+def test_finite_cagr_whose_percent_overflows_is_null():
+    # 75000^63 is finite but *100 overflows to inf; the tool must emit null.
+    result = run_backtest(
+        _rows([0.01, 0.01, 0.01, 0.01, 750.0]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["cagr_pct"] is None
+
+
 def test_non_finite_fee_is_rejected():
     with pytest.raises(ValueError, match="finite"):
         run_backtest(_rows([10, 11, 12]), strategy="buy_hold", fee_bps=float("nan"))
@@ -390,6 +398,19 @@ def test_history_cache_written_before_close_is_not_reused_after_it():
     assert not srv._history_cache_crossed_close(
         payload, datetime(2026, 11, 28, 15, 10, tzinfo=CST)  # Saturday
     )
+    # Settlement window: a 15:06 cache must not serve at 15:10 after sources update.
+    early = {"fetched_at": "2026-11-23T15:06:00+08:00"}
+    assert srv._history_cache_crossed_close(
+        early, datetime(2026, 11, 23, 15, 10, tzinfo=CST)
+    )
+    # After 15:30, caches written before 15:30 are refreshed once; later ones stay.
+    assert srv._history_cache_crossed_close(
+        early, datetime(2026, 11, 23, 15, 31, tzinfo=CST)
+    )
+    assert not srv._history_cache_crossed_close(
+        {"fetched_at": "2026-11-23T15:31:00+08:00"},
+        datetime(2026, 11, 23, 15, 40, tzinfo=CST),
+    )
 
 
 def test_evidence_flags_do_not_change_the_data_hash():
@@ -413,6 +434,54 @@ def test_evidence_flags_do_not_change_the_data_hash():
         hash_exclude=("demo", "history_identity_verified"),
     )
     assert a["provenance"]["content_hash"] == b["provenance"]["content_hash"]
+
+
+def test_derived_backtest_keeps_live_conflict_evidence(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+    from yanzhi_gateway.cache import SqliteCache
+
+    trusted = {
+        "data": {
+            "symbol": "600519",
+            "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)],
+        },
+        "source": "eastmoney",
+        "endpoint": "fake",
+        "as_of": "2026-01-05",
+        "fields": {"identity_verified": True},
+        "cross_check": {"status": "ok"},
+    }
+
+    class FakeCache:
+        def get(self, key):
+            return None
+
+        def get_stale(self, key):
+            return trusted, 3600.0
+
+        def put(self, *args, **kwargs):
+            return None
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120):
+            return AdapterResult(
+                data=trusted["data"],
+                source="eastmoney",
+                endpoint="fake",
+                as_of="2026-01-05",
+                cross_check={"status": "conflict", "conflicts": [{"field": "close"}]},
+                identity_verified=False,
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    monkeypatch.setattr(srv, "_cache", FakeCache())
+    result = srv.run_backtest("600519", strategy="buy_hold", days=5)
+    prov = result["provenance"]
+    assert prov["cache_state"] == "stale"
+    assert prov["live_cross_check"]["status"] == "conflict"
 
 
 def test_history_cache_key_follows_the_history_route(monkeypatch):

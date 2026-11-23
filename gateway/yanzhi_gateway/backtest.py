@@ -169,6 +169,7 @@ def run_backtest(
 
     total = equity_curve[-1] - 1
     growth_days = max(1, n - 1)
+    cagr_pct: float | None
     cagr: float | None
     if equity_curve[-1] > 0:
         try:
@@ -178,6 +179,11 @@ def run_backtest(
             cagr = None
     else:
         cagr = -1
+    cagr_pct = round(cagr * 100, 4) if cagr is not None else None
+    # `cagr` can be finite but its percent form overflow to inf; the wire format
+    # must never contain Infinity/NaN.
+    if cagr_pct is not None and not math.isfinite(cagr_pct):
+        cagr_pct = None
     # Start the peak at the initial capital, so an entry fee is a real drawdown
     # rather than being hidden by taking the post-fee equity as the high-water mark.
     peak, max_dd = 1.0, 0.0
@@ -207,7 +213,7 @@ def run_backtest(
         "window": {"start": dates[0], "end": dates[-1], "observations": n},
         "metrics": {
             "total_return_pct": round(total * 100, 4),
-            "cagr_pct": round(cagr * 100, 4) if cagr is not None else None,
+            "cagr_pct": cagr_pct,
             "max_drawdown_pct": round(max_dd * 100, 4),
             "sharpe": round(sharpe, 4) if sharpe is not None else None,
             "exposure_pct": round(exposure * 100, 4),
