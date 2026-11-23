@@ -9,10 +9,10 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
 
 ## 硬规则
 
-1. **只调用 `run_backtest(symbol, strategy, fast, slow, days, fee_bps, run_id)`**；所有指标来自工具。`symbol` 必须是完整证券标识（`.SH/.SZ/.BJ` 或 `SH/SZ/BJ` 前缀）；只有裸六位码时先要求用户确认交易所，指数/板块名称不得静默替换成个股。
+1. **除 `reset_run_manifest` / `get_run_manifest` 外，只调用 `run_backtest(symbol, strategy, fast, slow, days, fee_bps, run_id)`**；所有指标来自工具，两个运行摘要必须取自 `get_run_manifest`（不要用 `provenance.content_hash` 冒充 `data_digest`/`evidence_digest`）。`symbol` 必须是完整证券标识（`.SH/.SZ/.BJ` 或 `SH/SZ/BJ` 前缀）；只有裸六位码时先要求用户确认交易所，指数/板块名称不得静默替换成个股。
 2. **必须转述执行假设**：`buy_hold` 在窗口**首个收盘价**建仓并持有到窗口末（期末不强制卖出）；`ma_cross` 为**严格上穿状态**（先出现 fast≤slow，之后 fast>slow 才持有多头；窗口开头已在上方不追买），信号在收盘计算、**下一根可用日线收盘执行**（通常为次日；源站漏行时会顺延，两源共缺的交易日无法从回包发现）；**买入日从买入收盘起计收益；卖出日计到卖出收盘为止（卖出前当日涨跌仍归原持仓）**；每次仓位变化按成交时净值收 `fee_bps`；全仓、仅收盘成交，**未模拟停牌、涨跌停无法成交、滑点与冲击成本**；未复权收盘价，未计分红/拆股；年化按 252 日。
 3. **必须同时给出基准** `benchmark_buy_hold_pct`，不得只报策略收益；说明**基准与交易明细 `ret_pct` 是毛收益**，`net_ret_pct` 才是扣费后；`open=true` 的是**期末未平仓估值**，`mark_price` 不是卖出成交价，且未扣卖出费。
-4. 样本不足、均线参数非法、窗口过短（`days` 不大于 `slow + 1`）、`days` 超出 5–500、窗口内缺收盘价、主源缺交易日时工具会报错；**不要换更短窗口、改参数或自行补价格硬凑**，也不要把错误说成“回测结果”。历史实得样本少于请求时，回包会带 `requested_days`、`history_shortfall_days` 与降级原因，必须原样说明。
+4. 样本不足、均线参数非法、窗口过短（**仅 `ma_cross`** 要求 `days > slow + 1`；`buy_hold` 不受 `slow` 限制）、`days` 超出 5–500、窗口内缺收盘价、主源缺交易日时工具会报错；**不要换更短窗口、改参数或自行补价格硬凑**，也不要把错误说成“回测结果”。历史实得样本少于请求时，回包会带 `requested_days`、`history_shortfall_days` 与降级原因，必须原样说明。
 5. **身份与降级**：`history_identity_verified=false` 时首行警示并只作参考；`demo=true` 或来源 `fixture` 时首行写「演示数据 · 非真实行情」；`degraded` 首行降级；`stale` 写时点与年龄。只有第二源**核对到同日收盘价**才算身份已验证，仅有成交量相同不算。**`live_cross_check` 非空时必须单独写「本轮实时比对：conflict/…」；不得用过期缓存的 `cross_check=ok` 冒充本轮校验结果。**
 6. **禁止**：预测未来收益、推荐策略、给目标价、暗示“能赚钱”。只描述历史统计与假设敏感性。
 7. 交易明细最多展示前 100 笔（`trades_truncated=true` 时说明被截断）；**未平仓交易以顶层 `open_position` 为准**（即使被截断也不会丢），说明入场日/价、期末标记日/价与未实现净收益。

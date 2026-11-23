@@ -517,6 +517,25 @@ def test_backtest_tool_uses_fixture_history(monkeypatch, tmp_path):
     assert history["provenance"]["fields"]["identity_verified"] is False
 
 
+def test_unexpected_tool_failure_is_recorded(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+
+    class BrokenCache:
+        def get(self, key):
+            raise RuntimeError("database is locked")
+
+    monkeypatch.setattr(srv, "_cache", BrokenCache())
+    run_id = srv.reset_run_manifest()["run_id"]
+    tool = srv.mcp._tool_manager.get_tool("get_quote")
+    result = tool.fn(symbol="600519.SH", run_id=run_id)
+    assert result.is_error is True
+    manifest = srv.get_run_manifest(expected_run_id=run_id, symbol="600519")
+    assert manifest["failures"] == 1
+    assert manifest["complete"] is False
+
+
 def test_unknown_tool_arguments_are_rejected_not_defaulted():
     import pytest as _pytest
     from pydantic import ValidationError

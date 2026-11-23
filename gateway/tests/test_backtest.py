@@ -89,6 +89,37 @@ def test_ma_signal_after_outlier_matches_clean_averages():
     assert result["metrics"]["exposure_pct"] == pytest.approx(20.0)
 
 
+def test_tiny_cross_at_ten_passes_float_tolerance():
+    result = run_backtest(
+        _rows([10.0, 10.0, 10.00000000001, 11.0, 12.0]),
+        strategy="ma_cross",
+        fast=1,
+        slow=2,
+        fee_bps=0,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(9.0909, abs=1e-4)
+    assert result["metrics"]["exposure_pct"] == pytest.approx(25.0)
+
+
+def test_constant_huge_prices_do_not_overflow_ma():
+    result = run_backtest(
+        _rows([1e308, 1e308, 1e308, 1e308, 1e308]),
+        strategy="ma_cross",
+        fast=1,
+        slow=2,
+        fee_bps=0,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+    assert result["metrics"]["trades"] == 0
+
+
+def test_huge_daily_return_does_not_flip_sharpe_sign():
+    result = run_backtest(
+        _rows([1.0, 1.0, 1e308, 1.0, 1.0]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["sharpe"] == pytest.approx(9.1652, abs=1e-3)
+
+
 def test_large_finite_returns_are_kept():
     result = run_backtest(
         _rows([1.0, 1.0, 1e305, 1.0, 1e305]), strategy="buy_hold", fee_bps=0
@@ -525,6 +556,33 @@ def test_live_conflict_is_kept_when_stale_data_is_used(monkeypatch):
     assert prov["cross_check"]["status"] == "ok"
     assert prov["live_cross_check"]["status"] == "conflict"
     assert prov["live_source"] == "eastmoney"
+
+
+def test_future_and_intraday_rows_are_dropped():
+    from datetime import datetime
+
+    from yanzhi_gateway.adapters.history_adapter import _drop_partial_today
+    from yanzhi_gateway.provenance import CST
+
+    rows = [
+        {"date": f"2026-11-{d}", "close": 10.0} for d in (16, 17, 18, 19, 20)
+    ]
+    rows += [
+        {"date": "2026-11-23", "close": 11.0},
+        {"date": "2026-11-24", "close": 12.0},
+    ]
+    intraday = datetime(2026, 11, 23, 14, 0, tzinfo=CST)
+    after_close = datetime(2026, 11, 23, 15, 10, tzinfo=CST)
+    assert [r["date"] for r in _drop_partial_today(rows, intraday)][-1] == "2026-11-20"
+    kept = [r["date"] for r in _drop_partial_today(rows, after_close)]
+    assert kept == [
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-23",
+    ]
 
 
 def test_intraday_bar_is_not_treated_as_a_close():

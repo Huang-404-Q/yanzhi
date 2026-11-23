@@ -49,7 +49,29 @@ def _mcp_tool(fn):
     """
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        result = fn(*args, **kwargs)
+        try:
+            result = fn(*args, **kwargs)
+        except Exception as exc:
+            # Unexpected failures (e.g. a locked SQLite cache) must still be
+            # recorded in the run manifest, not only surfaced by the SDK.
+            symbol = str(kwargs.get("symbol") or (args[0] if args else ""))
+            run_id = str(kwargs.get("run_id") or "")
+            error = _error(
+                fn.__name__,
+                symbol,
+                {k: v for k, v in kwargs.items() if k not in {"symbol", "run_id"}},
+                exc,
+                run_id=run_id,
+            )
+            return CallToolResult(
+                content=[
+                    TextContent(
+                        type="text", text=json.dumps(error, ensure_ascii=False)
+                    )
+                ],
+                structuredContent=error,
+                isError=True,
+            )
         if isinstance(result, dict) and result.get("error"):
             return CallToolResult(
                 content=[
@@ -1030,7 +1052,8 @@ def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, A
         }
     if manifest is None:
         manifest = _manifests.get(_current_run_id) or _start_run()
-    data = manifest.to_dict()
+    with _run_lock:
+        data = manifest.to_dict()
     problems: list[str] = []
     if data.get("rebuilt"):
         problems.append("run_evicted_or_unknown")

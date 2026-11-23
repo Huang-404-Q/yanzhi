@@ -13,18 +13,28 @@ No look-ahead: a position taken at close i only earns returns after close i.
 from __future__ import annotations
 
 import math
+import sys
 from typing import Any
 
 STRATEGIES = ("buy_hold", "ma_cross")
 
 
 def _ma(values: list[float], window: int) -> list[float | None]:
-    # Recompute with fsum instead of a running sum: adding then subtracting a
-    # huge outlier (e.g. 1e18) destroys the small remaining values.
-    return [
-        math.fsum(values[i - window + 1 : i + 1]) / window if i >= window - 1 else None
-        for i in range(len(values))
-    ]
+    # Recompute instead of a running sum: adding then subtracting a huge outlier
+    # destroys the small remaining values. Scale before summing so two 1e308
+    # values do not overflow fsum.
+    out: list[float | None] = []
+    for i in range(len(values)):
+        if i < window - 1:
+            out.append(None)
+            continue
+        chunk = values[i - window + 1 : i + 1]
+        scale = max(abs(v) for v in chunk)
+        if scale == 0:
+            out.append(0.0)
+        else:
+            out.append(math.fsum(v / scale for v in chunk) / window * scale)
+    return out
 
 
 def run_backtest(
@@ -81,7 +91,7 @@ def run_backtest(
                 signals.append(0)
                 continue
             gap = fast_ma[i] - slow_ma[i]
-            tol = 1e-12 * max(abs(slow_ma[i]), 1.0)
+            tol = 1e-15 * max(abs(slow_ma[i]), 1.0)
             if gap <= tol:
                 armed = True
                 signals.append(0)
@@ -91,7 +101,7 @@ def run_backtest(
     fee = fee_bps / 10_000
     trades: list[dict[str, Any]] = []
     log_equity = 0.0
-    daily_returns: list[float | None] = []
+    daily_returns: list[float] = []
     held_intervals = 0
     entry_date = entry_price = None
 
@@ -100,13 +110,22 @@ def run_backtest(
     def expm1_or_none(value: float) -> float | None:
         # exp(709.78) is the largest finite float; only reject beyond that, and
         # still verify the result (rounding at the boundary can overflow).
-        if not math.isfinite(value) or value > 709.0:
+        if not math.isfinite(value) or value > 709.7:
             return None
         try:
             result = math.expm1(value)
         except OverflowError:
             return None
         return result if math.isfinite(result) else None
+
+    def daily_return(delta: float) -> float:
+        # For Sharpe only: a segment too large for a float is capped at the
+        # largest finite value so one unrepresentable up-move cannot flip the
+        # sign by being silently dropped.
+        value = expm1_or_none(delta)
+        if value is None:
+            return sys.float_info.max if delta > 0 else -1.0
+        return value
 
     def pct(value: float | None) -> float | None:
         if value is None:
@@ -178,7 +197,7 @@ def run_backtest(
         # The first sample is measured from initial capital, so an entry fee
         # paid at the first close is part of the return series (and Sharpe),
         # not hidden by taking the post-fee equity as the starting mark.
-        daily_returns.append(expm1_or_none(log_equity - prev_log))
+        daily_returns.append(daily_return(log_equity - prev_log))
         prev_log = log_equity
         log_marks.append(log_equity)
 
@@ -192,16 +211,14 @@ def run_backtest(
     for mark in log_marks:
         peak_log = max(peak_log, mark)
         max_dd = min(max_dd, math.expm1(mark - peak_log))
-    finite_returns = [r for r in daily_returns if r is not None]
+    scale = max((abs(r) for r in daily_returns), default=0.0)
     sharpe = None
-    if len(finite_returns) >= 2:
-        scale = max(abs(r) for r in finite_returns)
-        if scale > 0 and math.isfinite(scale):
-            scaled = [r / scale for r in finite_returns]
-            mean_s = sum(scaled) / len(scaled)
-            var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
-            if var_s > 1e-24:
-                sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
+    if len(daily_returns) >= 2 and scale > 0 and math.isfinite(scale):
+        scaled = [r / scale for r in daily_returns]
+        mean_s = sum(scaled) / len(scaled)
+        var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
+        if var_s > 1e-24:
+            sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
     benchmark = expm1_or_none(math.log(closes[-1]) - math.log(closes[0]))
 

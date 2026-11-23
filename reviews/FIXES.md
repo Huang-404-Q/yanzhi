@@ -248,6 +248,20 @@
 | 缓存自身有缺收盘/缺日却仍被当已验证回退 | `prefer_stale` 排除带缺口的缓存；历史身份验证同时要求 `missing_close_days=0` |
 | 被淘汰的 run_id 重建后仍报 complete | 重建清单标记 `rebuilt=true`，`complete=false`，`problems` 加 `run_evicted_or_unknown`；缓存 schema v11 |
 
+## strategy-backtest 第六轮补充（5–8 号报告）
+
+| 问题 | 做法 |
+|---|---|
+| skill 把 `days > slow+1` 写成通用条件，误伤 `buy_hold` | 明确仅 `ma_cross` 有此门槛 |
+| skill 说「只调用 run_backtest」与摘要流程冲突 | 允许 reset/get_run_manifest，并明确摘要只能取自 `get_run_manifest` |
+| 未来日期行与当日盘中行同时存在时都未剔除 | 先剔除所有未来日期；15:05 前再剔除全部当日行 |
+| 1e308 等有限收益被 709 阈值截断 | 阈值放宽到 709.7；夏普对不可表示的单段正收益按最大有限值计入，不再漏段变号 |
+| 均线容差 1e-12 仍吞掉 5e-12 的真实上穿 | 降到 1e-15；补 10 元价位微小上穿测试 |
+| 常数 1e308 使 `fsum` 溢出 | 均线先按窗口最大绝对值缩放再求平均 |
+| 缓存 SQLite 锁异常未进清单 | MCP 包装层捕获未预期异常并记入 manifest，返回 isError |
+| `get_run_manifest` 摘要与条目并发不一致 | 清单快照在 `_run_lock` 内生成 |
+| 新浪上游 dropna 导致的缺口无法从回包发现 | 作为数据源上游限制写入 README，不假装已校验 |
+
 ## 发布前工程项
 
 | 项目 | 结果 |

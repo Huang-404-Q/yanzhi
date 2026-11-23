@@ -1,0 +1,2 @@
+- P1 `skills/strategy-backtest/SKILL.md:15` 把「`days` 不大于 `slow + 1`」写成通用报错条件。输入「用 `600519.SH` 做 5 日 `buy_hold`，`slow=60`」会被误报为「窗口过短，至少需要 62 日」。`gateway/yanzhi_gateway/server.py:868`–`:880` 只对 `ma_cross` 检查这个门槛，仓库的 `600519` 演示数据足以返回 5 日 `buy_hold` 结果。
+- P1 `skills/strategy-backtest/SKILL.md:12,23–25,70` 的「只调用 `run_backtest`」与获取运行清单的流程冲突。直接输入「回测 `600519.SH` 的 120 日 `buy_hold`，给出数据和证据摘要」，按硬规则只调用回测就会漏报两个运行摘要，照模板用 `provenance.content_hash` 填写则会误报回包哈希。两个运行摘要由 `get_run_manifest` 返回（`gateway/yanzhi_gateway/provenance.py:62–82,221–229`）。

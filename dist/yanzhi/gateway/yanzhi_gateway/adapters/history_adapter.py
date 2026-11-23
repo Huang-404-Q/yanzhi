@@ -204,10 +204,11 @@ def _drop_partial_today(rows: list[dict], now: datetime | None = None) -> list[d
     has not happened yet.
     """
     current = now or datetime.now(CST)
-    if (current.hour, current.minute) < (15, 5) and rows:
-        today = current.date().isoformat()
-        if rows[-1].get("date") == today:
-            return rows[:-1]
+    today = current.date().isoformat()
+    # Future-dated rows are never valid, whatever the time of day.
+    rows = [row for row in rows if str(row.get("date") or "") <= today]
+    if (current.hour, current.minute) < (15, 5):
+        rows = [row for row in rows if str(row.get("date") or "") != today]
     return rows
 
 
