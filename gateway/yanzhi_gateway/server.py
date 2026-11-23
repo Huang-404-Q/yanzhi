@@ -75,6 +75,10 @@ _announcement_adapter = AnnouncementAdapter()
 def _history_source():
     if _history_adapter is not None:
         return _history_adapter
+    if getattr(_adapter, "name", "") == "fixture":
+        # auto mode falls back to fixture when akshare is missing; history must
+        # follow that route instead of quietly querying live sources.
+        return _adapter
     if (os.environ.get("YANZHI_ADAPTER") or "auto").lower() == "fixture":
         from .adapters.fixture import FixtureAdapter
 
@@ -95,7 +99,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v6"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v7"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
@@ -129,7 +133,11 @@ def _payload_matches(payload: dict[str, Any], code: str) -> bool:
 
 
 def _cache_key(kind: str, canonical: str, variant: str) -> str:
-    key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+    # History has its own adapter (and can be routed to fixture independently of
+    # the quote route); keying it by _adapter would let one route's cached rows
+    # be served as another route's evidence.
+    source = _history_source() if kind == "history" else _adapter
+    key = f"{kind}:{canonical}:{adapter_fingerprint(source)}"
     return key + (f":{variant}" if variant else "")
 
 
@@ -374,6 +382,7 @@ def _derived_envelope(
     as_of: str,
     formulas: dict[str, str],
     run_id: str,
+    args: dict[str, Any] | None = None,
     identity_verified: bool = False,
     degraded: bool = False,
     degraded_reason: str = "",
@@ -399,7 +408,7 @@ def _derived_envelope(
             "reason": "派生指标：核对状态见底层工具",
         },
     )
-    recorded_args = {"symbol": resolve_symbol(symbol).canonical}
+    recorded_args = {"symbol": resolve_symbol(symbol).canonical, **(args or {})}
     envelope = make_envelope(data, prov)
     _manifest_for(run_id).record(tool, recorded_args, envelope)
     _record_payload(run_id, tool, recorded_args, envelope)
@@ -771,6 +780,14 @@ def run_backtest(
             "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；ret_pct 为毛收益，open_position 为未平仓估值且未扣卖出费",
         },
         run_id=run_id,
+        args={
+            "strategy": strategy,
+            "fast": fast,
+            "slow": slow,
+            "days": n,
+            "fee_bps": fee_bps,
+            "history_source": hprov.get("source"),
+        },
         identity_verified=identity_ok,
         degraded=bool(reasons) or hprov.get("cache_state") == "stale",
         degraded_reason="；".join(reasons),

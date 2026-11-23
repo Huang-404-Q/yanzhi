@@ -146,6 +146,23 @@
 | 派生证据摘要把缺失身份当已验证 | `evidence_hash` 缺省改为未验证；派生回包显式写入 `identity_verified`（风险与回测传入底层身份） |
 | 基准/交易毛收益与策略净收益混展示 | 交易明细增加 `net_ret_pct`、`open`、`trades_truncated`；模板区分毛/净收益并说明基准未扣费 |
 
+## strategy-backtest 第二轮（4 份有效报告）
+
+| 问题 | 做法 |
+|---|---|
+| 等比例收益的浮点误差造出 1e16 夏普 | 标准差 ≤1e-12 视为零；补 `[100,110,121,133.1,146.41]` 回归测试 |
+| 入场手续费未计入最大回撤 | 滚动峰值从初始净值 1 起算；补零波动 +200 bps 应为 −2% 的测试 |
+| 「成交日只计成交后涨跌」会误导卖出日叙述 | 改为「买入日从买入收盘起计；卖出日计到卖出收盘为止，卖出前涨跌归原持仓」；同步 skill/command/README/溯源公式 |
+| `buy_hold` 首日建仓与「次日成交」混述 | 执行假设单列 `buy_hold` 首个收盘建仓并持有到窗口末 |
+| 未平仓交易被写成已实现卖出 | 未平仓明细不再给 `exit_date/exit`，改 `mark_date/mark_price/realized=false`，并新增顶层 `open_position` |
+| 明细截断后看不到未平仓 | `open_position` 不进入 100 笔截断，单独返回 |
+| 提示词未提涨跌停/停牌无法成交 | skill、command、README 与工具 assumptions 明示全仓、仅收盘、未模拟涨跌停/停牌/滑点 |
+| 均线浮点相等误触发买入 | 快慢线需超过相对 1e-9 才视为上穿；补平盘回归测试 |
+| 历史缓存跨路由（auto 缓存被 fixture 命中） | 历史缓存键改用实际历史适配器指纹；schema 升 v7 |
+| fixture 历史被记为身份已验证 | fixture 历史 `identity_verified=false`，证据摘要随之为 false |
+| 仅 1 个同日收盘可比仍报 ok | 新增 `one_sided_close`；单侧缺收盘降为 partial，且不构成身份验证 |
+| 回测清单条目丢失参数与历史来源 | 派生条目记录 strategy/fast/slow/days/fee_bps/history_source，`data_digest` 可区分参数 |
+
 ## 发布前工程项
 
 | 项目 | 结果 |

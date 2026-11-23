@@ -62,8 +62,16 @@ def run_backtest(
         signals = [1] * n
     else:
         fast_ma, slow_ma = _ma(closes, fast), _ma(closes, slow)
+        # Float addition can make two economically equal averages differ by ~1e-16.
+        # Require a meaningful gap so a flat market does not trigger a trade.
         signals = [
-            1 if (fast_ma[i] is not None and slow_ma[i] is not None and fast_ma[i] > slow_ma[i]) else 0
+            1
+            if (
+                fast_ma[i] is not None
+                and slow_ma[i] is not None
+                and fast_ma[i] - slow_ma[i] > 1e-9 * max(abs(slow_ma[i]), 1.0)
+            )
+            else 0
             for i in range(n)
         ]
 

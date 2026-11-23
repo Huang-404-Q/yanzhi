@@ -513,6 +513,8 @@ def test_backtest_tool_uses_fixture_history(monkeypatch, tmp_path):
     assert result["data"]["history_identity_verified"] is False
     assert "演示" in result["provenance"]["degraded_reason"]
     assert result["provenance"]["fields"]["identity_verified"] is False
+    history = srv.get_history("600519", 10)
+    assert history["provenance"]["fields"]["identity_verified"] is False
 
 
 def test_export_run_archive_writes_calls(monkeypatch, tmp_path):

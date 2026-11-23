@@ -62,6 +62,7 @@ class HistoryAdapter(DataAdapter):
             cross_check.get("status") in {"ok", "partial"}
             and not cross_check.get("conflicts")
             and int(cross_check.get("price_checked") or 0) >= 1
+            and int(cross_check.get("one_sided_close") or 0) == 0
         )
         if not identity_verified:
             degraded = True
@@ -209,11 +210,14 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
     checked, conflicts, missing = [], [], []
     price_checked = 0
     flow_checked = 0
+    one_sided_close = 0
     for row in em:
         other = by_date.get(row["date"])
         if not other:
             missing.append(row["date"])
             continue
+        if (row.get("close") is None) != (other.get("close") is None):
+            one_sided_close += 1
         for field, tol in (("close", TOL_CLOSE), ("volume", TOL_FLOW), ("amount", TOL_FLOW)):
             a, b = row.get(field), other.get(field)
             if a is None or b is None:
@@ -235,25 +239,31 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
                         "tolerance_pct": round(tol * 100, 2),
                     }
                 )
-    reason = ""
+    reason_parts = []
     if conflicts:
         status = "conflict"
     elif price_checked:
-        status = "partial" if missing else "ok"
+        status = "partial" if (missing or one_sided_close) else "ok"
+        if missing:
+            reason_parts.append(f"{len(missing)} 个主源日期在第二源缺失")
+        if one_sided_close:
+            reason_parts.append(f"{one_sided_close} 个重叠日只有一侧有收盘价")
+        reason_parts.append(f"核对 {price_checked} 个同日收盘价")
     elif checked:
         # Volumes/amounts may match while every close is absent on one side;
         # that is not price identity evidence.
         status = "partial"
-        reason = "两源重叠日期没有可比的收盘价，仅核对到成交量/成交额"
+        reason_parts.append("两源重叠日期没有可比的收盘价，仅核对到成交量/成交额")
     else:
         status = "no_overlap"
-        reason = "两源没有可比的同日收盘价"
+        reason_parts.append("两源没有可比的同日收盘价")
     return {
         "status": status,
-        "reason": reason,
+        "reason": "；".join(reason_parts),
         "checked": checked,
         "price_checked": price_checked,
         "flow_checked": flow_checked,
+        "one_sided_close": one_sided_close,
         "conflicts": conflicts,
         "missing": missing,
     }

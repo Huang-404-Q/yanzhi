@@ -55,6 +55,8 @@ class FixtureAdapter(DataAdapter):
             as_of=rows[-1]["date"] if rows else as_of,
             unit="CNY",
             fields={"price": {"unit": "CNY"}, "volume": {"unit": "shares"}},
+            # Demo rows must never be cited as identity-verified history.
+            identity_verified=False,
         )
 
     def get_announcements(self, symbol: str, days: int = 90) -> AdapterResult:

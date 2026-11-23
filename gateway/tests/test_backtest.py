@@ -81,6 +81,16 @@ def test_missing_close_is_rejected_not_compressed():
         run_backtest(rows, strategy="ma_cross", fast=2, slow=3, fee_bps=0)
 
 
+def test_float_equal_averages_do_not_trigger_a_trade():
+    # Economically flat: 1-day MA equals the 2-day MA; float noise must not buy.
+    result = run_backtest(
+        _rows([10.02, 10.01, 10.01, 10.00, 9.00]), strategy="ma_cross", fast=1, slow=2, fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+    assert result["metrics"]["trades"] == 0
+    assert result["metrics"]["exposure_pct"] == pytest.approx(0.0)
+
+
 def test_rejects_bad_input():
     with pytest.raises(ValueError):
         run_backtest(_rows([1, 2, 3]), strategy="ma_cross", fast=3, slow=2)
@@ -128,4 +138,38 @@ def test_history_identity_needs_a_close_comparison():
     cross = _compare_history(em, sina)
     assert cross["status"] == "partial"
     assert cross["price_checked"] == 0
+    assert cross["one_sided_close"] == 2
     assert "收盘价" in cross["reason"]
+
+
+def test_history_cache_key_follows_the_history_route(monkeypatch):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.fixture import FixtureAdapter
+    from yanzhi_gateway.adapters.history_adapter import HistoryAdapter
+
+    monkeypatch.setattr(srv, "_history_adapter", FixtureAdapter())
+    fixture_key = srv._cache_key("history", "600519.SH", "d5")
+    monkeypatch.setattr(srv, "_history_adapter", HistoryAdapter())
+    live_key = srv._cache_key("history", "600519.SH", "d5")
+    assert fixture_key != live_key
+    assert "fixture" in fixture_key
+
+
+def test_backtest_params_and_history_source_reach_the_manifest(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.fixture import FixtureAdapter
+    from yanzhi_gateway.cache import SqliteCache
+
+    monkeypatch.setattr(srv, "_history_adapter", FixtureAdapter())
+    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+    run_id = srv.reset_run_manifest()["run_id"]
+    result = srv.run_backtest("600519", strategy="buy_hold", days=10, fee_bps=0, run_id=run_id)
+    entry = [
+        item
+        for item in srv.get_run_manifest(expected_run_id=run_id, symbol="600519")["entries"]
+        if item["tool"] == "run_backtest"
+    ][0]
+    assert entry["args"]["fee_bps"] == 0
+    assert entry["args"]["days"] == 10
+    assert entry["args"]["history_source"] == "fixture"
+    assert result["provenance"]["fields"]["identity_verified"] is False
