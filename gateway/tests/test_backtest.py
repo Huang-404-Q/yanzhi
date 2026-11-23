@@ -128,7 +128,7 @@ def test_ma_signal_after_outlier_matches_clean_averages():
 
 def test_tiny_cross_at_ten_passes_float_tolerance():
     result = run_backtest(
-        _rows([10.0, 10.0, 10.00000000001, 11.0, 12.0]),
+        _rows([10.0, 9.99999999999, 10.00000000001, 11.0, 12.0]),
         strategy="ma_cross",
         fast=1,
         slow=2,
@@ -162,6 +162,18 @@ def test_decimal_equal_averages_do_not_trigger():
     assert result["metrics"]["trades"] == 0
 
 
+def test_equal_then_above_without_prior_below_does_not_enter():
+    result = run_backtest(
+        _rows([10.00, 10.20, 10.20, 10.40, 10.50, 11.13]),
+        strategy="ma_cross",
+        fast=1,
+        slow=2,
+        fee_bps=5,
+    )
+    assert result["metrics"]["trades"] == 0
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+
+
 def test_decimal_equal_ma_with_fee_does_not_trade():
     result = run_backtest(
         _rows([10.20, 10.03, 10.07, 10.05, 10.00, 10.50]),
@@ -177,7 +189,7 @@ def test_decimal_equal_ma_with_fee_does_not_trade():
 def test_two_ulp_cross_is_real():
     eps = 2.0 ** -50
     result = run_backtest(
-        _rows([1.0, 1.0, 1.0 + eps, 0.95, 0.90]),
+        _rows([1.0, 0.99, 1.0 + eps, 0.95, 0.90]),
         strategy="ma_cross",
         fast=1,
         slow=2,
@@ -296,7 +308,7 @@ def test_ma_cross_execution_day_earns_nothing():
 def test_ma_cross_round_trip_uses_execution_prices():
     # Buy at close 30, sell at close 5: 0.3333 * 0.5 - 1 = -83.3333%.
     result = run_backtest(
-        _rows([10, 10, 10, 20, 30, 10, 5]), strategy="ma_cross", fast=2, slow=3, fee_bps=0
+        _rows([10, 9, 10, 20, 30, 10, 5]), strategy="ma_cross", fast=2, slow=3, fee_bps=0
     )
     assert result["metrics"]["total_return_pct"] == pytest.approx(-83.3333, abs=1e-4)
 
@@ -304,7 +316,7 @@ def test_ma_cross_round_trip_uses_execution_prices():
 def test_fee_is_charged_on_traded_notional():
     # 100 bps per side on an all-in trade: 0.99 * 0.5 * 1.5 * 0.99 - 1.
     result = run_backtest(
-        _rows([10, 10, 10, 20, 20, 10, 15]), strategy="ma_cross", fast=2, slow=3, fee_bps=100
+        _rows([10, 9, 10, 20, 20, 10, 15]), strategy="ma_cross", fast=2, slow=3, fee_bps=100
     )
     assert result["metrics"]["total_return_pct"] == pytest.approx(-26.4925, abs=1e-4)
     closed = [trade for trade in result["trades_detail"] if not trade.get("open")]

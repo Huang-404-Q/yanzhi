@@ -111,10 +111,8 @@ def run_backtest(
                 state = 0
             elif fast_ma[i] > slow_ma[i]:
                 state = 1 if armed else 0
-            else:
-                # Equality is "at or below" for the next entry, but does not
-                # change an existing position.
-                armed = True
+            # Equality neither arms an entry nor exits: only a strict below
+            # followed by a strict above is a crossover.
             signals.append(state)
 
     fee = fee_bps / 10_000
