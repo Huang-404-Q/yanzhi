@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【演示】贵州茅台（600519）公司速览 · 研值</title>
+<style>
+:root {
+  --bg: #f6f6f3; --card: #ffffff; --ink: #141b18;
+  --muted: #56605a; --line: #dedfd8; --accent: #0f766e;
+  --up: #b33127; --down: #17683a;
+  --warn-bg: #fdf4e3; --warn-line: #dcbb78;
+  --bad-bg: #fbeceb; --bad-line: #dfa9a3;
+  --ok-bg: #eaf5f1; --ok-line: #a9d6c9;
+  --demo-bg: #fdeceb; --demo-line: #d94f45;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", sans-serif;
+  line-height: 1.65; -webkit-font-smoothing: antialiased;
+}
+main { max-width: 980px; margin: 0 auto; padding: 36px 24px 64px; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+h1 { font-size: 38px; line-height: 1.15; margin: 10px 0 4px; letter-spacing: -.02em; }
+h2 { font-size: 18px; margin: 40px 0 10px; letter-spacing: -.01em; }
+.code { color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; }
+.price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+.price { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.price small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+.chg { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+.asof { color: var(--muted); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card .k { font-size: 12px; color: var(--muted); }
+.card .v { font-size: 15px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.banner { margin: 18px 0; padding: 12px 16px; border-radius: 10px; font-size: 14px; border: 1px solid; }
+.banner.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+.banner.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+.banner.demo { background: var(--demo-bg); border-color: var(--demo-line); font-weight: 700; }
+.section-status { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scroll-hint { display: none; }
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+caption { text-align: left; color: var(--muted); font-size: 12px; padding: 10px 14px; }
+th, td { padding: 10px 14px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
+th { background: #fafaf7; color: var(--muted); font-weight: 600; font-size: 12px; }
+tr:last-child td, tr:last-child th { border-bottom: none; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.kv { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid; }
+.pill.ok { background: var(--ok-bg); border-color: var(--ok-line); color: #12594a; }
+.pill.partial { background: var(--warn-bg); border-color: var(--warn-line); color: #7c5200; }
+.pill.conflict { background: var(--bad-bg); border-color: var(--bad-line); color: #8f2419; }
+.pill.muted { background: #eef0eb; border-color: var(--line); color: #4d5751; }
+.note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+summary { cursor: pointer; color: var(--accent); }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+@media (max-width: 720px) {
+  h1 { font-size: 28px; } .grid { grid-template-columns: 1fr; }
+  .kv { grid-template-columns: 1fr; } main { padding: 24px 16px 48px; }
+  .scroll { position: relative; }
+  .scroll-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .scroll table th:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; }
+  .scroll table thead th:first-child { background: #fafaf7; }
+}
+@media print {
+  body { background: #fff; } main { max-width: none; padding: 0; }
+  .scroll { overflow: visible; border: none; } .scroll::after { display: none; }
+  .card, table, .kv { break-inside: avoid; }
+  h2 { break-after: avoid; } footer { margin-top: 24px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="banner demo">演示数据 · 非真实行情 · 仅用于功能展示，请勿据此交易或转发为市场报价。</div>
+  <div class="eyebrow">YANZHI · A 股公司速览 · 演示</div>
+  <h1>【演示】贵州茅台 <span class="code">600519</span></h1>
+  <div class="price-row">
+    <span class="price">1,480.50<small>元 · 演示参考价</small></span>
+    <span class="chg up">+1.24%</span>
+    <span class="pill muted">演示</span>
+    <span class="asof"><time datetime="2026-11-20T15:00:00+08:00">2026-11-20 15:00:00（北京时间）</time> · 来源 fixture</span>
+  </div>
+  
+
+  <div class="grid">
+    <div class="card"><div class="k">行情校验</div><div class="v"><span class="pill muted">未完成交叉校验</span></div><div class="note">未配置第二源</div></div>
+    <div class="card"><div class="k">财报校验</div><div class="v"><span class="pill muted">未完成交叉校验</span></div><div class="note">未配置第二源</div></div>
+    <div class="card"><div class="k">本次运行</div><div class="v mono">9171a5a41d3f</div><div class="note">数据摘要 75465995040f · 证据摘要 fd5893bd3697</div></div>
+  </div>
+  <p class="note">校验卡只反映供应商字段在所列口径与期间下的比对范围，不代表审计意见或原始披露已被核验。</p>
+  
+
+  
+
+  <h2>行情</h2>
+  <p class="section-status">来源 本地演示数据 · 数据时间 2026-11-20 15:00:00（北京时间） · 非真实行情</p>
+  
+  <p class="scroll-hint">窄屏可左右滑动查看全部列</p><div class="scroll" tabindex="0" role="region" aria-label="行情明细"><table><caption>行情快照。本页展示 12 项，其中 0 项参与双源核对；价格单位：元，金额按亿/万换算。</caption><thead><tr><th scope="col">指标</th><th scope="col" class="num">数值</th><th scope="col">来源</th><th scope="col">数据时间</th></tr></thead><tbody><tr><th scope="row">演示参考价</th><td class="num">1,480.50 元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">涨跌幅</th><td class="num">+1.24%</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">今开</th><td class="num">1,462.00 元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">最高</th><td class="num">1,492.80 元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">最低</th><td class="num">1,458.10 元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">昨收</th><td class="num">1,462.36 元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">成交额</th><td class="num">46.21 亿元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">换手率</th><td class="num">0.25%</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">市盈率(动)</th><td class="num">22.70 倍</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">市净率</th><td class="num">7.90 倍</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">总市值</th><td class="num">18,598.00 亿元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr><tr><th scope="row">流通市值</th><td class="num">18,598.00 亿元</td><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td></tr></tbody></table></div>
+
+  <h2>公司信息</h2>
+  <p class="section-status">来源 本地演示数据 · 数据时间 2026-11-20 15:00:00（北京时间） · 非真实行情</p>
+  <dl class="kv"><dt>公司全称</dt><dd>未提供</dd><dt>行业</dt><dd>酿酒行业</dd><dt>上市时间</dt><dd>2001-08-27</dd><dt>总股本</dt><dd>12.56 亿股</dd><dt>流通股本</dt><dd>12.56 亿股</dd><dt>官网</dt><dd>未提供</dd></dl>
+
+  <h2>最近财报</h2>
+  <p class="section-status">来源 本地演示数据 · 数据时间 2025-09-30 · 非真实行情</p>
+  <p class="scroll-hint">窄屏可左右滑动查看全部列</p><div class="scroll" tabindex="0" role="region" aria-label="财报明细"><table><caption>列头为报告期末（2025-09-30、2025-06-30、2025-03-31、2024-12-31）。收入、利润与 EPS 为累计口径；资产负债率与每股净资产为期末值。合并报表。展示 8 个指标 × 4 期 = 32 格，其中 0 格参与双源核对。</caption><thead><tr><th scope="col">指标</th><th scope="col" class="num">2025-09-30</th><th scope="col" class="num">2025-06-30</th><th scope="col" class="num">2025-03-31</th><th scope="col" class="num">2024-12-31</th></tr></thead><tbody><tr><th scope="row">营业总收入（元，按亿/万换算）</th><td class="num">1,266.32 亿元</td><td class="num">893.89 亿元</td><td class="num">514.05 亿元</td><td class="num">1,744.09 亿元</td></tr><tr><th scope="row">归母净利润（元，按亿/万换算）</th><td class="num">642.12 亿元</td><td class="num">454.78 亿元</td><td class="num">268.47 亿元</td><td class="num">862.28 亿元</td></tr><tr><th scope="row">基本每股收益（元/股）</th><td class="num">51.11</td><td class="num">36.20</td><td class="num">21.37</td><td class="num">68.64</td></tr><tr><th scope="row">加权净资产收益率（%）</th><td class="num">26.40%</td><td class="num">18.90%</td><td class="num">9.80%</td><td class="num">36.10%</td></tr><tr><th scope="row">销售毛利率（%）</th><td class="num">91.50%</td><td class="num">91.30%</td><td class="num">91.80%</td><td class="num">91.90%</td></tr><tr><th scope="row">销售净利率（%）</th><td class="num">50.70%</td><td class="num">50.90%</td><td class="num">52.20%</td><td class="num">49.40%</td></tr><tr><th scope="row">资产负债率（%）</th><td class="num">13.20%</td><td class="num">14.60%</td><td class="num">15.10%</td><td class="num">18.70%</td></tr><tr><th scope="row">每股净资产(调整后)（元/股）</th><td class="num">216.95</td><td class="num">200.99</td><td class="num">216.32</td><td class="num">195.36</td></tr></tbody></table></div><p class="note">金额按元/万/亿换算；EPS 与每股净资产为元/股；比率为百分数。不同供应商的口径若不一致，不会计入“两源一致”。</p><details><summary>字段映射与口径</summary>营业总收入 ← fixture（合并报表营业总收入（累计））<br>归母净利润 ← fixture（归属于母公司股东的净利润（累计））<br>基本每股收益 ← fixture（基本每股收益=归母净利润/加权平均股本（累计））<br>加权净资产收益率 ← fixture（加权平均净资产收益率（累计））<br>销售毛利率 ← fixture（销售毛利率=毛利/营业收入（累计））<br>销售净利率 ← fixture（销售净利率=净利润/营业收入（累计））<br>资产负债率 ← fixture（资产负债率=总负债/总资产（期末））<br>每股净资产(调整后) ← fixture（每股净资产=期末归母权益/期末股本（调整后口径））</details>
+
+  <h2>数据出处</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="数据出处明细">
+  <table>
+    <caption>本次运行的全部工具调用。内容哈希用于数据比对，不含抓取时刻与缓存状态。</caption>
+    <thead><tr><th scope="col">工具</th><th scope="col">来源</th><th scope="col">数据时间</th><th scope="col">缓存</th><th scope="col">内容哈希</th></tr></thead>
+    <tbody><tr><th scope="row">get_quote</th><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td><td>miss</td><td class="mono">b1e4944f0d0c</td></tr><tr><th scope="row">get_profile</th><td>fixture</td><td>2026-11-20 15:00:00（北京时间）</td><td>miss</td><td class="mono">24bdf4e6b66d</td></tr><tr><th scope="row">get_financials</th><td>fixture</td><td>2025-09-30</td><td>miss</td><td class="mono">0dea976fd29b</td></tr></tbody>
+  </table>
+  </div>
+  <p class="note">数据摘要（data_digest）只覆盖数据、来源与数据时间：同样的数据与参数，反序或缓存冷热都应得到同一值。
+  证据摘要（evidence_digest）追溯本次取数与字段比对记录：核对范围、冲突值、次源及时点、降级与过期状态。
+  它**不是审计意见，也不是跨时间稳定的标识**；跨运行比较请用 data_digest。
+  本次运行是否完整：是（失败 0 次）。模型回答不在摘要范围内。</p>
+
+  <footer>
+    本页使用本地演示数据。
+    数据使用受各源许可约束；转发请保留演示/降级/分歧/未核对标记，并逐源确认再分发授权。
+    本页由研值 YanZhi 生成于 2026-11-23 17:38。
+    <strong>以上为数据整理，不构成投资建议。</strong>
+  </footer>
+</main>
+</body>
+</html>

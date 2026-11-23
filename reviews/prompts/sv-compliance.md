@@ -1,0 +1,1 @@
+估值 skill 第一轮审查（compliance）。只读，唯一可写 reviews/skill-valuation-r1-compliance.md。审查 skills/valuation/SKILL.md、commands/valuation.md、server.get_valuation、fixture 与 tests。重点：静态 PE/PB 公式与年报口径、负利润/缺失处理、单位与四舍五入、输入校验状态、演示/降级/身份、是否越界给估值结论、manifest 与复现。按 TRUST-PYRAMID 的 P0/P1/P2 定义；只报可复现的 P0/P1。stdout ≤10 行，10 分钟，不联网。

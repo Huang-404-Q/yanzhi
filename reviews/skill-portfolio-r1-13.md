@@ -1,0 +1,3 @@
+- **P1｜部分行情失败时汇总口径错配**。输入 `000002 100 8`、`600036 100 20` 两行，前者取价 12，后者失败。汇总市值只含成功项，总成本和总浮盈亏缺少同一范围约束。按全仓成本 2,800 套公式得 −1,600，实际可计算的浮盈为 +400，对应成本 800，全仓浮盈亏未知。 [SKILL.md](../skills/portfolio-review/SKILL.md#L15-L18)、[汇总模板](../skills/portfolio-review/SKILL.md#L45-L49)
+- **P1｜同一股票分行录入低估集中度**。分四行输入 `000002 100 8`、`000002 100 9`、`600036 100 8`、`600519 100 8`，三只股票均取价 10。两入口允许按输入行直接计算，此时前三大权重合计为 75%，按股票合并后的权重为 50%、25%、25%，合计 100%。 [portfolio.md](../commands/portfolio.md#L8-L13)、[SKILL.md](../skills/portfolio-review/SKILL.md#L18)、[汇总模板](../skills/portfolio-review/SKILL.md#L49)
+- **P1｜成功项总市值为零时权重除零**。输入 `000002 0 8`，行情成功且价格为 10。按现有校验规则，0 股可进入计算，得到市值 0、权重 `0/0`，前三大权重合计也无法计算。 [portfolio.md](../commands/portfolio.md#L8-L10)、[SKILL.md](../skills/portfolio-review/SKILL.md#L15-L18)

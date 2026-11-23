@@ -1,0 +1,6 @@
+Portfolio #1 静态复核。P0 未发现，P1 共 4 项。P2 为硬规则编号重复。 [编号](../skills/portfolio-review/SKILL.md#L16-L26)
+
+- **P1｜网关放行北证 50 指数。** `899050.BJ 100 10` 的证券代码校验通过。给腾讯适配器一条匹配 `v_bj899050`、代码 `899050`、点位 1000 的合法格式回包，网关会把 1000 标为 CNY，按股价公式可算出错误市值 100,000 元。 [命令约束](../commands/portfolio.md#L8) · [代码校验](../gateway/yanzhi_gateway/utils.py#L62-L87) · [报价解析](../gateway/yanzhi_gateway/adapters/tencent_adapter.py#L59-L119)
+- **P1｜多标的清单无法逐只验真。** 同一 `run_id` 取 `600519.SH` 和 `000858.SZ` 两笔报价，再分别传 `symbol` 查清单，两次均返回 `consistent=false`、`problems=["symbol"]`，摘要均覆盖整仓。模板要求的逐标的摘要无法取得。 [执行步骤](../skills/portfolio-review/SKILL.md#L28-L34) · [模板](../skills/portfolio-review/SKILL.md#L61-L62) · [清单接口](../gateway/yanzhi_gateway/server.py#L697-L736)
+- **P1｜报价冲突缺少交付警示。** 同时点两源对 `600519.SH` 报 10 元和 12 元，网关返回 `conflict`。输入 `600519.SH 100 8` 时，模板允许只列主源市值 1,000 元、浮盈 200 元，未要求展示次源报价、时点及 0.5% 容差。 [容差](../gateway/yanzhi_gateway/crosscheck.py#L15) · [双源回包](../gateway/yanzhi_gateway/adapters/multi.py#L68-L98) · [交付模板](../skills/portfolio-review/SKILL.md#L39-L62)
+- **P1｜东财报价把请求日当作行情日。** 11 月 23 日盘前收到 11 月 20 日收盘快照时，适配器将 `as_of` 写成 11 月 23 日。持仓模板据此展示各标的时点，旧价会被标成当天报价。 [报价时点](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L80-L94) · [持仓模板](../skills/portfolio-review/SKILL.md#L39-L45)

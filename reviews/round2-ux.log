@@ -1,0 +1,2460 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: D:\workplace\金融助手插件
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a20723-6c3c-7562-8c69-e277ea348cf2
+--------
+user
+第二轮 UX/可访问性审查。先读 reviews/round1-ux.md，逐条核对是否修复（FIXED/PARTIAL/NOT FIXED）。再找剩余 P0/P1。
+
+直接读 reports/600519-demo.html 与 reports/600519-live.html 源码。重点：演示页首屏/文件名/页脚是否一致标识；价格单位与"最新价/收盘价/演示参考价"；分模块状态；校验卡与明细；单位（元/元每股/倍/亿）；表格 caption/scope/滚动容器；对比度（--down #17683a、--muted #56605a）；打印样式；错误页与全失败页。只写 reviews/round2-ux.md。stdout ≤25 行。15 分钟，不联网。
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+codex
+我会先读首轮审查和两份 HTML 源码，逐条核对修复状态，再检查是否仍有 P0 或 P1 问题。结果只写入 `reviews/round2-ux.md`。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-Command pwsh.exe | Select-Object -ExpandProperty Source' in D:\workplace\金融助手插件
+ exited 1 in 294ms:
+Get-Command : The term 'pwsh.exe' is not recognized as the name of a cmdlet, function, script file, or operable program
+. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:1
++ Get-Command pwsh.exe | Select-Object -ExpandProperty Source
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (pwsh.exe:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg --files --hidden -g 'AGENTS.md' -g 'round1-ux.md' -g 'round2-ux.md' -g '600519-demo.html' -g '600519-live.html' -g '"'!**/.git/**'"'" in D:\workplace\金融助手插件
+ exited 1 in 126ms:
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+reviews\round1-ux.md
+reports\600519-live.html
+reports\600519-demo.html
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "where.exe /R \"C:\\Program Files\\PowerShell\" pwsh.exe" in D:\workplace\金融助手插件
+ exited 1 in 121ms:
+ERROR: The system cannot find the file specified.
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'git status --short && git ls-files -- AGENTS.md reviews reports' in D:\workplace\金融助手插件
+ exited 128 in 0ms:
+fatal: not a git repository (or any of the parent directories): .git
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'where.exe rg & where.exe py & where.exe node' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Write-Output "$env:LOCALAPPDATA'"\\Microsoft\\WindowsApps\\pwsh.exe\"; Test-Path -LiteralPath \""'$env:LOCALAPPDATA'"\\Microsoft\\WindowsApps\\pwsh.exe\"; cmd.exe /d /c where python" in D:\workplace\金融助手插件
+ succeeded in 210ms:
+D:\tool\nodejs\node_global\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\codex-path\rg.exe
+C:\Windows\py.exe
+D:\tool\nodejs\node.exe
+
+ succeeded in 380ms:
+C:\Users\huang\AppData\Local\Microsoft\WindowsApps\pwsh.exe
+Test-Path : Access is denied
+At line:2 char:66
++ ... \pwsh.exe"; Test-Path -LiteralPath "$env:LOCALAPPDATA\Microsoft\Windo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\huang\...wsApps\pwsh.exe:String) [Test-Path], UnauthorizedAc 
+   cessException
+    + FullyQualifiedErrorId : ItemExistsUnauthorizedAccessError,Microsoft.PowerShell.Commands.TestPathCommand
+ 
+False
+D:\code_language\python\python3.13\python.exe
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg -n --color never ''^ reviews'"\\round1-ux.md" in D:\workplace\金融助手插件
+ exited 1 in 0ms:
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -c \"from pathlib import Path; print([(str(p), p.stat().st_size, len(p.read_bytes().splitlines())) for p in Path('reports').glob('600519-*.html')]); print(Path('AGENTS.md').is_file())\" " in D:\workplace\金融助手插件
+ succeeded in 0ms:
+[('reports\\600519-demo.html', 12424, 129), ('reports\\600519-fixture.html', 8767, 105), ('reports\\600519-live.html', 14393, 129)]
+False
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg --files reports reviews' in D:\workplace\金融助手插件
+ succeeded in 0ms:
+reports\600519-live.html
+reports\600519-fixture.html
+reports\600519-demo.html
+reviews\round1-eng.md
+reviews\round1-eng.log
+reviews\round1-data.md
+reviews\round1-data.log
+reviews\round1-adversarial.md
+reviews\round1-adversarial.log
+reviews\round2-ux.log
+reviews\round2-sec.log
+reviews\round2-repro.log
+reviews\round2-product.log
+reviews\round2-packaging.log
+reviews\round2-eng.log
+reviews\round2-data.log
+reviews\round2-adversarial.log
+reviews\round1-ux.md
+reviews\round1-ux.log
+reviews\round1-sec.md
+reviews\round1-sec.log
+reviews\round1-repro.md
+reviews\round1-repro.log
+reviews\round1-product.md
+reviews\round1-product.log
+reviews\round1-packaging.md
+reviews\round1-packaging.log
+reviews\prompts\ux.md
+reviews\prompts\sec.md
+reviews\prompts\repro.md
+reviews\prompts\r2-ux.md
+reviews\prompts\r2-sec.md
+reviews\prompts\r2-repro.md
+reviews\prompts\r2-product.md
+reviews\prompts\r2-packaging.md
+reviews\prompts\r2-eng.md
+reviews\prompts\r2-data.md
+reviews\prompts\r2-adversarial.md
+reviews\prompts\product.md
+reviews\prompts\packaging.md
+reviews\prompts\eng.md
+reviews\prompts\data.md
+reviews\prompts\adversarial.md
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" reviews\\round1-ux.md" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:# HTML 研报 UX 与可访问性审查
+2:
+3:审查对象为 `reports/600519-fixture.html`、`reports/600519-live.html`、`gateway/yanzhi_gateway/report.py` 与 `/report` 交付流程。结论来自静态源码、CSS 对比度计算和生成器内存样例。5 秒首屏表现与移动端、读屏、打印表现属于源码评估，待实机验证。
+4:
+5:| 5 秒内要回答的问题 | 演示样本 | 实时来源样本 |
+6:| --- | --- | --- |
+7:| 这是什么公司？ | 首屏能认出贵州茅台和 600519。行业在下方。 | 同左。 |
+8:| 现在什么价？ | `1,480.50` 醒目，但缺单位，且容易被当作现价。 | `1,439.67` 醒目，但缺单位。时点是 2026-11-23 14:14:14，需读懂 ISO 时间串才知道这是快照。 |
+9:| 数据可信吗？ | `fixture` 和「未完成交叉校验」不足以让普通读者识别演示数据。 | 能看出有降级，但备用来源和哪些数字已核对难以扫读。 |
+10:| 结论能信吗？ | 页面提供数据速览，使用边界在页脚。 | 同左。首屏校验卡不足以判断最新价、涨跌幅或具体财报数字的核对情况。 |
+11:
+12:## P0
+13:
+14:### P0-1 演示价格以正常行情的视觉权重展示
+15:
+16:- **位置** `600519-fixture.html:61–74`，`report.py:194–202、256–269`。
+17:- **问题** 演示页与 live 页共用标题和大号报价，演示身份只藏在 `来源 fixture`。生成器只按 `degraded` 出提示，主动选择 fixture 时仍可生成无警示的页面。页脚的「数据来自公开接口」又强化了真实行情的印象。
+18:- **影响** 读者直接打开转发文件、浏览打印件或只看首屏截图时，容易把演示报价当作贵州茅台的市场价。
+19:- **建议** 用行情 `source == "fixture"` 触发显式演示状态，覆盖主动选择和自动回退。浏览器标题加「演示」，报价上方显示「演示数据 · 仅供功能展示，请勿据此交易」，价格标签用「演示参考价」。数据出处和页脚同步写「本地演示数据」。验收时检查两种 fixture 入口，并单独看首屏截图和 PDF 首页能否识别演示身份。
+20:
+21:## P1
+22:
+23:### P1-1 备用来源与数据时效被接口报错盖住
+24:
+25:- **位置** `600519-live.html:63–74`，`report.py:181–202、259–269`。
+26:- **问题** 首屏展示混合中英文的长报错，备用来源只写 `tencent`。缓存提示只说「请注意数据时间」。生成器读取财报校验状态，但提示逻辑只看行情来源，财报或公司资料的回退和缓存未在相应模块说明。
+27:- **影响** 手机读者先读到限流和等待时长，却难以判断哪些数据还能用、价格是哪个时点的，以及哪一块数据受影响。
+28:- **建议** 把一行状态贴到报价旁，例如「截至 2026-11-23 14:14:14（北京时间）· 腾讯行情」和「东方财富暂不可用，本页采用腾讯行情」。缓存行情写「上次可用行情」并保留原始数据时点。财报和公司信息分别在标题附近显示回退、缓存及各自数据时点。首页保留影响范围，原始错误放入「技术详情」。
+29:
+30:### P1-2 校验状态缺少字段范围，冲突没有标到对应数字
+31:
+32:- **位置** `600519-live.html:71–74`，`report.py:68–75、134–150、267–272、341–355`，`crosscheck.py:12–25、70–110、138–159`。
+33:- **问题** live 两张卡仅写「部分字段已核对」。当前模板虽可给出计数，但没有列出核对对象、两源时点或容许差异。「两源一致」针对已比较项且允许阈值内差异。行情默认范围包含最新价，未包含涨跌幅。冲突表另列原始字段键、主次源值与裸数字，报价仍以普通样式突出。
+34:- **影响** 读者可能把全部数字视为已验证，或把局部差异理解为整页失效。若最新价本身冲突，截图也可能只保留其中一个数值。财报冲突的相对差异容易被误读成百分点差。
+35:- **建议** 首屏使用「行情已有 N 项双源核对」或「最新价有差异，待确认」等具体文案。紧邻价格和涨跌幅标注各自适用的状态，并链接到「查看核对明细」。按已核对、待核对、存在差异列出中文指标名，财报加报告期，差异行注明两源名称、时点、单位、相对差异及阈值。无共同字段写「两家来源提供的指标不同，无法对照」，日期不一致时列出两个日期。状态一律保留可见文字。
+36:
+37:### P1-3 数据获取失败和真实空缺混在一起，且会丢掉成功结果
+38:
+39:- **位置** `600519-live.html:85–86`，`report.py:153–235、305–310、358–366`。
+40:- **问题** 公司资料和财报的错误均被替换为空字典。公司信息呈现破折号和空白上市日期；财报用「暂无可用财报数据」同时承接空结果与请求失败。行情报错则直接返回错误页，吞掉已成功取得的公司信息和财报。全失败页只有行情错误原文和摘要，缺标的、viewport 和各模块状态。
+41:- **影响** 读者无法区分「没有这项数据」和「本次没取到」。已经取得的资料不可用，分享错误页也难以确认是哪次查询。
+42:- **建议** 用共用页面骨架独立呈现行情、公司信息、财报状态。对失败写「本次未能获取财报，稍后可重试」，对空结果写「数据源未返回可展示的财报指标」，个别缺值统一写「未提供」。行情失败仍显示成功模块。全失败时显示「600519 · 本次数据获取失败」、生成时间及受影响模块，提供重试指引和可展开的诊断信息。
+43:
+44:### P1-4 命令成功会被误认为数据齐全
+45:
+46:- **位置** `commands/report.md:13–21`，`report.py:369–393`。
+47:- **问题** 即使三项数据都失败，CLI 仍以退出码 0 输出正常的 `report` 和 `digest` 两行。`/report` 流程主要靠命令失败或页面警示来决定如何说明问题。
+48:- **影响** 调用方可能把诊断页当成可分享研报交付，文件链接和复现摘要进一步强化成功预期。
+49:- **建议** CLI 输出明确的报告状态，至少区分完整、部分可用和全部不可用；另标记演示、备用源及缓存。文档和 `/report` 根据状态先说明结果，再给路径和摘要。全失败文件标为「诊断页」。用三项成功、行情失败但财报成功、三项全失败的固定输入验收 CLI 和交付文案。
+50:
+51:### P1-5 表格在窄屏和读屏环境下缺少上下文
+52:
+53:- **位置** 两份 HTML 的三张表及移动端样式（`:39–55、79–95`），`report.py:48–65、275–291、329–355`。
+54:- **问题** 主体已有 `main`、`h1/h2`、`dl` 和 `lang="zh-CN"`。两页各有三张表，每页的 14 个 `th` 都没有 `scope`，指标列用 `td`，各表没有 `caption`。窄屏直接把原生表设为 `display: block; overflow-x: auto`，缺少横滑提示和可聚焦的滚动区。320 像素视口扣除两侧边距后只剩 272 像素，多列财报和出处表容易横滑或密集换行。
+55:- **影响** 读屏按单元格移动时容易丢掉指标名或报告期，移动端可能发现不了后几列。各浏览器的键盘滚动与表格语义保留情况需实测。
+56:- **建议** 保持原生 `table` 布局，补表名 `caption`、`th scope="col"` 和指标行的 `th scope="row"`。在表外加有可见横滑提示的滚动容器，必要时用 `tabindex="0"` 让键盘能进入，关联可访问名称并保留可见焦点。行情表可把同源同时间的重复列提到表名附近。财报横滑时保持指标列可见。验收时在 320/360 像素、放大及仅键盘条件下读完所有列，用读屏核对每个数据格能否关联指标与时期。
+57:
+58:### P1-6 跌幅、时点及部分状态说明对比度不足
+59:
+60:- **位置** 两份 HTML 的 `:root`、`.chg`、`.asof`、`.note`、`.pill.muted` 和页脚，`report.py:17–61`。
+61:- **问题** 红涨绿跌符合 A 股习惯，样本的 `+1.24%` 与 `-3.10%` 也提供了独立于颜色的方向线索。按实际底色计算，跌幅绿 `#1f8a4c` 对 `#f6f6f3` 为 **4.04:1**，灰字 `#6b756f` 对页面底色为 **4.41:1**，对灰色徽标底色为 **4.25:1**，均低于普通文字 **4.5:1** 的 AA 门槛。红涨约 **5.02:1**，表头灰字约 **4.56:1**。
+62:- **影响** 低视力读者在小屏上可能漏掉跌幅、数据时点和「未完成交叉校验」等使用边界。部分元信息字号仅 12–13 px，进一步增加阅读负担。
+63:- **建议** 将跌幅绿调深，例如 `#17683a` 对页面底色为 **6.30:1**，同步加深灰字并逐个用实际背景验算。时点和关键状态建议至少 14 px。涨跌用可见文字与符号，例如「上涨 +1.24%」「下跌 −3.10%」「持平 0.00%」，并检查灰度打印和读屏朗读。
+64:
+65:## P2
+66:
+67:### P2-1 统一货币、比率、日期和报告期口径
+68:
+69:- **位置** 两份 HTML 的报价、行情、财报、出处与页脚，`report.py:82–131、204–230、294–297`。
+70:- **问题** 样本百分比统一保留两位小数，涨跌幅有方向符号；生成器对零和极小负值会输出 `+0.00%`、`-0.00%`。股本有「亿股」，成交额、总市值和财报金额仅有「亿」，股价、每股收益缺单位。报告期和上市日期为 `YYYY-MM-DD`，行情时点含 `T` 与时区偏移，生成时间缺时区。「数据时间」还混用了行情时点和财报期末。
+71:- **影响** 读者容易混淆元、股、倍、百分比及报告期间的含义，或把报告生成时间当作报价时间。
+72:- **建议** 股价和每股指标标「元/股」，估值倍数标「倍」，金额按量级使用「元／万元／亿元」，股本用「股／万股／亿股」。涨跌幅按显示精度处理接近零的值，其他比率保留两位小数。可见时间用 `YYYY-MM-DD HH:mm:ss` 与明确时区，HTML 用 `<time datetime="…">` 保留原始时间。表头按含义写「行情时点」「报告期末」「生成时间」，并按已知来源口径说明财报指标是本期还是累计。
+73:
+74:### P2-2 复现摘要优先级过高，出处不便追查
+75:
+76:- **位置** 两份 HTML `:71–74、91–102`，`report.py:240–244、267–269、287–298`，`provenance.py:90–103`。
+77:- **问题** 复现摘要占首屏三张卡之一。数据出处放在末尾合理，但 `get_quote`、`akshare` 等名称对普通用户不直观，表里也只有主数据清单。免责声明只在页脚，分享首屏容易遗漏。摘要说明未提到调用工具和参数也参与计算。
+78:- **影响** 首屏空间花在对账标识上，读者仍需翻到末尾才能理解数据的使用边界，也难以用摘要或接口名追查具体输入。
+79:- **建议** 首屏保留公司、快照价格、简明数据状态和一行「仅供研究参考」，完整免责声明留在页脚。首屏加「数据出处」和「核对明细」跳转。出处表用「行情／公司信息／财报」与可读来源名，保留来源时点和是否缓存；将调用标识、哈希、复现摘要及其覆盖范围放在同一区域的技术详情中。说明摘要用于对照相同输入的生成结果。
+80:
+81:### P2-3 单文件便于分享，打印布局仍需专门处理
+82:
+83:- **位置** 两份 HTML 的 `<head>`、表格 CSS 和页脚，`report.py:17–66`，`commands/report.md:11–16`。
+84:- **问题** 逐页解析确认 fixture 为 **8,767 字节**，live 为 **9,928 字节**，样式内嵌，使用本地系统字体，无外部资源引用。没有打印样式，横向滚动表格在较窄打印区域有裁剪风险，长表的表头续页和状态条分页也没有专门处理。`/report` 使用固定文件名，同一股票再次生成会覆盖原路径。
+85:- **影响** HTML 单文件适合离线浏览。当前源码不足以确认 A4 PDF 能完整呈现右侧财报列以及警示、出处和免责声明；旧链接也可能在重新生成后打开另一个时点的数据。
+86:- **建议** 加 `@media print`，从滚动容器恢复表格宽度和溢出，减小页边留白，启用续页表头与合理的行分页，保证黑白打印仍有可见状态文字。以 A4 检查财报最右列、第一页状态和末页免责声明。分享文件名可带股票代码、生成时间和演示标记，并在交付消息写明数据状态与时点。
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" reports\\600519-live.html" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:<!doctype html>
+2:<html lang="zh-CN">
+3:<head>
+4:<meta charset="utf-8">
+5:<meta name="viewport" content="width=device-width, initial-scale=1">
+6:<title>贵州茅台（600519）公司速览 · 研值</title>
+7:<style>
+8::root {
+9:  --bg: #f6f6f3; --card: #ffffff; --ink: #141b18;
+10:  --muted: #56605a; --line: #dedfd8; --accent: #0f766e;
+11:  --up: #b33127; --down: #17683a;
+12:  --warn-bg: #fdf4e3; --warn-line: #dcbb78;
+13:  --bad-bg: #fbeceb; --bad-line: #dfa9a3;
+14:  --ok-bg: #eaf5f1; --ok-line: #a9d6c9;
+15:  --demo-bg: #fdeceb; --demo-line: #d94f45;
+16:}
+17:* { box-sizing: border-box; }
+18:body {
+19:  margin: 0; background: var(--bg); color: var(--ink);
+20:  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+21:    "Microsoft YaHei", "Segoe UI", sans-serif;
+22:  line-height: 1.65; -webkit-font-smoothing: antialiased;
+23:}
+24:main { max-width: 980px; margin: 0 auto; padding: 36px 24px 64px; }
+25:.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+26:h1 { font-size: 38px; line-height: 1.15; margin: 10px 0 4px; letter-spacing: -.02em; }
+27:h2 { font-size: 18px; margin: 40px 0 10px; letter-spacing: -.01em; }
+28:.code { color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; }
+29:.price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+30:.price { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+31:.price small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+32:.chg { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+33:.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+34:.asof { color: var(--muted); font-size: 14px; }
+35:.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+36:.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+37:.card .k { font-size: 12px; color: var(--muted); }
+38:.card .v { font-size: 15px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+39:.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+40:.banner { margin: 18px 0; padding: 12px 16px; border-radius: 10px; font-size: 14px; border: 1px solid; }
+41:.banner.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+42:.banner.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+43:.banner.demo { background: var(--demo-bg); border-color: var(--demo-line); font-weight: 700; }
+44:.section-status { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+45:.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+46:.scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+47:table { width: 100%; border-collapse: collapse; background: var(--card); }
+48:caption { text-align: left; color: var(--muted); font-size: 12px; padding: 10px 14px; }
+49:th, td { padding: 10px 14px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
+50:th { background: #fafaf7; color: var(--muted); font-weight: 600; font-size: 12px; }
+51:tr:last-child td, tr:last-child th { border-bottom: none; }
+52:td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+53:.kv { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14px; }
+54:.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
+55:.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid; }
+56:.pill.ok { background: var(--ok-bg); border-color: var(--ok-line); color: #12594a; }
+57:.pill.partial { background: var(--warn-bg); border-color: var(--warn-line); color: #7c5200; }
+58:.pill.conflict { background: var(--bad-bg); border-color: var(--bad-line); color: #8f2419; }
+59:.pill.muted { background: #eef0eb; border-color: var(--line); color: #4d5751; }
+60:.note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+61:details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+62:summary { cursor: pointer; color: var(--accent); }
+63:footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+64:@media (max-width: 720px) {
+65:  h1 { font-size: 28px; } .grid { grid-template-columns: 1fr; }
+66:  .kv { grid-template-columns: 1fr; } main { padding: 24px 16px 48px; }
+67:  .scroll { position: relative; }
+68:  .scroll::after { content: "← 左右滑动查看全部列 →"; display: block; padding: 6px 12px; font-size: 11px; color: var(--muted); }
+69:}
+70:@media print {
+71:  body { background: #fff; } main { max-width: none; padding: 0; }
+72:  .scroll { overflow: visible; border: none; } .scroll::after { display: none; }
+73:  .card, table, .kv { break-inside: avoid; }
+74:  h2 { break-after: avoid; } footer { margin-top: 24px; }
+75:}
+76:</style>
+77:</head>
+78:<body>
+79:<main>
+80:  <div class="banner warn"><strong>行情降级：</strong>primary source failed, served by tencent: akshare: eastmoney spot failed: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，否则会延长限流。</div><div class="banner warn"><strong>公司信息降级：</strong>profile served by cninfo; earlier sources failed: akshare: eastmoney profile failed: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，否则会延长限流。 | tencent: tencent adapter only supports quotes | sina: sina adapter does not provide company profiles</div>
+81:  <div class="eyebrow">YANZHI · A 股公司速览</div>
+82:  <h1>贵州茅台 <span class="code">600519</span></h1>
+83:  <div class="price-row">
+84:    <span class="price">1,436.46<small>元 · 最新价</small></span>
+85:    <span class="chg down">-3.32%</span>
+86:    <span class="asof"><time datetime="2026-11-23T14:39:20+08:00">2026-11-23 14:39:20（北京时间）</time> · 来源 tencent</span>
+87:  </div>
+88:  
+89:
+90:  <div class="grid">
+91:    <div class="card"><div class="k">行情校验</div><div class="v"><span class="pill partial">部分字段已核对</span></div><div class="note">7 项一致；4 项未覆盖或口径不同</div></div>
+92:    <div class="card"><div class="k">财报校验</div><div class="v"><span class="pill partial">部分字段已核对</span></div><div class="note">16 项一致；1 项未覆盖或口径不同</div></div>
+93:    <div class="card"><div class="k">本次运行</div><div class="v mono">d1f0ab2c2997</div><div class="note">数据摘要 70647ecefb89 · 证据摘要 c8e82e034a6e</div></div>
+94:  </div>
+95:
+96:  <p class="section-status"><strong>行情校验：</strong><span class="pill partial">部分字段已核对</span> 7 项一致；4 项未覆盖或口径不同 · 次级源 sina · 次源时间 2026-11-23 14:39:23（北京时间）</p><details><summary>核对明细</summary>已核对：最新价、昨收、今开、最高、最低、成交量、成交额<br>未覆盖：换手率、市净率、总市值、流通市值</details><p class="section-status"><strong>财报校验：</strong><span class="pill partial">部分字段已核对</span> 16 项一致；1 项未覆盖或口径不同 · 次级源 sina · 次源时间 2026-09-30</p><details><summary>核对明细</summary>已核对：基本每股收益（2026-09-30）、基本每股收益（2026-06-30）、基本每股收益（2026-03-31）、基本每股收益（2025-12-31）、加权净资产收益率（2026-09-30）、加权净资产收益率（2026-06-30）、加权净资产收益率（2026-03-31）、加权净资产收益率（2025-12-31）、销售净利率（2026-09-30）、销售净利率（2026-06-30）、销售净利率（2026-03-31）、销售净利率（2025-12-31）、资产负债率（2026-09-30）、资产负债率（2026-06-30）、资产负债率（2026-03-31）、资产负债率（2025-12-31）<br>未覆盖：销售毛利率</details>
+97:
+98:  <h2>行情</h2>
+99:  <p class="section-status">来源 tencent · 数据时间 2026-11-23 14:39:20（北京时间） · 实时抓取</p>
+100:  <div class="scroll" tabindex="0" role="region" aria-label="行情明细"><table><caption>行情快照。价格单位：元；金额按亿/万换算。</caption><thead><tr><th scope="col">指标</th><th scope="col" class="num">数值</th><th scope="col">来源</th><th scope="col">数据时间</th></tr></thead><tbody><tr><th scope="row">最新价</th><td class="num">1,436.46 元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">涨跌幅</th><td class="num">-3.32%</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">今开</th><td class="num">1,475.35 元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">最高</th><td class="num">1,478.00 元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">最低</th><td class="num">1,428.00 元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">昨收</th><td class="num">1,485.75 元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">成交额</th><td class="num">73.86 亿元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">换手率</th><td class="num">0.41%</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">市盈率(动)</th><td class="num">21.86 倍</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">市净率</th><td class="num">6.62 倍</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">总市值</th><td class="num">17,956.92 亿元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr><tr><th scope="row">流通市值</th><td class="num">17,956.92 亿元</td><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td></tr></tbody></table></div>
+101:
+102:  <h2>公司信息</h2>
+103:  <p class="section-status">来源 cninfo · 数据时间 2026-11-23 · 实时抓取</p>
+104:  <dl class="kv"><dt>公司全称</dt><dd>贵州茅台酒股份有限公司</dd><dt>行业</dt><dd>酒、饮料和精制茶制造业</dd><dt>上市时间</dt><dd>2001-08-27</dd><dt>总股本</dt><dd>未提供</dd><dt>流通股本</dt><dd>未提供</dd><dt>官网</dt><dd>www.moutaichina.com</dd></dl>
+105:
+106:  <h2>最近财报</h2>
+107:  <p class="section-status">来源 eastmoney · 数据时间 2026-09-30 · 实时抓取</p>
+108:  <div class="scroll" tabindex="0" role="region" aria-label="财报明细"><table><caption>报告期：2026-09-30、2026-06-30、2026-03-31、2025-12-31；口径：累计（年初至报告期末），合并报表。</caption><thead><tr><th scope="col">指标</th><th scope="col" class="num">2026-09-30</th><th scope="col" class="num">2026-06-30</th><th scope="col" class="num">2026-03-31</th><th scope="col" class="num">2025-12-31</th></tr></thead><tbody><tr><th scope="row">营业总收入（元）</th><td class="num">1,332.84 亿元</td><td class="num">922.78 亿元</td><td class="num">547.03 亿元</td><td class="num">1,720.54 亿元</td></tr><tr><th scope="row">归母净利润（元）</th><td class="num">644.67 亿元</td><td class="num">445.17 亿元</td><td class="num">272.43 亿元</td><td class="num">823.20 亿元</td></tr><tr><th scope="row">基本每股收益（元/股）</th><td class="num">51.53</td><td class="num">35.57</td><td class="num">21.76</td><td class="num">65.66</td></tr><tr><th scope="row">加权净资产收益率（%）</th><td class="num">24.47%</td><td class="num">16.75%</td><td class="num">10.57%</td><td class="num">32.53%</td></tr><tr><th scope="row">销售毛利率（%）</th><td class="num">89.58%</td><td class="num">89.56%</td><td class="num">89.76%</td><td class="num">91.18%</td></tr><tr><th scope="row">销售净利率（%）</th><td class="num">50.94%</td><td class="num">50.75%</td><td class="num">52.22%</td><td class="num">50.53%</td></tr><tr><th scope="row">资产负债率（%）</th><td class="num">11.90%</td><td class="num">15.19%</td><td class="num">12.12%</td><td class="num">16.42%</td></tr></tbody></table></div><p class="note">金额按元/万/亿换算；EPS 与每股净资产为元/股；比率为百分数。不同供应商的口径若不一致，不会计入“两源一致”。</p>
+109:
+110:  <h2>数据出处</h2>
+111:  <div class="scroll" tabindex="0" role="region" aria-label="数据出处明细">
+112:  <table>
+113:    <caption>本次运行的全部工具调用。内容哈希用于数据比对，不含抓取时刻与缓存状态。</caption>
+114:    <thead><tr><th scope="col">工具</th><th scope="col">来源</th><th scope="col">数据时间</th><th scope="col">缓存</th><th scope="col">内容哈希</th></tr></thead>
+115:    <tbody><tr><th scope="row">get_quote</th><td>tencent</td><td>2026-11-23 14:39:20（北京时间）</td><td>miss</td><td class="mono">a67ca3b218fe</td></tr><tr><th scope="row">get_profile</th><td>cninfo</td><td>2026-11-23</td><td>miss</td><td class="mono">bf60471d78c9</td></tr><tr><th scope="row">get_financials</th><td>eastmoney</td><td>2026-09-30</td><td>miss</td><td class="mono">0564337ad67a</td></tr></tbody>
+116:  </table>
+117:  </div>
+118:  <p class="note">数据摘要（data_digest）只覆盖数据、来源与数据时间：同样的数据与参数，反序或缓存冷热都应得到同一值。
+119:  证据摘要（evidence_digest）额外覆盖交叉校验、降级与过期状态：数据相同但校验结论不同，两个值就会不同。
+120:  本次运行是完整（失败 0 次）。模型回答不在摘要范围内。</p>
+121:
+122:  <footer>
+123:    数据来自公开接口，可能存在延迟、口径差异或缺失；交叉校验与降级状态已如实展示。
+124:    本页由研值 YanZhi 生成于 2026-11-23 14:39。
+125:    <strong>以上为数据整理，不构成投资建议。</strong>
+126:  </footer>
+127:</main>
+128:</body>
+129:</html>
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" reports\\600519-demo.html" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:<!doctype html>
+2:<html lang="zh-CN">
+3:<head>
+4:<meta charset="utf-8">
+5:<meta name="viewport" content="width=device-width, initial-scale=1">
+6:<title>【演示】贵州茅台（600519）公司速览 · 研值</title>
+7:<style>
+8::root {
+9:  --bg: #f6f6f3; --card: #ffffff; --ink: #141b18;
+10:  --muted: #56605a; --line: #dedfd8; --accent: #0f766e;
+11:  --up: #b33127; --down: #17683a;
+12:  --warn-bg: #fdf4e3; --warn-line: #dcbb78;
+13:  --bad-bg: #fbeceb; --bad-line: #dfa9a3;
+14:  --ok-bg: #eaf5f1; --ok-line: #a9d6c9;
+15:  --demo-bg: #fdeceb; --demo-line: #d94f45;
+16:}
+17:* { box-sizing: border-box; }
+18:body {
+19:  margin: 0; background: var(--bg); color: var(--ink);
+20:  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+21:    "Microsoft YaHei", "Segoe UI", sans-serif;
+22:  line-height: 1.65; -webkit-font-smoothing: antialiased;
+23:}
+24:main { max-width: 980px; margin: 0 auto; padding: 36px 24px 64px; }
+25:.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+26:h1 { font-size: 38px; line-height: 1.15; margin: 10px 0 4px; letter-spacing: -.02em; }
+27:h2 { font-size: 18px; margin: 40px 0 10px; letter-spacing: -.01em; }
+28:.code { color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; }
+29:.price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+30:.price { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+31:.price small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+32:.chg { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+33:.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+34:.asof { color: var(--muted); font-size: 14px; }
+35:.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+36:.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+37:.card .k { font-size: 12px; color: var(--muted); }
+38:.card .v { font-size: 15px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+39:.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+40:.banner { margin: 18px 0; padding: 12px 16px; border-radius: 10px; font-size: 14px; border: 1px solid; }
+41:.banner.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+42:.banner.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+43:.banner.demo { background: var(--demo-bg); border-color: var(--demo-line); font-weight: 700; }
+44:.section-status { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+45:.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+46:.scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+47:table { width: 100%; border-collapse: collapse; background: var(--card); }
+48:caption { text-align: left; color: var(--muted); font-size: 12px; padding: 10px 14px; }
+49:th, td { padding: 10px 14px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
+50:th { background: #fafaf7; color: var(--muted); font-weight: 600; font-size: 12px; }
+51:tr:last-child td, tr:last-child th { border-bottom: none; }
+52:td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+53:.kv { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14px; }
+54:.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
+55:.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid; }
+56:.pill.ok { background: var(--ok-bg); border-color: var(--ok-line); color: #12594a; }
+57:.pill.partial { background: var(--warn-bg); border-color: var(--warn-line); color: #7c5200; }
+58:.pill.conflict { background: var(--bad-bg); border-color: var(--bad-line); color: #8f2419; }
+59:.pill.muted { background: #eef0eb; border-color: var(--line); color: #4d5751; }
+60:.note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+61:details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+62:summary { cursor: pointer; color: var(--accent); }
+63:footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+64:@media (max-width: 720px) {
+65:  h1 { font-size: 28px; } .grid { grid-template-columns: 1fr; }
+66:  .kv { grid-template-columns: 1fr; } main { padding: 24px 16px 48px; }
+67:  .scroll { position: relative; }
+68:  .scroll::after { content: "← 左右滑动查看全部列 →"; display: block; padding: 6px 12px; font-size: 11px; color: var(--muted); }
+69:}
+70:@media print {
+71:  body { background: #fff; } main { max-width: none; padding: 0; }
+72:  .scroll { overflow: visible; border: none; } .scroll::after { display: none; }
+73:  .card, table, .kv { break-inside: avoid; }
+74:  h2 { break-after: avoid; } footer { margin-top: 24px; }
+75:}
+76:</style>
+77:</head>
+78:<body>
+79:<main>
+80:  <div class="banner demo">演示数据 · 非真实行情 · 仅用于功能展示，请勿据此交易或转发为市场报价。</div>
+81:  <div class="eyebrow">YANZHI · A 股公司速览 · 演示</div>
+82:  <h1>【演示】贵州茅台 <span class="code">600519</span></h1>
+83:  <div class="price-row">
+84:    <span class="price">1,480.50<small>元 · 演示参考价</small></span>
+85:    <span class="chg up">+1.24%</span>
+86:    <span class="asof"><time datetime="2026-11-21T15:00:00+08:00">2026-11-21 15:00:00（北京时间）</time> · 来源 fixture</span>
+87:  </div>
+88:  
+89:
+90:  <div class="grid">
+91:    <div class="card"><div class="k">行情校验</div><div class="v"><span class="pill muted">未完成交叉校验</span></div><div class="note">未配置第二源</div></div>
+92:    <div class="card"><div class="k">财报校验</div><div class="v"><span class="pill muted">未完成交叉校验</span></div><div class="note">未配置第二源</div></div>
+93:    <div class="card"><div class="k">本次运行</div><div class="v mono">8bc378d7132e</div><div class="note">数据摘要 4c62dbc78950 · 证据摘要 8d57fa1c4038</div></div>
+94:  </div>
+95:
+96:  
+97:
+98:  <h2>行情</h2>
+99:  <p class="section-status">来源 本地演示数据 · 数据时间 2026-11-21 15:00:00（北京时间） · 非真实行情</p>
+100:  <div class="scroll" tabindex="0" role="region" aria-label="行情明细"><table><caption>行情快照。价格单位：元；金额按亿/万换算。</caption><thead><tr><th scope="col">指标</th><th scope="col" class="num">数值</th><th scope="col">来源</th><th scope="col">数据时间</th></tr></thead><tbody><tr><th scope="row">演示参考价</th><td class="num">1,480.50 元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">涨跌幅</th><td class="num">+1.24%</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">今开</th><td class="num">1,462.00 元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">最高</th><td class="num">1,492.80 元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">最低</th><td class="num">1,458.10 元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">昨收</th><td class="num">1,462.36 元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">成交额</th><td class="num">46.21 亿元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">换手率</th><td class="num">0.25%</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">市盈率(动)</th><td class="num">22.70 倍</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">市净率</th><td class="num">7.90 倍</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">总市值</th><td class="num">18,598.00 亿元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr><tr><th scope="row">流通市值</th><td class="num">18,598.00 亿元</td><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td></tr></tbody></table></div>
+101:
+102:  <h2>公司信息</h2>
+103:  <p class="section-status">来源 本地演示数据 · 数据时间 2026-11-21 15:00:00（北京时间） · 非真实行情</p>
+104:  <dl class="kv"><dt>公司全称</dt><dd>未提供</dd><dt>行业</dt><dd>酿酒行业</dd><dt>上市时间</dt><dd>2001-08-27</dd><dt>总股本</dt><dd>12.56 亿股</dd><dt>流通股本</dt><dd>12.56 亿股</dd><dt>官网</dt><dd>未提供</dd></dl>
+105:
+106:  <h2>最近财报</h2>
+107:  <p class="section-status">来源 本地演示数据 · 数据时间 2026-11-21 15:00:00（北京时间） · 非真实行情</p>
+108:  <div class="scroll" tabindex="0" role="region" aria-label="财报明细"><table><caption>报告期：2025-09-30、2025-06-30、2025-03-31、2024-12-31；口径：累计（年初至报告期末），以源站为准。</caption><thead><tr><th scope="col">指标</th><th scope="col" class="num">2025-09-30</th><th scope="col" class="num">2025-06-30</th><th scope="col" class="num">2025-03-31</th><th scope="col" class="num">2024-12-31</th></tr></thead><tbody><tr><th scope="row">营业总收入（元）</th><td class="num">1,266.32 亿元</td><td class="num">893.89 亿元</td><td class="num">514.05 亿元</td><td class="num">1,744.09 亿元</td></tr><tr><th scope="row">归母净利润（元）</th><td class="num">642.12 亿元</td><td class="num">454.78 亿元</td><td class="num">268.47 亿元</td><td class="num">862.28 亿元</td></tr><tr><th scope="row">基本每股收益（元/股）</th><td class="num">51.11</td><td class="num">36.20</td><td class="num">21.37</td><td class="num">68.64</td></tr><tr><th scope="row">加权净资产收益率（%）</th><td class="num">26.40%</td><td class="num">18.90%</td><td class="num">9.80%</td><td class="num">36.10%</td></tr><tr><th scope="row">销售毛利率（%）</th><td class="num">91.50%</td><td class="num">91.30%</td><td class="num">91.80%</td><td class="num">91.90%</td></tr><tr><th scope="row">销售净利率（%）</th><td class="num">50.70%</td><td class="num">50.90%</td><td class="num">52.20%</td><td class="num">49.40%</td></tr><tr><th scope="row">资产负债率（%）</th><td class="num">13.20%</td><td class="num">14.60%</td><td class="num">15.10%</td><td class="num">18.70%</td></tr><tr><th scope="row">每股净资产(调整后)（元/股）</th><td class="num">216.95</td><td class="num">200.99</td><td class="num">216.32</td><td class="num">195.36</td></tr></tbody></table></div><p class="note">金额按元/万/亿换算；EPS 与每股净资产为元/股；比率为百分数。不同供应商的口径若不一致，不会计入“两源一致”。</p>
+109:
+110:  <h2>数据出处</h2>
+111:  <div class="scroll" tabindex="0" role="region" aria-label="数据出处明细">
+112:  <table>
+113:    <caption>本次运行的全部工具调用。内容哈希用于数据比对，不含抓取时刻与缓存状态。</caption>
+114:    <thead><tr><th scope="col">工具</th><th scope="col">来源</th><th scope="col">数据时间</th><th scope="col">缓存</th><th scope="col">内容哈希</th></tr></thead>
+115:    <tbody><tr><th scope="row">get_quote</th><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td><td>miss</td><td class="mono">d1ae7fbe3adc</td></tr><tr><th scope="row">get_profile</th><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td><td>miss</td><td class="mono">1345dd25e0ff</td></tr><tr><th scope="row">get_financials</th><td>fixture</td><td>2026-11-21 15:00:00（北京时间）</td><td>miss</td><td class="mono">d8c4cbd42f3a</td></tr></tbody>
+116:  </table>
+117:  </div>
+118:  <p class="note">数据摘要（data_digest）只覆盖数据、来源与数据时间：同样的数据与参数，反序或缓存冷热都应得到同一值。
+119:  证据摘要（evidence_digest）额外覆盖交叉校验、降级与过期状态：数据相同但校验结论不同，两个值就会不同。
+120:  本次运行是完整（失败 0 次）。模型回答不在摘要范围内。</p>
+121:
+122:  <footer>
+123:    本页使用本地演示数据。
+124:    本页由研值 YanZhi 生成于 2026-11-23 14:40。
+125:    <strong>以上为数据整理，不构成投资建议。</strong>
+126:  </footer>
+127:</main>
+128:</body>
+129:</html>
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg --files -g "!**/.pytest_cache/**" -g "report.py" -g "crosscheck.py" -g "provenance.py" -g "report.md" -g "*test*report*" -g "*render*"' in D:\workplace\金融助手插件
+ succeeded in 0ms:
+gateway\yanzhi_gateway\report.py
+gateway\yanzhi_gateway\provenance.py
+gateway\yanzhi_gateway\crosscheck.py
+gateway\tests\test_report.py
+commands\report.md
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \"_FIELDS|tolerance|quote_price|same|discrep|missing|unchecked|checked|pct_change|status|data_as_of|difference\" gateway\\yanzhi_gateway\\crosscheck.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+80:# Only these are cross-checked; the rest are display-only, because their
+114:    tolerances: dict[str, float] | None = None,
+117:    tolerances = tolerances or FIELDS
+124:            "status": "as_of_mismatch",
+128:            "checked": [],
+130:            "missing": [],
+139:                "status": "time_mismatch",
+144:                "checked": [],
+146:                "missing": [],
+151:    checked: list[str] = []
+153:    missing: list[str] = []
+155:    for field, tol in tolerances.items():
+161:            missing.append(field)
+163:        checked.append(field)
+173:                    "tolerance_pct": round(tol * 100, 2),
+178:        status = "conflict"
+179:    elif checked and missing:
+180:        status = "partial"
+181:    elif checked:
+182:        status = "ok"
+184:        status = "no_overlap"
+187:        "status": status,
+188:        "checked": checked,
+190:        "missing": missing,
+203:    checked: list[str] = []
+205:    missing: list[str] = []
+214:            missing.append(key)
+235:            missing.append(key)
+241:            missing.append(f"{key}(period_gap)")
+248:            checked.append(field)
+261:                        "tolerance_pct": round(tol * 100, 2),
+266:        status = "conflict"
+267:    elif checked and (missing or skipped):
+268:        status = "partial"
+269:    elif checked:
+270:        status = "ok"
+272:        status = "no_overlap"
+275:        "status": status,
+276:        "checked": checked,
+278:        "missing": missing,
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \"def test|all_failed|status|fixture|conflict|缓存|失败|demo|收盘|print|scope\" gateway\\tests\\test_report.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+4:from yanzhi_gateway.adapters.fixture import FixtureAdapter
+9:def _fixture_server(monkeypatch, tmp_path):
+14:def test_report_renders_fixture(monkeypatch, tmp_path):
+15:    _fixture_server(monkeypatch, tmp_path)
+27:def test_report_escapes_company_name():
+43:def test_report_shows_conflict_table():
+52:                    "status": "conflict",
+54:                    "conflicts": [
+75:def test_report_error_page_does_not_invent_data():
+84:    assert "数据获取失败" in page
+89:def test_financials_cache_key_separates_period_counts(monkeypatch, tmp_path):
+90:    _fixture_server(monkeypatch, tmp_path)
+96:def test_report_financials_table(monkeypatch, tmp_path):
+97:    _fixture_server(monkeypatch, tmp_path)
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" gateway\\yanzhi_gateway\\report.py" in D:\workplace\金融助手插件
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" commands\\report.md" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:---
+2:description: 生成一只 A 股的 HTML 研究简报（带溯源、交叉校验与双摘要）
+3:argument-hint: <6 位 A 股代码，如 600519>
+4:---
+5:
+6:用户输入：`$ARGUMENTS`
+7:
+8:**先校验参数**：取第一个 6 位数字 A 股代码（可带 `.SH`/`.SZ`/`.BJ`）。若不符合，停止并让用户重新提供；不要把它拼进任何命令。
+9:
+10:确认后，在插件根目录执行（参数加引号，输出路径由生成器自行派生）：
+11:
+12:```bash
+13:uv run --project "${CLAUDE_PLUGIN_ROOT}/gateway" --extra akshare yanzhi-report --symbol "<代码>"
+14:```
+15:
+16:执行后：
+17:
+18:1. 先看命令行 `status:`：`complete`（三项齐全）、`partial`（部分模块失败）或 `failed`（诊断页）。
+19:2. 把报告绝对路径、`data_digest`、`evidence_digest` 告诉用户。
+20:3. 若出现「演示数据」「降级提示」「存在分歧」，用一句话说明影响范围，**不要删改报告内容**。
+21:4. 不要手工改写 HTML；报告必须由网关数据直接生成。
+22:
+23:`status: failed` 时，把诊断页当作故障说明而不是研报交付。命令失败时转述脱敏后的错误，并建议稍后重试。不要用记忆中的数据补报告。
+
+ succeeded in 0ms:
+1:"""Self-contained HTML report: the user-facing deliverable.
+2:
+3:Every number in the page comes from a gateway envelope, so the page shows the
+4:same provenance the assistant saw. No external CSS, fonts or JS.
+5:"""
+6:
+7:from __future__ import annotations
+8:
+9:import argparse
+10:import html
+11:import os
+12:from datetime import datetime
+13:from pathlib import Path
+14:from typing import Any
+15:
+16:from .crosscheck import FIN_INDICATORS, FIN_ORDER
+17:from .utils import resolve_symbol, sanitize_error
+18:
+19:STYLE = """
+20::root {
+21:  --bg: #f6f6f3; --card: #ffffff; --ink: #141b18;
+22:  --muted: #56605a; --line: #dedfd8; --accent: #0f766e;
+23:  --up: #b33127; --down: #17683a;
+24:  --warn-bg: #fdf4e3; --warn-line: #dcbb78;
+25:  --bad-bg: #fbeceb; --bad-line: #dfa9a3;
+26:  --ok-bg: #eaf5f1; --ok-line: #a9d6c9;
+27:  --demo-bg: #fdeceb; --demo-line: #d94f45;
+28:}
+29:* { box-sizing: border-box; }
+30:body {
+31:  margin: 0; background: var(--bg); color: var(--ink);
+32:  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+33:    "Microsoft YaHei", "Segoe UI", sans-serif;
+34:  line-height: 1.65; -webkit-font-smoothing: antialiased;
+35:}
+36:main { max-width: 980px; margin: 0 auto; padding: 36px 24px 64px; }
+37:.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+38:h1 { font-size: 38px; line-height: 1.15; margin: 10px 0 4px; letter-spacing: -.02em; }
+39:h2 { font-size: 18px; margin: 40px 0 10px; letter-spacing: -.01em; }
+40:.code { color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; }
+41:.price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+42:.price { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+43:.price small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+44:.chg { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+45:.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+46:.asof { color: var(--muted); font-size: 14px; }
+47:.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+48:.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+49:.card .k { font-size: 12px; color: var(--muted); }
+50:.card .v { font-size: 15px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+51:.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+52:.banner { margin: 18px 0; padding: 12px 16px; border-radius: 10px; font-size: 14px; border: 1px solid; }
+53:.banner.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+54:.banner.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+55:.banner.demo { background: var(--demo-bg); border-color: var(--demo-line); font-weight: 700; }
+56:.section-status { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+57:.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+58:.scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+59:table { width: 100%; border-collapse: collapse; background: var(--card); }
+60:caption { text-align: left; color: var(--muted); font-size: 12px; padding: 10px 14px; }
+61:th, td { padding: 10px 14px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
+62:th { background: #fafaf7; color: var(--muted); font-weight: 600; font-size: 12px; }
+63:tr:last-child td, tr:last-child th { border-bottom: none; }
+64:td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+65:.kv { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14px; }
+66:.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
+67:.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid; }
+68:.pill.ok { background: var(--ok-bg); border-color: var(--ok-line); color: #12594a; }
+69:.pill.partial { background: var(--warn-bg); border-color: var(--warn-line); color: #7c5200; }
+70:.pill.conflict { background: var(--bad-bg); border-color: var(--bad-line); color: #8f2419; }
+71:.pill.muted { background: #eef0eb; border-color: var(--line); color: #4d5751; }
+72:.note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+73:details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+74:summary { cursor: pointer; color: var(--accent); }
+75:footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+76:@media (max-width: 720px) {
+77:  h1 { font-size: 28px; } .grid { grid-template-columns: 1fr; }
+78:  .kv { grid-template-columns: 1fr; } main { padding: 24px 16px 48px; }
+79:  .scroll { position: relative; }
+80:  .scroll::after { content: "← 左右滑动查看全部列 →"; display: block; padding: 6px 12px; font-size: 11px; color: var(--muted); }
+81:}
+82:@media print {
+83:  body { background: #fff; } main { max-width: none; padding: 0; }
+84:  .scroll { overflow: visible; border: none; } .scroll::after { display: none; }
+85:  .card, table, .kv { break-inside: avoid; }
+86:  h2 { break-after: avoid; } footer { margin-top: 24px; }
+87:}
+88:"""
+89:
+90:STATUS_LABEL = {
+91:    "ok": "两源一致",
+92:    "partial": "部分字段已核对",
+93:    "conflict": "数据源存在分歧",
+94:    "time_mismatch": "两源时点不一致",
+95:    "as_of_mismatch": "数据日期不一致",
+96:    "unavailable": "未完成交叉校验",
+97:    "no_overlap": "无共同可比值",
+98:}
+99:
+100:QUOTE_LABELS = {
+101:    "price": "最新价",
+102:    "prev_close": "昨收",
+103:    "open": "今开",
+104:    "high": "最高",
+105:    "low": "最低",
+106:    "volume": "成交量",
+107:    "amount": "成交额",
+108:    "turnover_rate": "换手率",
+109:    "pe_dynamic": "市盈率(动)",
+110:    "pb": "市净率",
+111:    "total_mv": "总市值",
+112:    "circ_mv": "流通市值",
+113:}
+114:
+115:
+116:def esc(value: Any) -> str:
+117:    return html.escape("" if value is None else str(value))
+118:
+119:
+120:def fmt_price(value: Any) -> str:
+121:    try:
+122:        return f"{float(value):,.2f}"
+123:    except (TypeError, ValueError):
+124:        return "—"
+125:
+126:
+127:def fmt_money(value: Any) -> str:
+128:    if value is None:
+129:        return "—"
+130:    try:
+131:        f = float(value)
+132:    except (TypeError, ValueError):
+133:        return esc(value)
+134:    if abs(f) >= 1e8:
+135:        return f"{f / 1e8:,.2f} 亿元"
+136:    if abs(f) >= 1e4:
+137:        return f"{f / 1e4:,.2f} 万元"
+138:    return f"{f:,.2f} 元"
+139:
+140:
+141:def fmt_pct(value: Any) -> str:
+142:    if value is None:
+143:        return "—"
+144:    try:
+145:        f = float(value)
+146:    except (TypeError, ValueError):
+147:        return esc(value)
+148:    if abs(f) < 0.005:
+149:        f = 0.0
+150:    sign = "+" if f > 0 else ""
+151:    return f"{sign}{f:.2f}%"
+152:
+153:
+154:def fmt_period(value: str) -> str:
+155:    text = str(value)
+156:    if len(text) == 8 and text.isdigit():
+157:        return f"{text[:4]}-{text[4:6]}-{text[6:]}"
+158:    return text
+159:
+160:
+161:def fmt_time(value: str | None) -> str:
+162:    text = str(value or "").strip()
+163:    if not text:
+164:        return "—"
+165:    if "T" in text:
+166:        date, _, rest = text.partition("T")
+167:        clock = rest.split("+")[0].split("-0")[0][:8]
+168:        return f"{date} {clock}（北京时间）"
+169:    return fmt_period(text)
+170:
+171:
+172:def time_tag(value: str | None, label: str) -> str:
+173:    return f'<time datetime="{esc(value)}">{esc(fmt_time(value))}</time>'
+174:
+175:
+176:def fmt_fin(key: str, value: Any) -> str:
+177:    meta = FIN_INDICATORS.get(key, {})
+178:    unit = meta.get("unit", "")
+179:    if value is None:
+180:        return "—"
+181:    try:
+182:        f = float(value)
+183:    except (TypeError, ValueError):
+184:        return esc(value)
+185:    if unit == "%":
+186:        return f"{f:.2f}%"
+187:    if unit == "元/股":
+188:        return f"{f:.2f}"
+189:    return fmt_money(f)
+190:
+191:
+192:def pill(status: str) -> str:
+193:    cls = status if status in {"ok", "partial", "conflict"} else "muted"
+194:    return f'<span class="pill {cls}">{esc(STATUS_LABEL.get(status, status))}</span>'
+195:
+196:
+197:def cross_note(cross: dict[str, Any]) -> str:
+198:    status = cross.get("status", "unavailable")
+199:    checked = len(cross.get("checked") or [])
+200:    missing = len(cross.get("missing") or [])
+201:    skipped = len(cross.get("skipped") or [])
+202:    if status == "ok":
+203:        return f"{checked} 项在容差内一致"
+204:    if status == "partial":
+205:        return f"{checked} 项一致；{missing + skipped} 项未覆盖或口径不同"
+206:    if status == "conflict":
+207:        return f"{len(cross.get('conflicts') or [])} 项超出容差"
+208:    if status == "time_mismatch":
+209:        return cross.get("reason") or "两源时点不一致，未比较"
+210:    if status == "as_of_mismatch":
+211:        return cross.get("reason") or "两源日期不同，未比较"
+212:    return esc(str(cross.get("reason") or "未配置第二源"))
+213:
+214:
+215:def build_snapshot(symbol: str) -> dict[str, Any]:
+216:    """Call the gateway exactly like the assistant would, then package the run."""
+217:    from . import server  # imported late so --adapter can set env first
+218:
+219:    sec = resolve_symbol(symbol)
+220:    server.reset_run_manifest()
+221:    quote = server.get_quote(sec.canonical)
+222:    profile = server.get_profile(sec.canonical)
+223:    financials = server.get_financials(sec.canonical, 4)
+224:    manifest = server.get_run_manifest()
+225:    return {
+226:        "symbol": sec.code,
+227:        "security": sec.canonical,
+228:        "quote": quote,
+229:        "profile": profile,
+230:        "financials": financials,
+231:        "manifest": manifest,
+232:    }
+233:
+234:
+235:def report_state(snapshot: dict[str, Any]) -> str:
+236:    sections = [snapshot.get(name, {}) for name in ("quote", "profile", "financials")]
+237:    ok = [section for section in sections if "error" not in section]
+238:    if not ok:
+239:        return "failed"
+240:    if len(ok) == 3:
+241:        return "complete"
+242:    return "partial"
+243:
+244:
+245:def sources_of(snapshot: dict[str, Any]) -> list[str]:
+246:    result = []
+247:    for name in ("quote", "profile", "financials"):
+248:        section = snapshot.get(name, {})
+249:        if "error" not in section:
+250:            result.append(section.get("provenance", {}).get("source", ""))
+251:    return result
+252:
+253:
+254:def render_report(snapshot: dict[str, Any]) -> str:
+255:    state = report_state(snapshot)
+256:    if state == "failed":
+257:        return _failure_page(snapshot)
+258:
+259:    quote = snapshot["quote"]
+260:    profile = snapshot["profile"]
+261:    financials = snapshot["financials"]
+262:    manifest = snapshot.get("manifest", {})
+263:    demo = "fixture" in sources_of(snapshot)
+264:
+265:    q_ok = "error" not in quote
+266:    p_ok = "error" not in profile
+267:    f_ok = "error" not in financials
+268:
+269:    qd = quote.get("data", {}) if q_ok else {}
+270:    qp = quote.get("provenance", {}) if q_ok else {}
+271:    pd = profile.get("data", {}) if p_ok else {}
+272:    pp = profile.get("provenance", {}) if p_ok else {}
+273:    fd = financials.get("data", {}) if f_ok else {}
+274:    fp = financials.get("provenance", {}) if f_ok else {}
+275:
+276:    name = qd.get("name") or pd.get("name") or snapshot["symbol"]
+277:    change = qd.get("change_pct")
+278:    change_cls = "up" if isinstance(change, (int, float)) and change > 0 else (
+279:        "down" if isinstance(change, (int, float)) and change < 0 else "flat"
+280:    )
+281:    price_kind = qd.get("price_kind")
+282:    price_label = "演示参考价" if demo else ("收盘价" if price_kind == "close" else "最新价")
+283:
+284:    banners = []
+285:    if demo:
+286:        banners.append(
+287:            '<div class="banner demo">演示数据 · 非真实行情 · 仅用于功能展示，请勿据此交易或转发为市场报价。</div>'
+288:        )
+289:    for label, prov in (("行情", qp), ("公司信息", pp), ("财报", fp)):
+290:        if prov.get("degraded"):
+291:            banners.append(
+292:                f'<div class="banner warn"><strong>{esc(label)}降级：</strong>{esc(prov.get("degraded_reason"))}</div>'
+293:            )
+294:
+295:    quote_html = _quote_table(qd, qp, price_label)
+296:    profile_html = _profile_block(pd, pp, p_ok, profile.get("error"))
+297:    fin_html = _financials_block(fd, fp, f_ok, financials.get("error"))
+298:
+299:    cross_html = _cross_block(qp.get("cross_check") or {}, "行情", qp)
+300:    cross_html += _cross_block(fp.get("cross_check") or {}, "财报", fp)
+301:
+302:    data_digest = str(manifest.get("data_digest", ""))[:12]
+303:    evidence_digest = str(manifest.get("evidence_digest", ""))[:12]
+304:    run_id = manifest.get("run_id", "")
+305:    complete = "是" if manifest.get("complete") else "否"
+306:
+307:    title_prefix = "【演示】" if demo else ""
+308:    quote_error = (
+309:        f'<div class="banner bad"><strong>行情获取失败：</strong>{esc(quote.get("error"))}</div>'
+310:        if not q_ok
+311:        else ""
+312:    )
+313:
+314:    return f"""<!doctype html>
+315:<html lang="zh-CN">
+316:<head>
+317:<meta charset="utf-8">
+318:<meta name="viewport" content="width=device-width, initial-scale=1">
+319:<title>{title_prefix}{esc(name)}（{esc(snapshot["symbol"])}）公司速览 · 研值</title>
+320:<style>{STYLE}</style>
+321:</head>
+322:<body>
+323:<main>
+324:  {"".join(banners)}
+325:  <div class="eyebrow">YANZHI · A 股公司速览{" · 演示" if demo else ""}</div>
+326:  <h1>{title_prefix}{esc(name)} <span class="code">{esc(snapshot["symbol"])}</span></h1>
+327:  <div class="price-row">
+328:    <span class="price">{fmt_price(qd.get("price"))}<small>元 · {esc(price_label)}</small></span>
+329:    <span class="chg {change_cls}">{fmt_pct(change)}</span>
+330:    <span class="asof">{time_tag(qp.get("as_of"), "数据时间")}{" · 来源 " + esc(qp.get("source")) if q_ok else ""}</span>
+331:  </div>
+332:  {quote_error}
+333:
+334:  <div class="grid">
+335:    <div class="card"><div class="k">行情校验</div><div class="v">{pill((qp.get("cross_check") or {}).get("status", "unavailable"))}</div><div class="note">{cross_note(qp.get("cross_check") or {})}</div></div>
+336:    <div class="card"><div class="k">财报校验</div><div class="v">{pill((fp.get("cross_check") or {}).get("status", "unavailable"))}</div><div class="note">{cross_note(fp.get("cross_check") or {})}</div></div>
+337:    <div class="card"><div class="k">本次运行</div><div class="v mono">{esc(run_id)}</div><div class="note">数据摘要 {esc(data_digest)} · 证据摘要 {esc(evidence_digest)}</div></div>
+338:  </div>
+339:
+340:  {cross_html}
+341:
+342:  <h2>行情</h2>
+343:  <p class="section-status">{_section_status(qp, q_ok, quote.get("error"))}</p>
+344:  {quote_html}
+345:
+346:  <h2>公司信息</h2>
+347:  <p class="section-status">{_section_status(pp, p_ok, profile.get("error"))}</p>
+348:  {profile_html}
+349:
+350:  <h2>最近财报</h2>
+351:  <p class="section-status">{_section_status(fp, f_ok, financials.get("error"))}</p>
+352:  {fin_html}
+353:
+354:  <h2>数据出处</h2>
+355:  <div class="scroll" tabindex="0" role="region" aria-label="数据出处明细">
+356:  <table>
+357:    <caption>本次运行的全部工具调用。内容哈希用于数据比对，不含抓取时刻与缓存状态。</caption>
+358:    <thead><tr><th scope="col">工具</th><th scope="col">来源</th><th scope="col">数据时间</th><th scope="col">缓存</th><th scope="col">内容哈希</th></tr></thead>
+359:    <tbody>{_provenance_rows(manifest)}</tbody>
+360:  </table>
+361:  </div>
+362:  <p class="note">数据摘要（data_digest）只覆盖数据、来源与数据时间：同样的数据与参数，反序或缓存冷热都应得到同一值。
+363:  证据摘要（evidence_digest）额外覆盖交叉校验、降级与过期状态：数据相同但校验结论不同，两个值就会不同。
+364:  本次运行{esc(complete)}完整（失败 {esc(manifest.get("failures", 0))} 次）。模型回答不在摘要范围内。</p>
+365:
+366:  <footer>
+367:    {"本页使用本地演示数据。" if demo else "数据来自公开接口，可能存在延迟、口径差异或缺失；交叉校验与降级状态已如实展示。"}
+368:    本页由研值 YanZhi 生成于 {esc(datetime.now().strftime("%Y-%m-%d %H:%M"))}。
+369:    <strong>以上为数据整理，不构成投资建议。</strong>
+370:  </footer>
+371:</main>
+372:</body>
+373:</html>
+374:"""
+375:
+376:
+377:def _section_status(prov: dict[str, Any], ok: bool, error: str | None) -> str:
+378:    if not ok:
+379:        return f"本次未取得：{esc(error or '未知错误')}"
+380:    if prov.get("source") == "fixture":
+381:        return f"来源 本地演示数据 · 数据时间 {esc(fmt_time(prov.get('as_of')))} · 非真实行情"
+382:    state = prov.get("cache_state", "miss")
+383:    cache_text = {
+384:        "miss": "实时抓取",
+385:        "hit": "本地缓存",
+386:        "stale": f"过期缓存（{int(prov.get('stale_age_s', 0))} 秒前）",
+387:    }.get(state, state)
+388:    return (
+389:        f"来源 {esc(prov.get('source'))} · 数据时间 {esc(fmt_time(prov.get('as_of')))} · "
+390:        f"{esc(cache_text)}"
+391:    )
+392:
+393:
+394:def _quote_table(qd: dict[str, Any], qp: dict[str, Any], price_label: str) -> str:
+395:    rows = [
+396:        (price_label, f"{fmt_price(qd.get('price'))} 元"),
+397:        ("涨跌幅", fmt_pct(qd.get("change_pct"))),
+398:        ("今开", f"{fmt_price(qd.get('open'))} 元"),
+399:        ("最高", f"{fmt_price(qd.get('high'))} 元"),
+400:        ("最低", f"{fmt_price(qd.get('low'))} 元"),
+401:        ("昨收", f"{fmt_price(qd.get('prev_close'))} 元"),
+402:        ("成交额", fmt_money(qd.get("amount"))),
+403:        ("换手率", "—" if qd.get("turnover_rate") is None else f"{float(qd['turnover_rate']):.2f}%"),
+404:        ("市盈率(" + ("TTM" if qd.get("pe_kind") == "ttm" else "动") + ")",
+405:         "—" if qd.get("pe_ttm", qd.get("pe_dynamic")) is None else f"{float(qd.get('pe_ttm', qd.get('pe_dynamic'))):.2f} 倍"),
+406:        ("市净率", "—" if qd.get("pb") is None else f"{float(qd['pb']):.2f} 倍"),
+407:        ("总市值", fmt_money(qd.get("total_mv"))),
+408:        ("流通市值", fmt_money(qd.get("circ_mv"))),
+409:    ]
+410:    body = "".join(
+411:        f'<tr><th scope="row">{esc(label)}</th><td class="num">{value}</td>'
+412:        f'<td>{esc(qp.get("source"))}</td><td>{esc(fmt_time(qp.get("as_of")))}</td></tr>'
+413:        for label, value in rows
+414:    )
+415:    return (
+416:        '<div class="scroll" tabindex="0" role="region" aria-label="行情明细">'
+417:        '<table><caption>行情快照。价格单位：元；金额按亿/万换算。</caption>'
+418:        '<thead><tr><th scope="col">指标</th><th scope="col" class="num">数值</th>'
+419:        '<th scope="col">来源</th><th scope="col">数据时间</th></tr></thead>'
+420:        f"<tbody>{body}</tbody></table></div>"
+421:    )
+422:
+423:
+424:def _profile_block(pd: dict[str, Any], pp: dict[str, Any], ok: bool, error: str | None) -> str:
+425:    if not ok:
+426:        return f'<div class="banner bad">本次未能获取公司信息：{esc(error)}</div>'
+427:    rows = [
+428:        ("公司全称", pd.get("full_name") or "未提供"),
+429:        ("行业", pd.get("industry") or "未提供"),
+430:        ("上市时间", fmt_period(pd.get("list_date") or "") or "未提供"),
+431:        ("总股本", "未提供" if pd.get("total_shares") is None else f"{float(pd['total_shares']) / 1e8:,.2f} 亿股"),
+432:        ("流通股本", "未提供" if pd.get("float_shares") is None else f"{float(pd['float_shares']) / 1e8:,.2f} 亿股"),
+433:        ("官网", pd.get("website") or "未提供"),
+434:    ]
+435:    body = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in rows)
+436:    return f'<dl class="kv">{body}</dl>'
+437:
+438:
+439:def _financials_block(fd: dict[str, Any], fp: dict[str, Any], ok: bool, error: str | None) -> str:
+440:    if not ok:
+441:        return f'<div class="banner bad">本次未能获取财报：{esc(error)}</div>'
+442:    periods = fd.get("periods", [])
+443:    indicators = fd.get("indicators", {})
+444:    if not periods or not indicators:
+445:        return '<p class="note">数据源未返回可展示的财报指标。</p>'
+446:
+447:    ordered = [key for key in FIN_ORDER if key in indicators]
+448:    ordered += [key for key in indicators if key not in ordered]
+449:    head = "".join(f'<th scope="col" class="num">{esc(fmt_period(p))}</th>' for p in periods)
+450:    body_rows = []
+451:    for key in ordered:
+452:        item = indicators[key]
+453:        values = item.get("values", {})
+454:        label = f"{item.get('label', key)}（{item.get('unit', '')}）"
+455:        cells = "".join(
+456:            f'<td class="num">{fmt_fin(key, values.get(p))}</td>' for p in periods
+457:        )
+458:        body_rows.append(f'<tr><th scope="row">{esc(label)}</th>{cells}</tr>')
+459:    scope = (fp.get("fields") or {}).get("reporting_scope", "以源站为准")
+460:    return (
+461:        '<div class="scroll" tabindex="0" role="region" aria-label="财报明细">'
+462:        f'<table><caption>报告期：{esc("、".join(fmt_period(p) for p in periods))}；'
+463:        f'口径：累计（年初至报告期末），{esc(scope)}。</caption>'
+464:        f'<thead><tr><th scope="col">指标</th>{head}</tr></thead>'
+465:        f"<tbody>{''.join(body_rows)}</tbody></table></div>"
+466:        '<p class="note">金额按元/万/亿换算；EPS 与每股净资产为元/股；比率为百分数。'
+467:        '不同供应商的口径若不一致，不会计入“两源一致”。</p>'
+468:    )
+469:
+470:
+471:def _cross_block(cross: dict[str, Any], label: str, prov: dict[str, Any]) -> str:
+472:    if not cross:
+473:        return ""
+474:    status = cross.get("status", "unavailable")
+475:    secondary = cross.get("secondary_source")
+476:    conflict_html = ""
+477:    if status == "conflict":
+478:        rows = []
+479:        for item in cross.get("conflicts") or []:
+480:            field = item.get("field", "")
+481:            name = item.get("label") or QUOTE_LABELS.get(str(field).split("@")[0], field)
+482:            period = item.get("period") or (str(field).split("@")[1] if "@" in str(field) else "—")
+483:            unit = item.get("unit") or ""
+484:            rows.append(
+485:                f'<tr><th scope="row">{esc(name)}{"（" + esc(unit) + "）" if unit else ""}</th>'
+486:                f'<td>{esc(fmt_period(period))}</td>'
+487:                f'<td class="num">{esc(item.get("primary"))}</td>'
+488:                f'<td class="num">{esc(item.get("secondary"))}</td>'
+489:                f'<td class="num">{esc(item.get("diff_pct"))}%</td>'
+490:                f'<td class="num">{esc(item.get("tolerance_pct"))}%</td></tr>'
+491:            )
+492:        conflict_html = (
+493:            f'<div class="banner bad"><strong>{esc(label)}存在分歧：</strong>'
+494:            f"{esc(secondary or '次级源')} 与主源不一致，请以交易所披露为准。</div>"
+495:            '<div class="scroll" tabindex="0" role="region" aria-label="分歧明细">'
+496:            '<table><caption>超出容差的字段。差异为相对差。</caption>'
+497:            '<thead><tr><th scope="col">指标</th><th scope="col">期间</th>'
+498:            '<th scope="col" class="num">主源</th><th scope="col" class="num">次级源</th>'
+499:            '<th scope="col" class="num">差异</th><th scope="col" class="num">容差</th></tr></thead>'
+500:            f'<tbody>{"".join(rows)}</tbody></table></div>'
+501:        )
+502:
+503:    detail = []
+504:    if cross.get("checked"):
+505:        detail.append("已核对：" + "、".join(_readable_field(x) for x in cross["checked"]))
+506:    if cross.get("missing"):
+507:        detail.append("未覆盖：" + "、".join(_readable_field(x) for x in cross["missing"]))
+508:    for item in cross.get("skipped") or []:
+509:        if isinstance(item, dict):
+510:            detail.append(
+511:                f"口径不同未比较：{_readable_indicator(item.get('indicator', ''))}"
+512:            )
+513:    if cross.get("time_note"):
+514:        detail.append(str(cross["time_note"]))
+515:    detail_html = (
+516:        "<details><summary>核对明细</summary>" + "<br>".join(esc(x) for x in detail) + "</details>"
+517:        if detail
+518:        else ""
+519:    )
+520:    return (
+521:        f'<p class="section-status"><strong>{esc(label)}校验：</strong>{pill(status)} '
+522:        f"{cross_note(cross)}"
+523:        f'{(" · 次级源 " + esc(secondary)) if secondary else ""}'
+524:        f'{(" · 次源时间 " + esc(fmt_time(cross.get("secondary_as_of")))) if cross.get("secondary_as_of") else ""}'
+525:        f"</p>{conflict_html}{detail_html}"
+526:    )
+527:
+528:
+529:def _readable_field(field: str) -> str:
+530:    key = str(field).split("@")[0]
+531:    if key in FIN_INDICATORS:
+532:        return FIN_INDICATORS[key]["label"] + (
+533:            "（" + fmt_period(str(field).split("@")[1]) + "）" if "@" in str(field) else ""
+534:        )
+535:    return QUOTE_LABELS.get(key, key)
+536:
+537:
+538:def _readable_indicator(key: str) -> str:
+539:    return FIN_INDICATORS.get(key, {}).get("label", key)
+540:
+541:
+542:def _provenance_rows(manifest: dict[str, Any]) -> str:
+543:    rows = []
+544:    for entry in manifest.get("entries", []):
+545:        if entry.get("status") == "error":
+546:            rows.append(
+547:                f'<tr><th scope="row">{esc(entry.get("tool"))}</th><td colspan="4">'
+548:                f'失败（{esc(entry.get("error_code"))}）</td></tr>'
+549:            )
+550:            continue
+551:        rows.append(
+552:            f'<tr><th scope="row">{esc(entry.get("tool"))}</th>'
+553:            f'<td>{esc(entry.get("source"))}</td>'
+554:            f'<td>{esc(fmt_time(entry.get("as_of")))}</td>'
+555:            f'<td>{esc(entry.get("cache_state"))}</td>'
+556:            f'<td class="mono">{esc(str(entry.get("content_hash", ""))[:12])}</td></tr>'
+557:        )
+558:    return "".join(rows) or '<tr><td colspan="5">无调用记录</td></tr>'
+559:
+560:
+561:def _failure_page(snapshot: dict[str, Any]) -> str:
+562:    modules = []
+563:    for label, name in (("行情", "quote"), ("公司信息", "profile"), ("财报", "financials")):
+564:        section = snapshot.get(name, {})
+565:        if "error" in section:
+566:            modules.append(
+567:                f'<div class="banner bad"><strong>{esc(label)}：</strong>{esc(section.get("error"))}</div>'
+568:            )
+569:    manifest = snapshot.get("manifest", {})
+570:    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+571:<meta name="viewport" content="width=device-width, initial-scale=1">
+572:<title>【诊断页】{esc(snapshot.get("security", snapshot.get("symbol")))} 数据获取失败 · 研值</title>
+573:<style>{STYLE}</style></head><body><main>
+574:<div class="eyebrow">YANZHI · 诊断页</div>
+575:<h1>{esc(snapshot.get("security", snapshot.get("symbol")))} 本次数据获取失败</h1>
+576:<p class="note">生成时间 {esc(datetime.now().strftime("%Y-%m-%d %H:%M"))}。没有任何数字被记忆补全。</p>
+577:{"".join(modules)}
+578:<p class="note">建议稍后重试；若东财限流，通常 5 分钟后恢复。运行 ID：{esc(manifest.get("run_id", ""))}</p>
+579:</main></body></html>"""
+580:
+581:
+582:def main(argv: list[str] | None = None) -> int:
+583:    parser = argparse.ArgumentParser(description="Generate a YanZhi HTML report")
+584:    parser.add_argument("--symbol", required=True, help="A-share code, e.g. 600519")
+585:    parser.add_argument("--out", help="output path (default: reports/<code>-<time>.html)")
+586:    parser.add_argument(
+587:        "--adapter",
+588:        choices=["auto", "akshare", "tencent", "sina", "tushare", "fixture"],
+589:        help="override YANZHI_ADAPTER for this run",
+590:    )
+591:    args = parser.parse_args(argv)
+592:
+593:    if args.adapter:
+594:        os.environ["YANZHI_ADAPTER"] = args.adapter
+595:
+596:    try:
+597:        sec = resolve_symbol(args.symbol)
+598:    except Exception as exc:
+599:        print(f"error: {sanitize_error(exc)}")
+600:        return 2
+601:
+602:    snapshot = build_snapshot(sec.canonical)
+603:    page = render_report(snapshot)
+604:    state = report_state(snapshot)
+605:    demo = "fixture" in sources_of(snapshot)
+606:
+607:    out = Path(args.out) if args.out else (
+608:        Path("reports")
+609:        / f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M}.html"
+610:    )
+611:    out.parent.mkdir(parents=True, exist_ok=True)
+612:    out.write_text(page, encoding="utf-8")
+613:
+614:    manifest = snapshot.get("manifest", {})
+615:    print(f"status: {state}" + (" (demo)" if demo else ""))
+616:    print(f"report: {out.resolve()}")
+617:    print(f"data_digest: {str(manifest.get('data_digest', ''))[:12]}")
+618:    print(f"evidence_digest: {str(manifest.get('evidence_digest', ''))[:12]}")
+619:    print(f"run_id: {manifest.get('run_id', '')}")
+620:    return {"complete": 0, "partial": 1, "failed": 2}[state]
+621:
+622:
+623:if __name__ == "__main__":
+624:    raise SystemExit(main())
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" gateway\\yanzhi_gateway\\crosscheck.py" in D:\workplace\金融助手插件
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg -n --color never -g "*.py" -g "!.pytest_cache/**" "def get_quote|def get_profile|def get_financials|price_kind|stale_age_s|primary_as_of|secondary_as_of|reporting_scope" gateway'"\\yanzhi_gateway" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:"""Field-level agreement between sources.
+2:
+3:A cross-check is evidence, not decoration. It reports what was compared, what
+4:was skipped because definitions differ, and why a comparison could not happen.
+5:Financial indicators are compared by canonical id + definition string, never by
+6:substring matching.
+7:"""
+8:
+9:from __future__ import annotations
+10:
+11:from datetime import datetime
+12:from typing import Any
+13:
+14:FIELDS: dict[str, float] = {
+15:    "price": 0.005,
+16:    "prev_close": 0.005,
+17:    "open": 0.005,
+18:    "high": 0.005,
+19:    "low": 0.005,
+20:    "volume": 0.01,
+21:    "amount": 0.01,
+22:    "turnover_rate": 0.05,
+23:    "pe_dynamic": 0.02,
+24:    "pb": 0.02,
+25:    "total_mv": 0.01,
+26:    "circ_mv": 0.01,
+27:}
+28:
+29:FIN_INDICATORS: dict[str, dict[str, Any]] = {
+30:    "eps_basic": {
+31:        "label": "基本每股收益",
+32:        "unit": "元/股",
+33:        "definition": "基本每股收益=归母净利润/加权平均股本（累计）",
+34:        "tol": 0.03,
+35:    },
+36:    "roe_weighted": {
+37:        "label": "加权净资产收益率",
+38:        "unit": "%",
+39:        "definition": "加权平均净资产收益率（累计）",
+40:        "tol": 0.06,
+41:    },
+42:    "gross_margin": {
+43:        "label": "销售毛利率",
+44:        "unit": "%",
+45:        "definition": "销售毛利率=毛利/营业收入（累计）",
+46:        "tol": 0.03,
+47:    },
+48:    "net_margin": {
+49:        "label": "销售净利率",
+50:        "unit": "%",
+51:        "definition": "销售净利率=净利润/营业收入（累计）",
+52:        "tol": 0.03,
+53:    },
+54:    "debt_ratio": {
+55:        "label": "资产负债率",
+56:        "unit": "%",
+57:        "definition": "资产负债率=总负债/总资产（期末）",
+58:        "tol": 0.01,
+59:    },
+60:    "revenue": {
+61:        "label": "营业总收入",
+62:        "unit": "元",
+63:        "definition": "合并报表营业总收入（累计）",
+64:        "tol": 0.01,
+65:    },
+66:    "net_profit_parent": {
+67:        "label": "归母净利润",
+68:        "unit": "元",
+69:        "definition": "归属于母公司股东的净利润（累计）",
+70:        "tol": 0.02,
+71:    },
+72:    "bvps_adjusted": {
+73:        "label": "每股净资产(调整后)",
+74:        "unit": "元/股",
+75:        "definition": "每股净资产=期末归母权益/期末股本（调整后口径）",
+76:        "tol": 0.02,
+77:    },
+78:}
+79:
+80:# Only these are cross-checked; the rest are display-only, because their
+81:# definitions differ across vendors or only one vendor provides them.
+82:FIN_COMPARABLE = ("eps_basic", "roe_weighted", "gross_margin", "net_margin", "debt_ratio")
+83:FIN_ORDER = (
+84:    "revenue",
+85:    "net_profit_parent",
+86:    "eps_basic",
+87:    "roe_weighted",
+88:    "gross_margin",
+89:    "net_margin",
+90:    "debt_ratio",
+91:    "bvps_adjusted",
+92:)
+93:
+94:
+95:def _day(as_of: str | None) -> str:
+96:    return (as_of or "")[:10]
+97:
+98:
+99:def _parse_dt(value: str | None) -> datetime | None:
+100:    if not value:
+101:        return None
+102:    try:
+103:        return datetime.fromisoformat(str(value))
+104:    except ValueError:
+105:        return None
+106:
+107:
+108:def compare(
+109:    primary: dict[str, Any],
+110:    secondary: dict[str, Any],
+111:    *,
+112:    primary_as_of: str | None = None,
+113:    secondary_as_of: str | None = None,
+114:    tolerances: dict[str, float] | None = None,
+115:    max_gap_seconds: int = 300,
+116:) -> dict[str, Any]:
+117:    tolerances = tolerances or FIELDS
+118:    if (
+119:        primary_as_of
+120:        and secondary_as_of
+121:        and _day(primary_as_of) != _day(secondary_as_of)
+122:    ):
+123:        return {
+124:            "status": "as_of_mismatch",
+125:            "reason": (
+126:                f"主源日期 {_day(primary_as_of)} 与次源日期 {_day(secondary_as_of)} 不同，未比较"
+127:            ),
+128:            "checked": [],
+129:            "conflicts": [],
+130:            "missing": [],
+131:        }
+132:
+133:    primary_dt, secondary_dt = _parse_dt(primary_as_of), _parse_dt(secondary_as_of)
+134:    time_note = None
+135:    if primary_dt and secondary_dt:
+136:        gap = abs((primary_dt - secondary_dt).total_seconds())
+137:        if gap > max_gap_seconds:
+138:            return {
+139:                "status": "time_mismatch",
+140:                "reason": (
+141:                    f"两源时点相差 {int(gap)} 秒（上限 {max_gap_seconds} 秒），盘中价格不可比"
+142:                ),
+143:                "gap_seconds": int(gap),
+144:                "checked": [],
+145:                "conflicts": [],
+146:                "missing": [],
+147:            }
+148:    elif primary_as_of or secondary_as_of:
+149:        time_note = "至少一方只提供日期、不提供时分，按同日比较"
+150:
+151:    checked: list[str] = []
+152:    conflicts: list[dict[str, Any]] = []
+153:    missing: list[str] = []
+154:
+155:    for field, tol in tolerances.items():
+156:        a = primary.get(field)
+157:        b = secondary.get(field)
+158:        if a is None and b is None:
+159:            continue
+160:        if a is None or b is None:
+161:            missing.append(field)
+162:            continue
+163:        checked.append(field)
+164:        base = max(abs(float(a)), abs(float(b)), 1e-9)
+165:        diff = abs(float(a) - float(b)) / base
+166:        if diff > tol:
+167:            conflicts.append(
+168:                {
+169:                    "field": field,
+170:                    "primary": a,
+171:                    "secondary": b,
+172:                    "diff_pct": round(diff * 100, 4),
+173:                    "tolerance_pct": round(tol * 100, 2),
+174:                }
+175:            )
+176:
+177:    if conflicts:
+178:        status = "conflict"
+179:    elif checked and missing:
+180:        status = "partial"
+181:    elif checked:
+182:        status = "ok"
+183:    else:
+184:        status = "no_overlap"
+185:
+186:    result = {
+187:        "status": status,
+188:        "checked": checked,
+189:        "conflicts": conflicts,
+190:        "missing": missing,
+191:    }
+192:    if time_note:
+193:        result["time_note"] = time_note
+194:    return result
+195:
+196:
+197:def compare_financials(
+198:    primary: dict[str, Any], secondary: dict[str, Any]
+199:) -> dict[str, Any]:
+200:    """Compare only canonical indicators whose definitions match exactly."""
+201:    p_ind = primary.get("indicators", {})
+202:    s_ind = secondary.get("indicators", {})
+203:    checked: list[str] = []
+204:    conflicts: list[dict[str, Any]] = []
+205:    missing: list[str] = []
+206:    skipped: list[dict[str, Any]] = []
+207:
+208:    for key in FIN_COMPARABLE:
+209:        p = p_ind.get(key)
+210:        s = s_ind.get(key)
+211:        if p is None and s is None:
+212:            continue
+213:        if p is None or s is None:
+214:            missing.append(key)
+215:            continue
+216:        if p.get("definition") != s.get("definition"):
+217:            skipped.append(
+218:                {
+219:                    "indicator": key,
+220:                    "reason": "definition_differs",
+221:                    "primary_definition": p.get("definition"),
+222:                    "secondary_definition": s.get("definition"),
+223:                }
+224:            )
+225:            continue
+226:
+227:        p_vals = p.get("values", {})
+228:        s_vals = s.get("values", {})
+229:        periods = [
+230:            period
+231:            for period in p_vals
+232:            if period in s_vals and p_vals[period] is not None and s_vals[period] is not None
+233:        ]
+234:        if not periods:
+235:            missing.append(key)
+236:            continue
+237:
+238:        p_only = [x for x in p_vals if x not in s_vals and p_vals[x] is not None]
+239:        s_only = [x for x in s_vals if x not in p_vals and s_vals[x] is not None]
+240:        if p_only or s_only:
+241:            missing.append(f"{key}(period_gap)")
+242:
+243:        tol = FIN_INDICATORS[key]["tol"]
+244:        label = FIN_INDICATORS[key]["label"]
+245:        unit = FIN_INDICATORS[key]["unit"]
+246:        for period in periods:
+247:            field = f"{key}@{period}"
+248:            checked.append(field)
+249:            a, b = float(p_vals[period]), float(s_vals[period])
+250:            diff = abs(a - b) / max(abs(a), abs(b), 1e-9)
+251:            if diff > tol:
+252:                conflicts.append(
+253:                    {
+254:                        "field": field,
+255:                        "label": label,
+256:                        "unit": unit,
+257:                        "period": period,
+258:                        "primary": a,
+259:                        "secondary": b,
+260:                        "diff_pct": round(diff * 100, 4),
+261:                        "tolerance_pct": round(tol * 100, 2),
+262:                    }
+263:                )
+264:
+265:    if conflicts:
+266:        status = "conflict"
+267:    elif checked and (missing or skipped):
+268:        status = "partial"
+269:    elif checked:
+270:        status = "ok"
+271:    else:
+272:        status = "no_overlap"
+273:
+274:    result = {
+275:        "status": status,
+276:        "checked": checked,
+277:        "conflicts": conflicts,
+278:        "missing": missing,
+279:        "skipped": skipped,
+280:    }
+281:    return result
+
+ succeeded in 0ms:
+gateway\yanzhi_gateway\server.py:104:        stale_age_s=round(stale_age, 1),
+gateway\yanzhi_gateway\server.py:127:def get_quote(symbol: str) -> dict[str, Any]:
+gateway\yanzhi_gateway\server.py:147:def get_profile(symbol: str) -> dict[str, Any]:
+gateway\yanzhi_gateway\server.py:163:def get_financials(symbol: str, periods: int = 4) -> dict[str, Any]:
+gateway\yanzhi_gateway\report.py:281:    price_kind = qd.get("price_kind")
+gateway\yanzhi_gateway\report.py:282:    price_label = "演示参考价" if demo else ("收盘价" if price_kind == "close" else "最新价")
+gateway\yanzhi_gateway\report.py:386:        "stale": f"过期缓存（{int(prov.get('stale_age_s', 0))} 秒前）",
+gateway\yanzhi_gateway\report.py:459:    scope = (fp.get("fields") or {}).get("reporting_scope", "以源站为准")
+gateway\yanzhi_gateway\report.py:537:        f'{(" · 次源时间 " + esc(fmt_time(cross.get("secondary_as_of")))) if cross.get("secondary_as_of") else ""}'
+gateway\yanzhi_gateway\crosscheck.py:112:    primary_as_of: str | None = None,
+gateway\yanzhi_gateway\crosscheck.py:113:    secondary_as_of: str | None = None,
+gateway\yanzhi_gateway\crosscheck.py:119:        primary_as_of
+gateway\yanzhi_gateway\crosscheck.py:120:        and secondary_as_of
+gateway\yanzhi_gateway\crosscheck.py:121:        and _day(primary_as_of) != _day(secondary_as_of)
+gateway\yanzhi_gateway\crosscheck.py:126:                f"主源日期 {_day(primary_as_of)} 与次源日期 {_day(secondary_as_of)} 不同，未比较"
+gateway\yanzhi_gateway\crosscheck.py:133:    primary_dt, secondary_dt = _parse_dt(primary_as_of), _parse_dt(secondary_as_of)
+gateway\yanzhi_gateway\crosscheck.py:148:    elif primary_as_of or secondary_as_of:
+gateway\yanzhi_gateway\provenance.py:49:    stale_age_s: float = 0
+gateway\yanzhi_gateway\adapters\cninfo_adapter.py:15:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\cninfo_adapter.py:53:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\cninfo_adapter.py:56:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\fixture.py:31:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\fixture.py:42:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\fixture.py:48:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\multi.py:23:    if a.get("price_kind") != b.get("price_kind"):
+gateway\yanzhi_gateway\adapters\multi.py:38:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\multi.py:71:                primary_as_of=served.as_of,
+gateway\yanzhi_gateway\adapters\multi.py:72:                secondary_as_of=other.as_of,
+gateway\yanzhi_gateway\adapters\multi.py:75:            cross_check["secondary_as_of"] = other.as_of
+gateway\yanzhi_gateway\adapters\multi.py:92:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\multi.py:113:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\multi.py:144:            cross_check["secondary_as_of"] = other.as_of
+gateway\yanzhi_gateway\adapters\tencent_adapter.py:59:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\tencent_adapter.py:87:            "price_kind": "intraday",
+gateway\yanzhi_gateway\adapters\tencent_adapter.py:117:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\tencent_adapter.py:120:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:40:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:56:            "price_kind": "intraday",
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:87:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:122:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:173:            fields={"period_type": "累计（年初至报告期末）", "reporting_scope": "合并报表"},
+gateway\yanzhi_gateway\adapters\base.py:31:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\base.py:34:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\base.py:37:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\sina_adapter.py:65:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\sina_adapter.py:89:            "price_kind": "intraday",
+gateway\yanzhi_gateway\adapters\sina_adapter.py:118:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\sina_adapter.py:121:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\sina_adapter.py:188:            fields={"period_type": "累计（年初至报告期末）", "reporting_scope": "以源站为准"},
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:46:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:80:            "price_kind": "close",  # daily bars, not intraday
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:105:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:135:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"from pathlib import Path; from importlib.util import find_spec; print({x: bool(find_spec(x)) for x in ('pytest','pydantic','mcp','httpx','bs4','lxml','playwright')}); print(Path('reviews/round2-ux.md').exists())\"" in D:\workplace\金融助手插件
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg -n --color never -g "*.md" -g "!reviews/**" "600519-(fixture|demo|live)'"\\.html|yanzhi-report|研报 HTML\"" in D:\workplace\金融助手插件
+ exited 1 in 0ms:
+ succeeded in 0ms:
+{'pytest': True, 'pydantic': True, 'mcp': True, 'httpx': True, 'bs4': True, 'lxml': True, 'playwright': True}
+False
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" gateway\\yanzhi_gateway\\adapters\\multi.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:"""Failover plus cross-check across quote sources.
+2:
+3:The first source that answers becomes the primary. Every other source that
+4:answers is compared field by field, and the result travels in provenance.
+5:A fallback is always marked degraded with the reason it fell back.
+6:"""
+7:
+8:from __future__ import annotations
+9:
+10:from ..crosscheck import compare, compare_financials
+11:from ..utils import sanitize_error
+12:from .base import AdapterError, AdapterResult, DataAdapter
+13:
+14:PRICE_FIELDS = ("price", "change_pct", "open", "high", "low", "prev_close")
+15:
+16:
+17:def _comparable_quotes(primary: dict, secondary: dict) -> tuple[dict, dict]:
+18:    """Drop fields whose definitions differ so they are not reported as agreement."""
+19:    a, b = dict(primary), dict(secondary)
+20:    if a.get("pe_kind") != "dynamic" or b.get("pe_kind") != "dynamic":
+21:        a.pop("pe_dynamic", None)
+22:        b.pop("pe_dynamic", None)
+23:    if a.get("price_kind") != b.get("price_kind"):
+24:        for field in PRICE_FIELDS:
+25:            a.pop(field, None)
+26:            b.pop(field, None)
+27:    return a, b
+28:
+29:
+30:class MultiSourceAdapter(DataAdapter):
+31:    name = "multi"
+32:
+33:    def __init__(self, primary: DataAdapter, secondaries: list[DataAdapter]) -> None:
+34:        self.primary = primary
+35:        self.secondaries = secondaries
+36:        self.sources = [primary, *secondaries]
+37:
+38:    def get_quote(self, symbol: str) -> AdapterResult:
+39:        failures: list[str] = []
+40:        served: AdapterResult | None = None
+41:        serving: DataAdapter | None = None
+42:
+43:        for source in self.sources:
+44:            try:
+45:                served = source.get_quote(symbol)
+46:                serving = source
+47:                break
+48:            except AdapterError as exc:
+49:                failures.append(f"{source.name}: {sanitize_error(exc)}")
+50:
+51:        if served is None or serving is None:
+52:            raise AdapterError("all quote sources failed: " + " | ".join(failures))
+53:
+54:        cross_check: dict | None = None
+55:        for source in self.sources:
+56:            if source is serving:
+57:                continue
+58:            try:
+59:                other = source.get_quote(symbol)
+60:            except AdapterError as exc:
+61:                cross_check = {
+62:                    "status": "unavailable",
+63:                    "secondary_source": source.name,
+64:                    "reason": sanitize_error(exc),
+65:                }
+66:                continue
+67:            a, b = _comparable_quotes(served.data, other.data)
+68:            cross_check = compare(
+69:                a,
+70:                b,
+71:                primary_as_of=served.as_of,
+72:                secondary_as_of=other.as_of,
+73:            )
+74:            cross_check["secondary_source"] = source.name
+75:            cross_check["secondary_as_of"] = other.as_of
+76:            break
+77:
+78:        if cross_check is None:
+79:            cross_check = {
+80:                "status": "unavailable",
+81:                "reason": "no second source configured",
+82:            }
+83:
+84:        served.cross_check = cross_check
+85:        if failures:
+86:            served.degraded = True
+87:            served.degraded_reason = (
+88:                f"primary source failed, served by {serving.name}: " + " | ".join(failures)
+89:            )
+90:        return served
+91:
+92:    def get_profile(self, symbol: str) -> AdapterResult:
+93:        failures: list[str] = []
+94:        for source in self.sources:
+95:            try:
+96:                served = source.get_profile(symbol)
+97:            except AdapterError as exc:
+98:                failures.append(f"{source.name}: {sanitize_error(exc)}")
+99:                continue
+100:            if failures:
+101:                served.degraded = True
+102:                served.degraded_reason = (
+103:                    f"profile served by {source.name}; earlier sources failed: "
+104:                    + " | ".join(failures)
+105:                )
+106:            served.cross_check = {
+107:                "status": "unavailable",
+108:                "reason": "profile fields are not cross-checked yet",
+109:            }
+110:            return served
+111:        raise AdapterError("all profile sources failed: " + " | ".join(failures))
+112:
+113:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+114:        failures: list[str] = []
+115:        served: AdapterResult | None = None
+116:        serving: DataAdapter | None = None
+117:
+118:        for source in self.sources:
+119:            try:
+120:                served = source.get_financials(symbol, periods)
+121:                serving = source
+122:                break
+123:            except AdapterError as exc:
+124:                failures.append(f"{source.name}: {sanitize_error(exc)}")
+125:
+126:        if served is None or serving is None:
+127:            raise AdapterError("all financial sources failed: " + " | ".join(failures))
+128:
+129:        cross_check: dict | None = None
+130:        for source in self.sources:
+131:            if source is serving:
+132:                continue
+133:            try:
+134:                other = source.get_financials(symbol, periods)
+135:            except AdapterError as exc:
+136:                cross_check = {
+137:                    "status": "unavailable",
+138:                    "secondary_source": source.name,
+139:                    "reason": sanitize_error(exc),
+140:                }
+141:                continue
+142:            cross_check = compare_financials(served.data, other.data)
+143:            cross_check["secondary_source"] = source.name
+144:            cross_check["secondary_as_of"] = other.as_of
+145:            break
+146:
+147:        if cross_check is None:
+148:            cross_check = {"status": "unavailable", "reason": "no second source configured"}
+149:
+150:        served.cross_check = cross_check
+151:        if failures:
+152:            served.degraded = True
+153:            served.degraded_reason = (
+154:                f"primary source failed, served by {serving.name}: " + " | ".join(failures)
+155:            )
+156:        return served
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"import os, shutil; from pathlib import Path; print([(x, shutil.which(x)) for x in ['msedge','chrome','pdftotext','pdftoppm']]); print([(str(p),p.exists()) for p in [Path(r'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'),Path(r'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'),Path(os.environ['LOCALAPPDATA'])/'ms-playwright']])\"" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+[('msedge', None), ('chrome', None), ('pdftotext', 'D:\\tool\\Git\\mingw64\\bin\\pdftotext.EXE'), ('pdftoppm', 'D:\\tool\\MiKTeX\\miktex\\bin\\x64\\pdftoppm.EXE')]
+[('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', True), ('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', True), ('C:\\Users\\huang\\AppData\\Local\\ms-playwright', True)]
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"from pathlib import Path; p=Path('gateway/yanzhi_gateway/server.py'); print('\\n'.join(f'{i}:{s}' for i,s in enumerate(p.read_text(encoding='utf-8').splitlines(),1) if 16<=i<=188))\"" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+16:from .provenance import Provenance, RunManifest, make_envelope, now_cst
+17:from .registry import get_adapter
+18:from .utils import SymbolError, resolve_symbol, sanitize_error
+19:
+20:mcp = MCPServer("yanzhi-data")
+21:
+22:_cache = SqliteCache()
+23:_manifest = RunManifest()
+24:_adapter = get_adapter()
+25:
+26:TTL = {"quote": 60, "profile": 86_400, "financials": 21_600}
+27:STALE_MAX = {"quote": 86_400, "profile": 604_800, "financials": 2_592_000}
+28:
+29:
+30:def adapter_fingerprint(adapter) -> str:
+31:    sources = getattr(adapter, "sources", None)
+32:    if sources:
+33:        return "multi(" + ">".join(source.name for source in sources) + ")"
+34:    return adapter.name
+35:
+36:
+37:def _cache_key(kind: str, canonical: str, variant: str) -> str:
+38:    key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+39:    return key + (f":{variant}" if variant else "")
+40:
+41:
+42:def _serve(
+43:    tool: str,
+44:    kind: str,
+45:    symbol: str,
+46:    loader: Callable[[], AdapterResult],
+47:    args: dict[str, Any],
+48:    variant: str = "",
+49:) -> dict[str, Any]:
+50:    sec = resolve_symbol(symbol)
+51:    key = _cache_key(kind, sec.canonical, variant)
+52:    adapter_degraded = getattr(_adapter, "degraded", False)
+53:    adapter_reason = getattr(_adapter, "degraded_reason", "")
+54:    cache_state = "miss"
+55:    stale_age = 0.0
+56:
+57:    cached = _cache.get(key)
+58:    if cached is not None:
+59:        payload = cached
+60:        cache_state = "hit"
+61:    else:
+62:        try:
+63:            result = loader()
+64:        except AdapterError as exc:
+65:            stale = _cache.get_stale(key)
+66:            age = stale[1] if stale else 0.0
+67:            if stale is None or age > STALE_MAX[kind]:
+68:                raise
+69:            payload, stale_age = stale
+70:            cache_state = "stale"
+71:            payload = {
+72:                **payload,
+73:                "degraded": True,
+74:                "degraded_reason": (
+75:                    f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+76:                    "数字已过期，请勿当作实时行情。"
+77:                ),
+78:            }
+79:        else:
+80:            payload = {
+81:                "data": result.data,
+82:                "source": result.source,
+83:                "endpoint": result.endpoint,
+84:                "as_of": result.as_of,
+85:                "unit": result.unit,
+86:                "fields": result.fields,
+87:                "cross_check": result.cross_check or {},
+88:                "degraded": result.degraded,
+89:                "degraded_reason": result.degraded_reason,
+90:                "fetched_at": now_cst(),
+91:            }
+92:            _cache.put(key, payload, TTL[kind], result.source)
+93:
+94:    prov = Provenance(
+95:        source=payload["source"],
+96:        endpoint=payload["endpoint"],
+97:        symbol=sec.code,
+98:        as_of=payload["as_of"],
+99:        fetched_at=payload.get("fetched_at", now_cst()),
+100:        unit=payload.get("unit", ""),
+101:        fields=payload.get("fields", {}),
+102:        cache_hit=cache_state != "miss",
+103:        cache_state=cache_state,
+104:        stale_age_s=round(stale_age, 1),
+105:        returned_at=now_cst(),
+106:        degraded=adapter_degraded or bool(payload.get("degraded")),
+107:        degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
+108:        cross_check=payload.get("cross_check") or {},
+109:    )
+110:    envelope = make_envelope(payload["data"], prov)
+111:    _manifest.record(tool, {"symbol": sec.canonical, **args}, envelope)
+112:    return envelope
+113:
+114:
+115:def _error(tool: str, symbol: str, args: dict[str, Any], exc: Exception) -> dict[str, Any]:
+116:    code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
+117:    _manifest.record_error(tool, {"symbol": symbol, **args}, code)
+118:    return {
+119:        "error": sanitize_error(exc),
+120:        "error_code": code,
+121:        "symbol": symbol,
+122:        "hint": "把失败原因告诉用户，不要用记忆补全缺失数字。",
+123:    }
+124:
+125:
+126:@mcp.tool()
+127:def get_quote(symbol: str) -> dict[str, Any]:
+128:    """A股最新行情（价格、涨跌幅、成交额、换手率、PE/PB、市值）。
+129:
+130:    symbol 支持 600519 / SH600519 / 600519.SH。返回 data + provenance；
+131:    provenance.cross_check 说明两源核对结果，content_hash 用于数据比对。
+132:    """
+133:    try:
+134:        sec = resolve_symbol(symbol)
+135:        return _serve(
+136:            "get_quote",
+137:            "quote",
+138:            sec.canonical,
+139:            lambda: _adapter.get_quote(sec.canonical),
+140:            args={},
+141:        )
+142:    except (SymbolError, AdapterError) as exc:
+143:        return _error("get_quote", symbol, {}, exc)
+144:
+145:
+146:@mcp.tool()
+147:def get_profile(symbol: str) -> dict[str, Any]:
+148:    """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
+149:    try:
+150:        sec = resolve_symbol(symbol)
+151:        return _serve(
+152:            "get_profile",
+153:            "profile",
+154:            sec.canonical,
+155:            lambda: _adapter.get_profile(sec.canonical),
+156:            args={},
+157:        )
+158:    except (SymbolError, AdapterError) as exc:
+159:        return _error("get_profile", symbol, {}, exc)
+160:
+161:
+162:@mcp.tool()
+163:def get_financials(symbol: str, periods: int = 4) -> dict[str, Any]:
+164:    """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+165:    try:
+166:        sec = resolve_symbol(symbol)
+167:        n = max(1, min(int(periods), 12))
+168:        return _serve(
+169:            "get_financials",
+170:            "financials",
+171:            sec.canonical,
+172:            lambda: _adapter.get_financials(sec.canonical, n),
+173:            args={"periods": n},
+174:            variant=f"p{n}",
+175:        )
+176:    except (SymbolError, AdapterError, ValueError) as exc:
+177:        return _error("get_financials", symbol, {"periods": periods}, exc)
+178:
+179:
+180:@mcp.tool()
+181:def get_run_manifest() -> dict[str, Any]:
+182:    """本次运行的调用清单：run_id、data_digest（数据）、evidence_digest（含校验结论）、失败数。"""
+183:    return _manifest.to_dict()
+184:
+185:
+186:@mcp.tool()
+187:def reset_run_manifest() -> dict[str, Any]:
+188:    """开始一次新的运行：清空清单并生成新的 run_id。"""
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never -g \"*.py\" \"FixtureAdapter|allow_fixture|YANZHI_ADAPTER|fallback\" gateway\\yanzhi_gateway\\settings.py gateway\\yanzhi_gateway\\adapters\\__init__.py gateway\\yanzhi_gateway\\adapters\\fixture.py" in D:\workplace\金融助手插件
+ exited 2 in 0ms:
+rg: gateway\yanzhi_gateway\settings.py: 系统找不到指定的文件。 (os error 2)
+gateway\yanzhi_gateway\adapters\fixture.py:15:class FixtureAdapter(DataAdapter):
+
+codex
+演示样本的文件名、首屏和页脚都已标明演示身份。实时样本补了模块状态和校验明细，但首屏仍直接展示两段长错误。我会用本地构造数据核对收盘、缓存、分歧和失败分支。
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \"title>|<h1>|<span class=.price|数据来自|fixture\" reports\\600519-fixture.html" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+6:<title>贵州茅台（600519）公司速览 · 研值</title>
+62:  <h1>贵州茅台 <span class="code">600519</span></h1>
+64:    <span class="price">1,480.50</span>
+66:    <span class="asof">数据时间 2026-11-21T15:00:00+08:00 · 来源 fixture</span>
+82:    <tbody><tr><td>最新价</td><td class="num">1,480.50</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>涨跌幅</td><td class="num">+1.24%</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>今开</td><td class="num">1,462.00</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>最高</td><td class="num">1,492.80</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>最低</td><td class="num">1,458.10</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>昨收</td><td class="num">1,462.36</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>成交额</td><td class="num">46.21 亿</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>换手率</td><td class="num">0.25%</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>市盈率(动)</td><td class="num">22.70</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>市净率</td><td class="num">7.90</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>总市值</td><td class="num">18,598.00 亿</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr><tr><td>流通市值</td><td class="num">18,598.00 亿</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td></tr></tbody>
+94:    <tbody><tr><td>get_quote</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td><td class="mono">d1ae7fbe3adc</td><td>否</td></tr><tr><td>get_profile</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td><td class="mono">1345dd25e0ff</td><td>否</td></tr><tr><td>get_financials</td><td>fixture</td><td>2026-11-21T15:00:00+08:00</td><td class="mono">4ddb13b14b95</td><td>否</td></tr></tbody>
+100:    数据来自公开接口，可能存在延迟、口径差异或缺失；交叉校验结果已如实展示。
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" gateway\\tests\\test_report.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:from __future__ import annotations
+2:
+3:from yanzhi_gateway import server as srv
+4:from yanzhi_gateway.adapters.fixture import FixtureAdapter
+5:from yanzhi_gateway.cache import SqliteCache
+6:from yanzhi_gateway.report import build_snapshot, render_report
+7:
+8:
+9:def _fixture_server(monkeypatch, tmp_path):
+10:    monkeypatch.setattr(srv, "_adapter", FixtureAdapter())
+11:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+12:
+13:
+14:def test_report_renders_fixture(monkeypatch, tmp_path):
+15:    _fixture_server(monkeypatch, tmp_path)
+16:    snapshot = build_snapshot("600519")
+17:    page = render_report(snapshot)
+18:
+19:    assert "贵州茅台" in page
+20:    assert "最近财报" in page
+21:    assert "数据摘要" in page
+22:    assert "证据摘要" in page
+23:    assert "不构成投资建议" in page
+24:    assert snapshot["manifest"]["tool_calls"] == 3
+25:
+26:
+27:def test_report_escapes_company_name():
+28:    snapshot = {
+29:        "symbol": "600519",
+30:        "quote": {
+31:            "data": {"name": "<script>alert(1)</script>", "price": 10.0},
+32:            "provenance": {"source": "x", "as_of": "2026-11-23"},
+33:        },
+34:        "profile": {"data": {"name": "<script>alert(1)</script>"}, "provenance": {}},
+35:        "financials": {"data": {}, "provenance": {}},
+36:        "manifest": {"digest": "abc"},
+37:    }
+38:    page = render_report(snapshot)
+39:    assert "<script>alert(1)</script>" not in page
+40:    assert "&lt;script&gt;" in page
+41:
+42:
+43:def test_report_shows_conflict_table():
+44:    snapshot = {
+45:        "symbol": "600519",
+46:        "quote": {
+47:            "data": {"name": "测试", "price": 10.0, "change_pct": 1.0},
+48:            "provenance": {
+49:                "source": "primary",
+50:                "as_of": "2026-11-23",
+51:                "cross_check": {
+52:                    "status": "conflict",
+53:                    "secondary_source": "backup",
+54:                    "conflicts": [
+55:                        {
+56:                            "field": "price",
+57:                            "primary": 10.0,
+58:                            "secondary": 12.0,
+59:                            "diff_pct": 16.67,
+60:                        }
+61:                    ],
+62:                },
+63:            },
+64:        },
+65:        "profile": {"data": {}, "provenance": {}},
+66:        "financials": {"data": {}, "provenance": {}},
+67:        "manifest": {"digest": "abc"},
+68:    }
+69:    page = render_report(snapshot)
+70:    assert "存在分歧" in page
+71:    assert "16.67" in page
+72:    assert "backup" in page
+73:
+74:
+75:def test_report_error_page_does_not_invent_data():
+76:    snapshot = {
+77:        "symbol": "600519",
+78:        "quote": {"error": "source rate-limited", "symbol": "600519"},
+79:        "profile": {"error": "source rate-limited"},
+80:        "financials": {"error": "source rate-limited"},
+81:        "manifest": {"digest": "abc"},
+82:    }
+83:    page = render_report(snapshot)
+84:    assert "数据获取失败" in page
+85:    assert "source rate-limited" in page
+86:    assert "贵州茅台" not in page
+87:
+88:
+89:def test_financials_cache_key_separates_period_counts(monkeypatch, tmp_path):
+90:    _fixture_server(monkeypatch, tmp_path)
+91:    srv.get_financials("600519", 2)
+92:    four = srv.get_financials("600519", 4)
+93:    assert len(four["data"]["periods"]) == 4
+94:
+95:
+96:def test_report_financials_table(monkeypatch, tmp_path):
+97:    _fixture_server(monkeypatch, tmp_path)
+98:    snapshot = build_snapshot("600519")
+99:    page = render_report(snapshot)
+100:    assert "营业总收入" in page
+101:    assert "2025-09-30" in page
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \".*\" gateway\\yanzhi_gateway\\registry.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:"""Adapter selection. 'auto' stays honest: every fallback is labelled."""
+2:
+3:from __future__ import annotations
+4:
+5:import os
+6:
+7:from .adapters.base import DataAdapter
+8:from .adapters.fixture import FixtureAdapter
+9:from .adapters.multi import MultiSourceAdapter
+10:from .adapters.tencent_adapter import TencentAdapter
+11:
+12:
+13:def get_adapter(name: str | None = None) -> DataAdapter:
+14:    choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+15:
+16:    if choice == "fixture":
+17:        return FixtureAdapter()
+18:
+19:    if choice == "tencent":
+20:        return TencentAdapter()
+21:
+22:    if choice == "akshare":
+23:        from .adapters.akshare_adapter import AkshareAdapter
+24:
+25:        return AkshareAdapter()
+26:
+27:    if choice == "tushare":
+28:        from .adapters.tushare_adapter import TushareAdapter
+29:
+30:        return TushareAdapter()
+31:
+32:    if choice != "auto":
+33:        raise ValueError(
+34:            f"unknown adapter: {choice!r} (use auto|akshare|tencent|tushare|fixture)"
+35:        )
+36:
+37:    from .adapters.akshare_adapter import AkshareAdapter
+38:
+39:    try:
+40:        AkshareAdapter()._ak()
+41:    except Exception as exc:
+42:        fallback = FixtureAdapter()
+43:        fallback.degraded = True
+44:        fallback.degraded_reason = (
+45:            f"akshare unavailable ({exc}). Serving fixture data for demo/tests; "
+46:            "numbers are NOT live market data."
+47:        )
+48:        return fallback
+49:
+50:    from .adapters.cninfo_adapter import CninfoAdapter
+51:    from .adapters.sina_adapter import SinaAdapter
+52:
+53:    secondaries: list[DataAdapter] = [
+54:        TencentAdapter(),
+55:        SinaAdapter(),
+56:        CninfoAdapter(),
+57:    ]
+58:    if os.environ.get("YANZHI_TUSHARE_TOKEN"):
+59:        from .adapters.tushare_adapter import TushareAdapter
+60:
+61:        secondaries.append(TushareAdapter())
+62:
+63:    return MultiSourceAdapter(AkshareAdapter(), secondaries)
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"from importlib.util import find_spec; print({x: bool(find_spec(x)) for x in ('pypdf','fitz')}); from playwright.sync_api import sync_playwright; p=sync_playwright().start(); from pathlib import Path; print(Path(p.chromium.executable_path).is_file()); p.stop()\"" in D:\workplace\金融助手插件
+ succeeded in 549ms:
+{'pypdf': True, 'fitz': True}
+True
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"import base64; exec(base64.b64decode('CmZyb20gY29udGV4dGxpYiBpbXBvcnQgcmVkaXJlY3Rfc3Rkb3V0CmZyb20gY29weSBpbXBvcnQgZGVlcGNvcHkKZnJvbSBpbyBpbXBvcnQgU3RyaW5nSU8KZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmZyb20gdW5pdHRlc3QubW9jayBpbXBvcnQgcGF0Y2gKaW1wb3J0IHN5cwpzeXMucGF0aC5pbnNlcnQoMCwgJ2dhdGV3YXknKQpmcm9tIGJzNCBpbXBvcnQgQmVhdXRpZnVsU291cApmcm9tIHlhbnpoaV9nYXRld2F5IGltcG9ydCByZXBvcnQKZnJvbSB5YW56aGlfZ2F0ZXdheS5jcm9zc2NoZWNrIGltcG9ydCBjb21wYXJlCmZyb20geWFuemhpX2dhdGV3YXkuYWRhcHRlcnMubXVsdGkgaW1wb3J0IF9jb21wYXJhYmxlX3F1b3RlcwoKYXNfb2YgPSAnMjAyNi0xMS0yM1QxNDozOToyMCswODowMCcKYmFzZSA9IHsnc3ltYm9sJzogJzYwMDUxOScsJ3NlY3VyaXR5JzonNjAwNTE5LlNIJywKICAgICAgICAncXVvdGUnOiB7J2RhdGEnOiB7J25hbWUnOifotLXlt57ojIXlj7AnLCdwcmljZSc6MTAsJ3ByaWNlX2tpbmQnOidpbnRyYWRheScsJ2NoYW5nZV9wY3QnOi0yfSwgJ3Byb3ZlbmFuY2UnOiB7J3NvdXJjZSc6J3RlbmNlbnQnLCdhc19vZic6YXNfb2Z9fSwKICAgICAgICAncHJvZmlsZSc6IHsnZGF0YSc6IHsnaW5kdXN0cnknOifphb/phZLooYzkuJonfSwgJ3Byb3ZlbmFuY2UnOiB7J3NvdXJjZSc6J2NuaW5mbyd9fSwKICAgICAgICAnZmluYW5jaWFscyc6IHsnZGF0YSc6IHsncGVyaW9kcyc6WycyMDI2LTA5LTMwJ10sJ2luZGljYXRvcnMnOnsnZXBzX2Jhc2ljJzp7J3VuaXQnOiflhYMv6IKhJywnbGFiZWwnOifln7rmnKzmr4/ogqHmlLbnm4onLCd2YWx1ZXMnOnsnMjAyNi0wOS0zMCc6NTEuNTN9fX19LCdwcm92ZW5hbmNlJzp7J3NvdXJjZSc6J2Vhc3Rtb25leScsJ2FzX29mJzonMjAyNi0wOS0zMCd9fSwKICAgICAgICAnbWFuaWZlc3QnOiB7J3J1bl9pZCc6J3Rlc3QnfX0KZGVmIHBhcnNlKHMpOgogICAgcmV0dXJuIEJlYXV0aWZ1bFNvdXAocmVwb3J0LnJlbmRlcl9yZXBvcnQocyksJ2h0bWwucGFyc2VyJykKZGVmIGNvbXBhY3Qocyk6CiAgICByZXR1cm4gJyAnLmpvaW4ocy5zdHJpcHBlZF9zdHJpbmdzKQpkZWYgc2hvdyhsYWJlbCwgKnZhbHVlcyk6CiAgICBwcmludChsYWJlbCwgJ3wnLCAnIHwgJy5qb2luKHN0cih2KSBmb3IgdiBpbiB2YWx1ZXMpKQpkZWYgY2xpKHNuYXBzaG90LCBvdXQ9Tm9uZSk6CiAgICBvdXRwdXQ9U3RyaW5nSU8oKQogICAgYXJncyA9IFsnLS1zeW1ib2wnLCc2MDA1MTknXSArIChbJy0tb3V0JyxvdXRdIGlmIG91dCBlbHNlIFtdKQogICAgd2l0aCBwYXRjaC5vYmplY3QocmVwb3J0LCdidWlsZF9zbmFwc2hvdCcscmV0dXJuX3ZhbHVlPXNuYXBzaG90KSwgcGF0Y2gub2JqZWN0KFBhdGgsJ21rZGlyJyksIHBhdGNoLm9iamVjdChQYXRoLCd3cml0ZV90ZXh0JyxhdXRvc3BlYz1UcnVlKSBhcyB3cml0ZSwgcmVkaXJlY3Rfc3Rkb3V0KG91dHB1dCk6CiAgICAgICAgcmMgPSByZXBvcnQubWFpbihhcmdzKQogICAgcmV0dXJuIHJjLCBvdXRwdXQuZ2V0dmFsdWUoKS5zcGxpdGxpbmVzKClbMF0sIHdyaXRlLmNhbGxfYXJncy5hcmdzWzBdLm5hbWUKZm9yIGxhYmVsIGluIFsnZml4dHVyZS1tYW51YWwnLCdmaXh0dXJlLWF1dG8nLCdjbG9zZScsJ3N0YWxlJywncHJpY2UtY29uZmxpY3QnLCd0aW1lLW1pc21hdGNoJywnbm8tb3ZlcmxhcCcsJ2RpZmZlcmVudC1wcmljZS1raW5kcycsJ3BhcnRpYWwnLCdmYWlsZWQnLCdlbXB0eS1maW5hbmNpYWxzJ106CiAgICBzID0gZGVlcGNvcHkoYmFzZSkKICAgIHEgPSBzWydxdW90ZSddOyBwID0gcVsncHJvdmVuYW5jZSddOyBkPXFbJ2RhdGEnXQogICAgaWYgbGFiZWwuc3RhcnRzd2l0aCgnZml4dHVyZScpOgogICAgICAgIGZvciBrZXkgaW4gKCdxdW90ZScsJ3Byb2ZpbGUnLCdmaW5hbmNpYWxzJyk6CiAgICAgICAgICAgIHNba2V5XVsncHJvdmVuYW5jZSddWydzb3VyY2UnXSA9ICdmaXh0dXJlJwogICAgICAgIGlmIGxhYmVsID09ICdmaXh0dXJlLWF1dG8nOgogICAgICAgICAgICBwLnVwZGF0ZShkZWdyYWRlZD1UcnVlLCBkZWdyYWRlZF9yZWFzb249J2ZpeHR1cmUgZmFsbGJhY2snKQogICAgZWxpZiBsYWJlbCA9PSAnY2xvc2UnOgogICAgICAgIGQudXBkYXRlKHByaWNlX2tpbmQ9J2Nsb3NlJyk7IHAudXBkYXRlKGFzX29mPScyMDI2LTExLTIwJyxzb3VyY2U9J3R1c2hhcmUnKQogICAgZWxpZiBsYWJlbD09J3N0YWxlJzoKICAgICAgICBwLnVwZGF0ZShjYWNoZV9zdGF0ZT0nc3RhbGUnLHN0YWxlX2FnZV9zPTM2MDAsZGVncmFkZWQ9VHJ1ZSxkZWdyYWRlZF9yZWFzb249J+WunuaXtua6kOWksei0pe+8m+e8k+WtmOW3sui/h+acnycpCiAgICBlbGlmIGxhYmVsPT0ncHJpY2UtY29uZmxpY3QnOgogICAgICAgIHBbJ2Nyb3NzX2NoZWNrJ10gPSBjb21wYXJlKGQsIHsqKmQsJ3ByaWNlJzoxMn0scHJpbWFyeV9hc19vZj1hc19vZixzZWNvbmRhcnlfYXNfb2Y9YXNfb2YpCiAgICAgICAgcFsnY3Jvc3NfY2hlY2snXS51cGRhdGUoc2Vjb25kYXJ5X3NvdXJjZT0nc2luYScsc2Vjb25kYXJ5X2FzX29mPWFzX29mKQogICAgZWxpZiBsYWJlbD09J3RpbWUtbWlzbWF0Y2gnOgogICAgICAgIHBbJ2Nyb3NzX2NoZWNrJ10gPSBjb21wYXJlKGQsZCxwcmltYXJ5X2FzX29mPWFzX29mLHNlY29uZGFyeV9hc19vZj0nMjAyNi0xMS0yM1QxNDoyNTowMCswODowMCcpCiAgICAgICAgcFsnY3Jvc3NfY2hlY2snXS51cGRhdGUoc2Vjb25kYXJ5X3NvdXJjZT0nc2luYScsc2Vjb25kYXJ5X2FzX29mPScyMDI2LTExLTIzVDE0OjI1OjAwKzA4OjAwJykKICAgIGVsaWYgbGFiZWw9PSduby1vdmVybGFwJzoKICAgICAgICBwWydjcm9zc19jaGVjayddID0gY29tcGFyZShkLHsndG90YWxfbXYnOjk5OX0pCiAgICAgICAgcFsnY3Jvc3NfY2hlY2snXS51cGRhdGUoc2Vjb25kYXJ5X3NvdXJjZT0nc2luYScpCiAgICBlbGlmIGxhYmVsPT0nZGlmZmVyZW50LXByaWNlLWtpbmRzJzoKICAgICAgICBhLGI9X2NvbXBhcmFibGVfcXVvdGVzKHsqKmQsJ3ZvbHVtZSc6MzB9LHsqKmQsJ3ByaWNlX2tpbmQnOidjbG9zZScsJ3ZvbHVtZSc6MzB9KQogICAgICAgIHBbJ2Nyb3NzX2NoZWNrJ109Y29tcGFyZShhLGIpCiAgICBlbGlmIGxhYmVsIGluICgncGFydGlhbCcsJ2ZhaWxlZCcpOgogICAgICAgIHNbJ3F1b3RlJ109eydlcnJvcic6J3F1b3RlIGVycm9yJ30KICAgICAgICBpZiBsYWJlbD09J2ZhaWxlZCc6CiAgICAgICAgICAgIHNbJ3Byb2ZpbGUnXT17J2Vycm9yJzoncHJvZmlsZSBlcnJvcid9CiAgICAgICAgICAgIHNbJ2ZpbmFuY2lhbHMnXT17J2Vycm9yJzonZmluYW5jaWFscyBlcnJvcid9CiAgICBlbGlmIGxhYmVsPT0nZW1wdHktZmluYW5jaWFscyc6CiAgICAgICAgc1snZmluYW5jaWFscyddWydkYXRhJ109e30KICAgIGh0bWw9cGFyc2UocykKICAgIGgxPWNvbXBhY3QoaHRtbC5oMSkKICAgIHByaWNlPWh0bWwuc2VsZWN0X29uZSgnLnByaWNlLXJvdycpCiAgICBpZiBsYWJlbC5zdGFydHN3aXRoKCdmaXh0dXJlJyk6CiAgICAgICAgc2hvdyhsYWJlbCxjb21wYWN0KGh0bWwudGl0bGUpLGNvbXBhY3QoaHRtbC5zZWxlY3Rfb25lKCcuYmFubmVyJykpLGNvbXBhY3QoaHRtbC5mb290ZXIpLGNsaShzKSkKICAgIGVsaWYgbGFiZWwgaW4gKCdjbG9zZScsJ3N0YWxlJyk6CiAgICAgICAgc2hvdyhsYWJlbCxjb21wYWN0KHByaWNlKSxjb21wYWN0KGh0bWwuc2VsZWN0KCdoMiArIHAnKVswXSkpCiAgICBlbGlmIGxhYmVsPT0ncHJpY2UtY29uZmxpY3QnOgogICAgICAgIHNob3cobGFiZWwsY29tcGFjdChwcmljZSksY29tcGFjdChodG1sLnNlbGVjdF9vbmUoJ3RhYmxlJykpLGNvbXBhY3QoaHRtbC5maW5kKCdkZXRhaWxzJykpKQogICAgZWxpZiBsYWJlbCBpbiAoJ3RpbWUtbWlzbWF0Y2gnLCduby1vdmVybGFwJywnZGlmZmVyZW50LXByaWNlLWtpbmRzJyk6CiAgICAgICAgc2hvdyhsYWJlbCxjb21wYWN0KGh0bWwuc2VsZWN0X29uZSgnLmNhcmQnKSksY29tcGFjdChodG1sLnNlbGVjdF9vbmUoJy5ncmlkICsgcCcpKSkKICAgIGVsaWYgbGFiZWw9PSdwYXJ0aWFsJzoKICAgICAgICBzaG93KGxhYmVsLGgxLGNvbXBhY3QocHJpY2UpLGxlbihodG1sLnNlbGVjdCgnW2FyaWEtbGFiZWw9IuihjOaDheaYjue7hiJdIHRyJykpLTEsJzUxLjUzJyBpbiBjb21wYWN0KGh0bWwpLGNsaShzKSkKICAgIGVsaWYgbGFiZWw9PSdmYWlsZWQnOgogICAgICAgIHNob3cobGFiZWwsY29tcGFjdChodG1sLnRpdGxlKSxib29sKGh0bWwuc2VsZWN0X29uZSgnbWV0YVtuYW1lPXZpZXdwb3J0XScpKSxsZW4oaHRtbC5zZWxlY3QoJy5iYW5uZXInKSksYm9vbChodG1sLmRldGFpbHMpLGNsaShzKSkKICAgIGVsc2U6CiAgICAgICAgc2hvdyhsYWJlbCwn5pWw5o2u5rqQ5pyq6L+U5Zue5Y+v5bGV56S655qE6LSi5oql5oyH5qCHJyBpbiBjb21wYWN0KGh0bWwpLGNsaShzKSkKc2hvdygnY29tcGxldGUnLGNsaShiYXNlKSkK'))\"" in D:\workplace\金融助手插件
+ succeeded in 460ms:
+fixture-manual | 【演示】贵州茅台（600519）公司速览 · 研值 | 演示数据 · 非真实行情 · 仅用于功能展示，请勿据此交易或转发为市场报价。 | 本页使用本地演示数据。
+    本页由研值 YanZhi 生成于 2026-11-23 14:44。 以上为数据整理，不构成投资建议。 | (0, 'status: complete (demo)', '600519-demo-20261123-1444.html')
+fixture-auto | 【演示】贵州茅台（600519）公司速览 · 研值 | 演示数据 · 非真实行情 · 仅用于功能展示，请勿据此交易或转发为市场报价。 | 本页使用本地演示数据。
+    本页由研值 YanZhi 生成于 2026-11-23 14:44。 以上为数据整理，不构成投资建议。 | (0, 'status: complete (demo)', '600519-demo-20261123-1444.html')
+close | 10.00 元 · 收盘价 -2.00% 2026-11-20 · 来源 tushare | 来源 tushare · 数据时间 2026-11-20 · 实时抓取
+stale | 10.00 元 · 最新价 -2.00% 2026-11-23 14:39:20（北京时间） · 来源 tencent | 来源 tencent · 数据时间 2026-11-23 14:39:20（北京时间） · 过期缓存（3600 秒前）
+price-conflict | 10.00 元 · 最新价 -2.00% 2026-11-23 14:39:20（北京时间） · 来源 tencent | 超出容差的字段。差异为相对差。 指标 期间 主源 次级源 差异 容差 最新价 — 10 12 16.6667% 0.5% | 核对明细 已核对：最新价、change_pct
+time-mismatch | 行情校验 两源时点不一致 两源时点相差 860 秒（上限 300 秒），盘中价格不可比 | 行情校验： 两源时点不一致 两源时点相差 860 秒（上限 300 秒），盘中价格不可比 · 次级源 sina · 次源时间 2026-11-23 14:25:00（北京时间）
+no-overlap | 行情校验 无共同可比值 未配置第二源 | 行情校验： 无共同可比值 未配置第二源 · 次级源 sina
+different-price-kinds | 行情校验 两源一致 1 项在容差内一致 | 行情校验： 两源一致 1 项在容差内一致
+partial | 600519 600519 | — 元 · 最新价 — — | 12 | True | (1, 'status: partial', '600519-20261123-1444.html')
+failed | 【诊断页】600519.SH 数据获取失败 · 研值 | True | 3 | False | (2, 'status: failed', '600519-20261123-1444.html')
+empty-financials | True | (0, 'status: complete', '600519-20261123-1444.html')
+complete | (0, 'status: complete', '600519-20261123-1444.html')
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"import base64; exec(base64.b64decode('CmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApmcm9tIHBsYXl3cmlnaHQuc3luY19hcGkgaW1wb3J0IHN5bmNfcGxheXdyaWdodAppbXBvcnQgZml0egpkZWYgc2hvdygqaXRlbXMpOgogICAgcHJpbnQoJyB8ICcuam9pbihzdHIoeCkucmVwbGFjZSgnXG4nLCcgJykgZm9yIHggaW4gaXRlbXMpLCBmbHVzaD1UcnVlKQpkZWYgZWRnZShsb2NhdG9yKToKICAgIHJldHVybiByb3VuZChsb2NhdG9yLmJvdW5kaW5nX2JveCgpWyd5J10pCndpdGggc3luY19wbGF5d3JpZ2h0KCkgYXMgcHc6CiAgICBicm93c2VyID0gcHcuY2hyb21pdW0ubGF1bmNoKGV4ZWN1dGFibGVfcGF0aD1wdy5jaHJvbWl1bS5leGVjdXRhYmxlX3BhdGgsIGFyZ3M9WyctLWRpc2FibGUtYmFja2dyb3VuZC1uZXR3b3JraW5nJywnLS1kaXNhYmxlLWNvbXBvbmVudC11cGRhdGUnLCctLWRpc2FibGUtc3luYycsJy0taG9zdC1yZXNvbHZlci1ydWxlcz1NQVAgKiB+Tk9URk9VTkQnXSwgcHJveHk9eydzZXJ2ZXInOidodHRwOi8vMTI3LjAuMC4xOjknfSkKICAgIGNvbnRleHQgPSBicm93c2VyLm5ld19jb250ZXh0KG9mZmxpbmU9VHJ1ZSwgbG9jYWxlPSd6aC1DTicpCiAgICBjb250ZXh0LnJvdXRlKCcqKi8qJywgbGFtYmRhIHJvdXRlOiByb3V0ZS5hYm9ydCgpKQogICAgcGFnZSA9IGNvbnRleHQubmV3X3BhZ2UoKQogICAgZm9yIGxhYmVsLCBsYXN0X2Ftb3VudCBpbiBbKCdkZW1vJywnMSw3NDQuMDknKSwoJ2xpdmUnLCcxLDcyMC41NCcpXToKICAgICAgICBzcmM9UGF0aChmJ3JlcG9ydHMvNjAwNTE5LXtsYWJlbH0uaHRtbCcpLnJlYWRfdGV4dChlbmNvZGluZz0ndXRmLTgnKQogICAgICAgIGZvciB3LCBoIGluIFsoMzIwLDU2OCksKDM2MCw2NDApLCg3MjAsNzIwKSwoNzIxLDcyMCldOgogICAgICAgICAgICBwYWdlLnNldF92aWV3cG9ydF9zaXplKHsnd2lkdGgnOncsJ2hlaWdodCc6aH0pCiAgICAgICAgICAgIHBhZ2Uuc2V0X2NvbnRlbnQoc3JjKQogICAgICAgICAgICBmaW49cGFnZS5nZXRfYnlfcm9sZSgncmVnaW9uJyxuYW1lPSfotKLmiqXmmI7nu4YnKQogICAgICAgICAgICBkaW1zPWZpbi5ldmFsdWF0ZSgnKGUpID0+ICh7bjplLmNsaWVudFdpZHRoLCBzOmUuc2Nyb2xsV2lkdGgsIGhpbnQ6Z2V0Q29tcHV0ZWRTdHlsZShlLCI6OmFmdGVyIikuY29udGVudCwgcm93OmdldENvbXB1dGVkU3R5bGUoZS5xdWVyeVNlbGVjdG9yKCJ0aFtzY29wZT1yb3ddIikpLnBvc2l0aW9ufSknKQogICAgICAgICAgICByb3dfYm90dG9tPXJvdW5kKHBhZ2UubG9jYXRvcignLnByaWNlLXJvdycpLmJvdW5kaW5nX2JveCgpWyd5J10rcGFnZS5sb2NhdG9yKCcucHJpY2Utcm93JykuYm91bmRpbmdfYm94KClbJ2hlaWdodCddKQogICAgICAgICAgICBkb2Nfd2lkdGg9cGFnZS5ldmFsdWF0ZSgnZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LnNjcm9sbFdpZHRoJykKICAgICAgICAgICAgaWYgdz09MzIwOgogICAgICAgICAgICAgICAgZmluLmZvY3VzKCkKICAgICAgICAgICAgICAgIHBhZ2Uua2V5Ym9hcmQucHJlc3MoJ0Fycm93UmlnaHQnKQogICAgICAgICAgICAgICAgcGFnZS53YWl0X2Zvcl90aW1lb3V0KDE4MCkKICAgICAgICAgICAgICAgIHBvcz1maW4uZXZhbHVhdGUoJ2U9PmUuc2Nyb2xsTGVmdCcpCiAgICAgICAgICAgICAgICBvdXRsaW5lPWZpbi5ldmFsdWF0ZSgnZT0+Z2V0Q29tcHV0ZWRTdHlsZShlKS5vdXRsaW5lU3R5bGUnKQogICAgICAgICAgICBlbHNlOgogICAgICAgICAgICAgICAgcG9zPW91dGxpbmU9J+KAlCcKICAgICAgICAgICAgc2hvdyhsYWJlbCxmJ3t3fXh7aH0nLGYnaDEgeT17ZWRnZShwYWdlLmxvY2F0b3IoImgxIikpfSwgcHJpY2UgeT17ZWRnZShwYWdlLmxvY2F0b3IoIi5wcmljZSIpKX0sIGFzb2YgeT17ZWRnZShwYWdlLmxvY2F0b3IoIi5hc29mIikpfSwgcHJpY2Ugcm93IGJvdHRvbT17cm93X2JvdHRvbX0nLGYnZG9jIHtkb2Nfd2lkdGh9LCBmaW5hbmNlIHtkaW1zfSwgYXJyb3c9e3Bvc30ge291dGxpbmV9JykKICAgICAgICBwYWdlLnNldF92aWV3cG9ydF9zaXplKHsnd2lkdGgnOjEyODAsJ2hlaWdodCc6OTAwfSkKICAgICAgICBwYWdlLnNldF9jb250ZW50KHNyYykKICAgICAgICBwZGY9cGFnZS5wZGYoZm9ybWF0PSdBNCcsbWFyZ2luPXt4OicxMm1tJyBmb3IgeCBpbiAoJ3RvcCcsJ2JvdHRvbScsJ2xlZnQnLCdyaWdodCcpfSxwcmludF9iYWNrZ3JvdW5kPUZhbHNlKQogICAgICAgIHdpdGggZml0ei5vcGVuKHN0cmVhbT1wZGYsZmlsZXR5cGU9J3BkZicpIGFzIGRvYzoKICAgICAgICAgICAgdGV4dHM9W3AuZ2V0X3RleHQoKSBmb3IgcCBpbiBkb2NdCiAgICAgICAgICAgIGRlZiBwYWdlc19jb250YWluaW5nKHN1Yik6CiAgICAgICAgICAgICAgICByZXR1cm4gW2lkeCBmb3IgaWR4LHQgaW4gZW51bWVyYXRlKHRleHRzLDEpIGlmIHN1YiBpbiB0XQogICAgICAgICAgICBzaG93KGxhYmVsLCBmJ0E0IHtsZW4oZG9jKX0gcGFnZXMnLCAnd2FybmluZycsIHBhZ2VzX2NvbnRhaW5pbmcoJ+a8lOekuuaVsOaNricpLCAncHJpY2UnLCBwYWdlc19jb250YWluaW5nKCcxLDQ4MC41MCcgaWYgbGFiZWw9PSdkZW1vJyBlbHNlICcxLDQzNi40NicpLCAnbGFzdCB2YWx1ZScscGFnZXNfY29udGFpbmluZyhsYXN0X2Ftb3VudCksJ2Rpc2NsYWltZXInLHBhZ2VzX2NvbnRhaW5pbmcoJ+S4jeaehOaIkOaKlei1hOW7uuiuricpLCdjbG9zZWQgdmFsaWRhdGlvbicscGFnZXNfY29udGFpbmluZygn5pyq6KaG55uW77ya5o2i5omL546HJykpCiAgICBicm93c2VyLmNsb3NlKCkK'))\"" in D:\workplace\金融助手插件
+ succeeded in 6091ms:
+demo | 320x568 | h1 y=-3311, price y=-3273, asof y=-3159, price row bottom=360 | doc 320, finance {'n': 286, 's': 385, 'hint': '"← 左右滑动查看全部列 →"', 'row': 'static'}, arrow=0 solid
+demo | 360x640 | h1 y=-3311, price y=-3273, asof y=-3203, price row bottom=-3180 | doc 360, finance {'n': 326, 's': 385, 'hint': '"← 左右滑动查看全部列 →"', 'row': 'static'}, arrow=— —
+demo | 720x720 | h1 y=-2158, price y=-2120, asof y=-2096, price row bottom=-2064 | doc 720, finance {'n': 686, 's': 686, 'hint': '"← 左右滑动查看全部列 →"', 'row': 'static'}, arrow=— —
+demo | 721x720 | h1 y=-1690, price y=-1640, asof y=-1616, price row bottom=-1584 | doc 721, finance {'n': 671, 's': 671, 'hint': 'none', 'row': 'static'}, arrow=— —
+demo | A4 4 pages | warning | [1, 2, 3, 4] | price | [1, 2] | last value | [3] | disclaimer | [4] | closed validation | []
+live | 320x568 | h1 y=-3411, price y=-3373, asof y=-3259, price row bottom=-775 | doc 320, finance {'n': 286, 's': 385, 'hint': '"← 左右滑动查看全部列 →"', 'row': 'static'}, arrow=40 solid
+live | 360x640 | h1 y=-3282, price y=-3243, asof y=-3173, price row bottom=-3150 | doc 360, finance {'n': 326, 's': 385, 'hint': '"← 左右滑动查看全部列 →"', 'row': 'static'}, arrow=— —
+live | 720x720 | h1 y=-2020, price y=-1982, asof y=-1958, price row bottom=-1926 | doc 720, finance {'n': 686, 's': 686, 'hint': '"← 左右滑动查看全部列 →"', 'row': 'static'}, arrow=— —
+live | 721x720 | h1 y=-1797, price y=-1748, asof y=-1724, price row bottom=-1692 | doc 721, finance {'n': 671, 's': 671, 'hint': 'none', 'row': 'static'}, arrow=— —
+live | A4 4 pages | warning | [] | price | [1, 2] | last value | [3] | disclaimer | [4] | closed validation | []
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg -n --color never "class SqliteCache|def __init__|def get_stale|close|unit=|as_of=|''^#" gateway'"\\yanzhi_gateway\\adapters\\tushare_adapter.py gateway\\yanzhi_gateway\\cache.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+gateway\yanzhi_gateway\cache.py:20:class SqliteCache:
+gateway\yanzhi_gateway\cache.py:21:    def __init__(self, path: str | Path | None = None) -> None:
+gateway\yanzhi_gateway\cache.py:53:    def get_stale(self, key: str) -> tuple[dict[str, Any], float] | None:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:24:    def __init__(self, token: str | None = None) -> None:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:79:            "price": to_number(row.get("close")),
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:80:            "price_kind": "close",  # daily bars, not intraday
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:85:            "prev_close": to_number(row.get("pre_close")),
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:100:            as_of=as_of,
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:101:            unit="CNY",
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:132:            as_of=datetime.now(CST).date().isoformat(),
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:207:            as_of=period_list[0] if period_list else "",
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:208:            unit="CNY",
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"import base64; exec(base64.b64decode('CmZyb20gaHRtbC5wYXJzZXIgaW1wb3J0IEhUTUxQYXJzZXIKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmZyb20gcGxheXdyaWdodC5zeW5jX2FwaSBpbXBvcnQgc3luY19wbGF5d3JpZ2h0CmltcG9ydCBmaXR6CmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IENvdW50ZXIKZGVmIHNob3coKml0ZW1zKTogcHJpbnQoJyB8ICcuam9pbihzdHIoeCkgZm9yIHggaW4gaXRlbXMpLGZsdXNoPVRydWUpCmRlZiByZ2Iocyk6IHJldHVybiBbaW50KHNbaTppKzJdLDE2KS8yNTUgZm9yIGkgaW4gKDAsMiw0KV0KZGVmIGx1bShzKTogcmV0dXJuIHN1bShhKih2LzEyLjkyIGlmIHY8PS4wNDA0NSBlbHNlICgodisuMDU1KS8xLjA1NSkqKjIuNCkgZm9yIGEsdiBpbiB6aXAoKC4yMTI2LC43MTUyLC4wNzIyKSxyZ2IocykpKQpkZWYgY29udHJhc3QoZmcsYmcpOgogICAgbCxoPXNvcnRlZCgobHVtKGZnKSxsdW0oYmcpKSkKICAgIHJldHVybiByb3VuZCgoaCsuMDUpLyhsKy4wNSksMikKZm9yIGZnLGJncyBpbiB7JzE3NjgzYSc6WydmNmY2ZjMnLCdmZmZmZmYnXSwnNTY2MDVhJzpbJ2Y2ZjZmMycsJ2ZmZmZmZicsJ2ZhZmFmNyddLCc0ZDU3NTEnOlsnZWVmMGViJ10sJ2IzMzEyNyc6WydmNmY2ZjMnXSwnMGY3NjZlJzpbJ2Y2ZjZmMycsJ2ZmZmZmZiddLCc3YzUyMDAnOlsnZmRmNGUzJ10sJzEyNTk0YSc6WydlYWY1ZjEnXSwnOGYyNDE5JzpbJ2ZiZWNlYiddfS5pdGVtcygpOgogICAgc2hvdyhmZyxbKGJnLGNvbnRyYXN0KGZnLGJnKSkgZm9yIGJnIGluIGJnc10pCndpdGggc3luY19wbGF5d3JpZ2h0KCkgYXMgcHc6CiAgICBicm93c2VyPXB3LmNocm9taXVtLmxhdW5jaChleGVjdXRhYmxlX3BhdGg9cHcuY2hyb21pdW0uZXhlY3V0YWJsZV9wYXRoLGFyZ3M9WyctLWRpc2FibGUtYmFja2dyb3VuZC1uZXR3b3JraW5nJywnLS1kaXNhYmxlLWNvbXBvbmVudC11cGRhdGUnLCctLWRpc2FibGUtc3luYycsJy0taG9zdC1yZXNvbHZlci1ydWxlcz1NQVAgKiB+Tk9URk9VTkQnXSxwcm94eT17J3NlcnZlcic6J2h0dHA6Ly8xMjcuMC4wLjE6OSd9KQogICAgY3R4PWJyb3dzZXIubmV3X2NvbnRleHQob2ZmbGluZT1UcnVlLGxvY2FsZT0nemgtQ04nKQogICAgY3R4LnJvdXRlKCcqKi8qJyxsYW1iZGEgcm91dGU6cm91dGUuYWJvcnQoKSkKICAgIHA9Y3R4Lm5ld19wYWdlKCkKICAgIGZvciBsYWJlbCBpbiAoJ2RlbW8nLCdsaXZlJyk6CiAgICAgICAgc3JjPVBhdGgoZidyZXBvcnRzLzYwMDUxOS17bGFiZWx9Lmh0bWwnKS5yZWFkX3RleHQoZW5jb2Rpbmc9J3V0Zi04JykKICAgICAgICBmb3IgdyxoIGluIFsoMzIwLDU2OCksKDM2MCw2NDApXToKICAgICAgICAgICAgcC5zZXRfdmlld3BvcnRfc2l6ZSh7J3dpZHRoJzp3LCdoZWlnaHQnOmh9KTsgcC5zZXRfY29udGVudChzcmMpCiAgICAgICAgICAgIHAuZXZhbHVhdGUoJ3dpbmRvdy5zY3JvbGxUbygwLDApJyk7IHAuZXZhbHVhdGUoJ2RvY3VtZW50LmZvbnRzLnJlYWR5JykKICAgICAgICAgICAgYT1wLmV2YWx1YXRlKCcnJygpID0+IE9iamVjdC5mcm9tRW50cmllcyhbJy5iYW5uZXInLCdoMScsJy5wcmljZScsJy5hc29mJ10ubWFwKGsgPT4ge2NvbnN0IHI9ZG9jdW1lbnQucXVlcnlTZWxlY3RvcihrKS5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTtyZXR1cm4gW2ssW01hdGgucm91bmQoci50b3ApLE1hdGgucm91bmQoci5ib3R0b20pXV19KSknJycpCiAgICAgICAgICAgIGZvYz1bXQogICAgICAgICAgICBmb3IgXyBpbiByYW5nZSg1KToKICAgICAgICAgICAgICAgIHAua2V5Ym9hcmQucHJlc3MoJ1RhYicpCiAgICAgICAgICAgICAgICBmb2MuYXBwZW5kKHAuZXZhbHVhdGUoImRvY3VtZW50LmFjdGl2ZUVsZW1lbnQuZ2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsJykgfHwgZG9jdW1lbnQuYWN0aXZlRWxlbWVudC50YWdOYW1lIikpCiAgICAgICAgICAgIGZpbj1wLmdldF9ieV9yb2xlKCdyZWdpb24nLG5hbWU9J+i0ouaKpeaYjue7hicpCiAgICAgICAgICAgIGZpbi5mb2N1cygpCiAgICAgICAgICAgIGZpbi5ldmFsdWF0ZSgiZSA9PiB7ZS5zY3JvbGxMZWZ0PTB9IikKICAgICAgICAgICAgcC5rZXlib2FyZC5wcmVzcygnRW5kJykKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgcC53YWl0X2Zvcl9mdW5jdGlvbignZG9jdW1lbnQuYWN0aXZlRWxlbWVudC5zY3JvbGxMZWZ0ID4gMCcsdGltZW91dD0xMDAwKQogICAgICAgICAgICBleGNlcHQgRXhjZXB0aW9uOgogICAgICAgICAgICAgICAgcC5rZXlib2FyZC5wcmVzcygnQXJyb3dSaWdodCcpCiAgICAgICAgICAgICAgICBwLndhaXRfZm9yX2Z1bmN0aW9uKCdkb2N1bWVudC5hY3RpdmVFbGVtZW50LnNjcm9sbExlZnQgPiAwJyx0aW1lb3V0PTE1MDApCiAgICAgICAgICAgIHNjcm9sbD1maW4uZXZhbHVhdGUoImU9PltlLmNsaWVudFdpZHRoLGUuc2Nyb2xsV2lkdGgsZS5zY3JvbGxMZWZ0LCBnZXRDb21wdXRlZFN0eWxlKGUpLm91dGxpbmVTdHlsZSxnZXRDb21wdXRlZFN0eWxlKGUucXVlcnlTZWxlY3RvcigndGhbc2NvcGU9cm93XScpKS5wb3NpdGlvbiwgTWF0aC5yb3VuZChlLnF1ZXJ5U2VsZWN0b3IoJ3RyIDpmaXJzdC1jaGlsZCcpLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpLmxlZnQtZS5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKS5sZWZ0KSwgTWF0aC5yb3VuZChlLnF1ZXJ5U2VsZWN0b3IoJ3RhYmxlJykuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCkuYm90dG9tLWUuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCkudG9wKV0iKQogICAgICAgICAgICBzaG93KGxhYmVsLGYne3d9eHtofScsYSwndGFiIG9yZGVyPScrc3RyKGZvYyksJ2ZpbmFuY2U9JytzdHIoc2Nyb2xsKSkKICAgICAgICBwLnNldF92aWV3cG9ydF9zaXplKHsnd2lkdGgnOjEyODAsJ2hlaWdodCc6OTAwfSk7IHAuc2V0X2NvbnRlbnQoc3JjKQogICAgICAgIGZvciBleHBhbmQgaW4gW0ZhbHNlLFRydWVdIGlmIGxhYmVsPT0nbGl2ZScgZWxzZSBbRmFsc2VdOgogICAgICAgICAgICBpZiBleHBhbmQ6CiAgICAgICAgICAgICAgICBwLmV2YWx1YXRlKCJmb3IgKGNvbnN0IGQgb2YgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnZGV0YWlscycpKSBkLm9wZW4gPSB0cnVlIikKICAgICAgICAgICAgb3V0PXAucGRmKGZvcm1hdD0nQTQnLG1hcmdpbj17eDonMTJtbScgZm9yIHggaW4gKCd0b3AnLCdib3R0b20nLCdsZWZ0JywncmlnaHQnKX0scHJpbnRfYmFja2dyb3VuZD1GYWxzZSkKICAgICAgICAgICAgd2l0aCBmaXR6Lm9wZW4oc3RyZWFtPW91dCxmaWxldHlwZT0ncGRmJykgYXMgZG9jOgogICAgICAgICAgICAgICAgcGFnZXM9WycgJy5qb2luKHguZ2V0X3RleHQoKS5zcGxpdCgpKSBmb3IgeCBpbiBkb2NdCiAgICAgICAgICAgICAgICBzaG93KGxhYmVsLCdBNCcsbGVuKGRvYyksJ29wZW49JytzdHIoZXhwYW5kKSxbKGkrMSxba2V5IGZvciBrZXkgaW4gWyfmvJTnpLrmlbDmja4nLCcxLDQzNi40NicsJzEsNDgwLjUwJywnMSw3MjAuNTQnLCcxLDc0NC4wOScsJ+S4jeaehOaIkOaKlei1hOW7uuiuricsJ+acquimhueblu+8muaNouaJi+eOhycsJ+acgOi/kei0ouaKpScsJ+ihjOaDheW/q+eFpycsJ+aVsOaNruWHuuWkhCddIGlmIGtleSBpbiB0XSxsZW4odCkpIGZvciBpLHQgaW4gZW51bWVyYXRlKHBhZ2VzKV0pCiAgICBicm93c2VyLmNsb3NlKCkK'))\"" in D:\workplace\金融助手插件
+ succeeded in 9788ms:
+17683a | [('f6f6f3', 6.3), ('ffffff', 6.82)]
+56605a | [('f6f6f3', 6.03), ('ffffff', 6.53), ('fafaf7', 6.24)]
+4d5751 | [('eef0eb', 6.54)]
+b33127 | [('f6f6f3', 5.73)]
+0f766e | [('f6f6f3', 5.05), ('ffffff', 5.47)]
+7c5200 | [('fdf4e3', 6.27)]
+12594a | [('eaf5f1', 7.37)]
+8f2419 | [('fbeceb', 7.52)]
+demo | 320x568 | {'.banner': [42, 114], 'h1': [162, 194], '.price': [200, 256], '.asof': [314, 360]} | tab order=['行情明细', '财报明细', '数据出处明细', 'BODY', '行情明细'] | finance=[286, 385, 2, 'solid', 'static', -1, 861]
+demo | 360x640 | {'.banner': [42, 114], 'h1': [162, 194], '.price': [200, 256], '.asof': [270, 293]} | tab order=['行情明细', '财报明细', '数据出处明细', 'BODY', '行情明细'] | finance=[326, 385, 1, 'solid', 'static', 0, 861]
+demo | A4 | 4 | open=False | [(1, ['演示数据', '1,480.50'], 290), (2, ['演示数据', '1,480.50', '行情快照'], 667), (3, ['演示数据', '1,744.09', '最近财报'], 629), (4, ['演示数据', '不构成投资建议', '数据出处'], 462)]
+live | 320x568 | {'.banner': [42, 276], 'h1': [645, 677], '.price': [683, 739], '.asof': [797, 843]} | tab order=['SUMMARY', 'SUMMARY', '行情明细', '财报明细', '数据出处明细'] | finance=[286, 385, 1, 'solid', 'static', 0, 722]
+live | 360x640 | {'.banner': [42, 230], 'h1': [552, 585], '.price': [591, 647], '.asof': [661, 684]} | tab order=['SUMMARY', 'SUMMARY', '行情明细', '财报明细', '数据出处明细'] | finance=[326, 385, 1, 'solid', 'static', 0, 722]
+live | A4 | 4 | open=False | [(1, ['1,436.46'], 908), (2, ['1,436.46', '行情快照'], 649), (3, ['1,720.54', '最近财报'], 593), (4, ['不构成投资建议', '数据出处'], 462)]
+live | A4 | 4 | open=True | [(1, ['1,436.46', '未覆盖：换手率'], 1111), (2, ['1,436.46', '行情快照'], 817), (3, ['1,720.54', '最近财报'], 593), (4, ['不构成投资建议', '数据出处'], 462)]
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'dir /a /b' in D:\workplace\金融助手插件
+ succeeded in 0ms:
+.claude-plugin
+.codex-plugin
+.gitignore
+.mcp.json
+.venv
+.yanzhi
+commands
+gateway
+LICENSE
+plugin.json
+README.md
+reports
+research
+reviews
+skills
+金融助手插件-调研与规划-v1.md
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \"if .*empty|if not|return AdapterResult|indicators|period_list|periods_out|data =\" gateway\\yanzhi_gateway\\adapters\\akshare_adapter.py gateway\\yanzhi_gateway\\adapters\\sina_adapter.py gateway\\yanzhi_gateway\\adapters\\tushare_adapter.py gateway\\yanzhi_gateway\\adapters\\fixture.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:4:reader can tell vendor from wrapper. Financial indicators use the real
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:49:        if row.empty:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:55:        data = {
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:74:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:97:        if df is None or df.empty:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:106:        data = {
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:116:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:134:        if df is None or df.empty:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:142:        if not dates:
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:148:        period_list = df["_period"].tolist()
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:150:        indicators: dict[str, dict] = {}
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:153:            indicators[key] = {
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:160:                    for period, (_, row) in zip(period_list, df.iterrows())
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:164:        data = {
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:166:            "periods": period_list,
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:168:            "indicators": indicators,
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:170:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\akshare_adapter.py:174:            as_of=period_list[0],
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:29:        if not self.token:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:59:        if daily is None or daily.empty:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:68:            if frame is not None and not frame.empty:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:76:        data = {
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:96:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:115:        if frame is None or frame.empty:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:118:        data = {
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:128:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:145:        if ind is None or ind.empty:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:146:            raise AdapterError(f"tushare has no financial indicators for {ts_code}")
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:150:        period_list = [str(p) for p in ind["end_date"].tolist()]
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:158:        indicators: dict[str, dict] = {}
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:161:            indicators[key] = {
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:176:            if income is not None and not income.empty:
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:183:                    indicators[key] = {
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:190:                            for p in period_list
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:195:            pass  # revenue is a bonus; indicators alone are still useful
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:197:        data = {
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:199:            "periods": period_list,
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:201:            "indicators": indicators,
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:203:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\tushare_adapter.py:207:            as_of=period_list[0] if period_list else "",
+gateway\yanzhi_gateway\adapters\sina_adapter.py:69:        if not match:
+gateway\yanzhi_gateway\adapters\sina_adapter.py:85:        data = {
+gateway\yanzhi_gateway\adapters\sina_adapter.py:105:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\sina_adapter.py:135:        if df is None or df.empty:
+gateway\yanzhi_gateway\adapters\sina_adapter.py:136:            raise AdapterError(f"sina returned no financial indicators for {sec.canonical}")
+gateway\yanzhi_gateway\adapters\sina_adapter.py:147:        if not dates:
+gateway\yanzhi_gateway\adapters\sina_adapter.py:148:            raise AdapterError("sina financial indicators have no valid dates")
+gateway\yanzhi_gateway\adapters\sina_adapter.py:153:        period_list = df["_period"].tolist()
+gateway\yanzhi_gateway\adapters\sina_adapter.py:156:        indicators: dict[str, dict] = {}
+gateway\yanzhi_gateway\adapters\sina_adapter.py:165:            indicators[key] = {
+gateway\yanzhi_gateway\adapters\sina_adapter.py:172:                    for period, (_, row) in zip(period_list, rows)
+gateway\yanzhi_gateway\adapters\sina_adapter.py:176:        data = {
+gateway\yanzhi_gateway\adapters\sina_adapter.py:178:            "periods": period_list,
+gateway\yanzhi_gateway\adapters\sina_adapter.py:180:            "indicators": indicators,
+gateway\yanzhi_gateway\adapters\sina_adapter.py:182:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\sina_adapter.py:186:            as_of=period_list[0] if period_list else "",
+gateway\yanzhi_gateway\adapters\sina_adapter.py:200:    if not price or not prev:
+gateway\yanzhi_gateway\adapters\fixture.py:24:        if not path.exists():
+gateway\yanzhi_gateway\adapters\fixture.py:33:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\fixture.py:44:        return AdapterResult(
+gateway\yanzhi_gateway\adapters\fixture.py:55:            "indicators": {
+gateway\yanzhi_gateway\adapters\fixture.py:62:                for key, item in data.get("indicators", {}).items()
+gateway\yanzhi_gateway\adapters\fixture.py:65:        return AdapterResult(
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \"<footer>|以上|生成于|数据来自|<div class=.eyebrow|degraded|<h1>|<span class=.price\" reports\\600519-fixture.html" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+61:  <div class="eyebrow">YANZHI · A 股公司速览</div>
+62:  <h1>贵州茅台 <span class="code">600519</span></h1>
+64:    <span class="price">1,480.50</span>
+98:  <footer>
+99:    本页由研值 YanZhi 生成于 2026-11-23 14:17。
+100:    数据来自公开接口，可能存在延迟、口径差异或缺失；交叉校验结果已如实展示。
+101:    <strong>以上为数据整理，不构成投资建议。</strong>
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg -n --color never ".*" .gitignore' in D:\workplace\金融助手插件
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "rg -n --color never \"def data_digest|def evidence_digest|digests|entries|status|complete|tool|args\" gateway\\yanzhi_gateway\\provenance.py" in D:\workplace\金融助手插件
+ succeeded in 0ms:
+1:.venv/
+2:__pycache__/
+3:*.pyc
+4:.pytest_cache/
+5:*.egg-info/
+6:.yanzhi/
+
+ succeeded in 0ms:
+3:Two digests, because two different claims are being made:
+5:- `data_digest`: the same tool calls over the same data produce the same value,
+8:  status, conflicts, degradation and stale fallback. Same data can come with
+78:            "status": cross.get("status"),
+102:    tool: str
+103:    args: dict[str, Any]
+109:    status: str = "ok"  # ok | error
+114:    """Records every tool call (success or failure) in a run."""
+118:        self.entries: list[ManifestEntry] = []
+120:    def record(self, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
+122:        self.entries.append(
+124:                tool=tool,
+125:                args=dict(args),
+134:    def record_error(self, tool: str, args: dict[str, Any], error_code: str) -> None:
+135:        self.entries.append(
+137:                tool=tool,
+138:                args=dict(args),
+144:                status="error",
+151:        for entry in self.entries:
+153:                "tool": entry.tool,
+154:                "args": entry.args,
+158:                "status": entry.status,
+166:    def data_digest(self) -> str:
+169:    def evidence_digest(self) -> str:
+177:        return sum(1 for entry in self.entries if entry.status == "error")
+184:            "tool_calls": len(self.entries),
+186:            "complete": bool(self.entries) and self.failures == 0,
+187:            "entries": [asdict(entry) for entry in self.entries],
+192:        self.entries.clear()
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c 'rg -n --color never -g "!**/.pytest_cache/**" -g "!reviews/**" -g "!reports/**" -g "!**/.venv/**" "600519-fixture|600519-demo|600519-live|reports/" README.md commands .claude-plugin .codex-plugin gateway' in D:\workplace\金融助手插件
+ succeeded in 0ms:
+gateway\yanzhi_gateway\report.py:598:    parser.add_argument("--out", help="output path (default: reports/<code>-<time>.html)")
+
+codex
+离线检查确认，320×568 的实时页首屏只有两段降级错误，公司名和报价都在下方。两份样本的重点文字对比度已达标，A4 打印也保留了财报最右列和页脚。我会把这些实测结果和生成分支的复现证据写入审查文档。
+apply patch
+patch: completed
+D:\workplace\金融助手插件\reviews\round2-ux.md
+diff --git a/reviews/round2-ux.md b/reviews/round2-ux.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dd3b9b79c09f934a7eee7171e08d1749cac1f6d
+--- /dev/null
++++ b/reviews/round2-ux.md
+@@ -0,0 +1,52 @@
++# 第二轮 UX 与可访问性审查
++
++**首轮 10 项中，1 项 FIXED，9 项 PARTIAL，0 项 NOT FIXED。剩余 1 项 P0、6 项 P1。** P0 仍出现在首轮的旧演示产物中。新增 P1 为财报将期末指标标成累计口径。
++
++直接审阅两份当前 HTML 的源码，并复查首轮引用的旧演示文件、生成器和交付说明。用本地构造数据检验未出现在样本中的状态。默认文件名与退出码通过替换数据获取和文件写入验证。使用离线 Chromium 检查窄屏、键盘和 A4 打印。读屏器与移动实机未测。 [首轮审查](round1-ux.md) · [演示样本](../reports/600519-demo.html) · [实源样本](../reports/600519-live.html)
++
++## 首轮逐条复核
++
++| 首轮条目 | 状态 | 第二轮证据 |
++| --- | --- | --- |
++| P0-1 演示报价识别 | **PARTIAL** | 当前演示文件名含 `demo`，浏览器标题、主标题及报价前的警示明确标为演示，报价为「演示参考价」，页脚为「本地演示数据」。模拟主动选用和回退到 fixture 均得到相同标识，默认文件名含 `-demo-`。首轮所指旧文件仍呈现无警示的大字报价。 [当前演示页 6、80–86、122–125](../reports/600519-demo.html#L80) · [旧演示页 61–66、98–101](../reports/600519-fixture.html#L61) · [生成器 263、281–293、604–615](../gateway/yanzhi_gateway/report.py#L263) |
++| P1-1 备用来源与时效 | **PARTIAL** | 报价旁有北京时间及来源，三模块各有来源、数据时间及缓存状态。实源页首屏仍铺开行情和公司信息的原始错误，模块状态只写「实时抓取」，备用源身份需要回看错误。过期缓存有模块级标记，主报价仍显示「最新价」。 [实源页 80–86、98–108](../reports/600519-live.html#L80) · [生成器 324–330、377–391](../gateway/yanzhi_gateway/report.py#L324) |
++| P1-2 校验范围与冲突定位 | **PARTIAL** | 实源页增加行情 7 项和财报 16 项的计数、指标中文名、次源时点及逐期财报明细。冲突表已有相对差和容差。涨跌幅等默认排除项未在明细交代，价格有分歧时主报价仍照常展示。 [实源页 83–100、108](../reports/600519-live.html#L91) · [生成器 327–340、471–526](../gateway/yanzhi_gateway/report.py#L471) |
++| P1-3 失败、空缺与成功结果 | **PARTIAL** | 行情失败仍保留成功的公司与财报。公司单项缺失写「未提供」，财报分别提示请求失败和无可展示指标。全失败页已有标的、移动 viewport、生成时间、三模块及重试指引。部分失败仍呈现空报价和空行情表，全失败页默认铺开技术错误。 [生成器 308–352、424–445、561–579](../gateway/yanzhi_gateway/report.py#L308) |
++| P1-4 命令与交付状态 | **PARTIAL** | 用本地构造结果验证了 `complete/0`、`partial/1`、`failed/2`，演示另带 `(demo)`。交付说明区分诊断页。空财报仍使 CLI 输出 `complete/0`，与交付说明的「三项齐全」冲突。备用源和缓存也缺少结构化 CLI 标志。 [生成器 235–242、615–620](../gateway/yanzhi_gateway/report.py#L235) · [交付说明 16–23](../commands/report.md#L16) |
++| P1-5 窄屏表格和读屏上下文 | **PARTIAL** | 两页各三张表均有 `caption`、行列 `scope`、原生表格布局与有名称的聚焦容器。Chromium 键盘可进入并横滚，焦点轮廓可见。横滑提示位于整表下方，财报指标列会随表滚出。 [两页共用样式 45–52、64–69](../reports/600519-demo.html#L45) · [实源页 100、108、110–117](../reports/600519-live.html#L100) |
++| P1-6 对比度 | **FIXED** | WCAG 相对亮度复算显示，`--down #17683a` 对页面底色为 **6.30∶1**，`--muted #56605a` 对页面、白卡和表头分别为 **6.03∶1、6.53∶1、6.24∶1**，灰色状态徽标为 **6.54∶1**，均超过普通文字 AA 的 **4.5∶1**。报价时点为 14 px，涨跌方向仍有正负符号，部分状态说明仍为 12–13 px。 [两页共用样式 8–15、29–34、44–63](../reports/600519-live.html#L8) |
++| P2-1 单位与时间口径 | **PARTIAL** | 样本首屏与行情表标签一致，实源为「最新价」、演示为「演示参考价」，构造收盘分支在两处均显示「收盘价」。行情估值有「倍」，金额有「亿元」，股本有「亿股」，每股财务指标的行头有「元/股」。股价仍只标「元」，财报金额行头「元」与单元格「亿元」混用。构造样例的报价方向在极小值时仍按未舍入数值着色。首屏有 `<time>` 和北京时间，页脚生成时间无时区，出处仍以「数据时间」混指时点与报告期末。 [两页报价、行情与财报](../reports/600519-live.html#L83) · [页脚](../reports/600519-demo.html#L122) · [生成器 141–151、276–282、328–330](../gateway/yanzhi_gateway/report.py#L141) |
++| P2-2 摘要与出处 | **PARTIAL** | 出处表增加缓存状态和内容哈希，末尾说明双摘要及覆盖范围。摘要仍占首屏一张卡，出处仍展示 `get_quote` 等工具键和 `miss`，首屏缺出处及校验明细跳转，实源页的研究用途提示仍在页脚。 [实源页 90–96、110–125](../reports/600519-live.html#L90) |
++| P2-3 分享与打印 | **PARTIAL** | 新增打印规则，默认文件名带标的和分钟，同一分钟重跑仍可能覆盖。离线 Chromium A4、12 mm 边距、关闭背景时，两页均为 4 张纸，第一页保留报价，演示警示也在第一页，财报最右列金额可读且末页有免责声明。默认折叠的校验字段不会打印，手动展开后会打印。整表禁止内部断页，缺分表续页和逐行断页规则。 [两页共用打印样式 70–75](../reports/600519-demo.html#L70) · [实源页校验详情 96](../reports/600519-live.html#L96) · [默认文件名 607–612](../gateway/yanzhi_gateway/report.py#L607) |
++
++## 剩余 P0
++
++### P0-1 旧演示文件仍可作为真实行情误传
++
++直接打开同目录的 `600519-fixture.html`，首屏把 **1,480.50** 作为主报价，表内称「最新价」，页脚称「数据来自公开接口」。读者单独拿到旧文件或它的打印件时，仍会遇到首轮问题。将旧文件撤出交付目录，或用带完整演示标识的页面替换原路径并同步文件名。验收应覆盖目录内每一份仍可发布的 fixture 报告。 [旧演示页 6、61–66、82、98–101](../reports/600519-fixture.html#L61)
++
++## 剩余 P1
++
++### P1-1 首屏错误遮住报价，缓存标识离报价过远
++
++离线 Chromium 在 **320×568** 下，实源页主标题从距顶部 **645 px** 开始，报价从 **683 px** 开始。**360×640** 下，报价从 **591 px** 开始，完整报价和时点叶过首屏。把当前采用的来源、数据时点与可用性紧贴报价。行情行内可写「腾讯行情 · 东方财富暂不可用」或「上次可用行情 · 缓存于……」，公司和财报使用各自标题旁的状态。将接口原文移入可展开的技术详情。抓取方式另列，便于区分当天请求和历史收盘日期。 [实源页 80–86、98–108](../reports/600519-live.html#L80) · [生成器 289–293、327–331、377–391](../gateway/yanzhi_gateway/report.py#L289)
++
++### P1-2 首屏校验结论无法回答「这一个数字核对过吗」
++
++实源页「7 项一致」含最新价，涨跌幅根本未进入默认比较范围，市盈率也未列在已核对或未覆盖项中。财报「1 项未覆盖」对应销售毛利率，页面还有默认不比较的营业总收入和归母净利润。用价 10 对 12 的离线样例复现，首屏仍按普通样式展示 10，冲突表才给出两值，明细又把该价格列为「已核对」。模拟无共同值时还同时显示「未配置第二源」和次源名称。按显示指标标「容差内一致／有差异／未核对／口径不可比」，报价旁直接呈现价格和涨跌幅状态。冲突表应标双方来源、时点、数值单位与阈值，校验入口分别命名为「行情核对明细」和「财报核对明细」。 [实源页 83–100、108](../reports/600519-live.html#L83) · [生成器 192–212、471–526](../gateway/yanzhi_gateway/report.py#L192) · [比较字段及口径 14–27、80–82、155–190](../gateway/yanzhi_gateway/crosscheck.py#L14) · [报价口径过滤 14–27](../gateway/yanzhi_gateway/adapters/multi.py#L14)
++
++### P1-3 部分失败仍画出伪行情结构，全失败诊断缺少可扫读摘要
++
++注入行情失败、财报成功后，首屏出现「— 元 · 最新价」，行情区生成 **12 行**空指标，校验卡写「未配置第二源」。按模块实际可用性决定渲染结构，报价位置直接说明行情本次未取得，成功财报照常展示。全失败诊断页可在首屏列三模块简短状态与一次重试指引，把各源错误展开查看，避免同一错误在模块状态和正文重复。 [生成器 265–297、308–352、394–421、561–579](../gateway/yanzhi_gateway/report.py#L308)
++
++### P1-4 空模块仍按齐全报告交付
++
++注入空财报响应后，HTML 正文显示「数据源未返回可展示的财报指标」，CLI 同一运行仍返回 `status: complete` 和 **0**。判定可用性时区分成功返回、无可展示内容与请求失败，并用同一模块状态生成页面和 CLI 输出。对 `partial` 与 `failed` 的非零退出码，交付说明应明确先读取 stdout 中的状态和产物路径，再决定用部分报告还是诊断页交付。 [生成器 235–242、442–445、614–620](../gateway/yanzhi_gateway/report.py#L235) · [交付说明 16–23](../commands/report.md#L16)
++
++### P1-5 窄屏横滑时丢失指标列与操作提示
++
++在 **320 px** 视口，财报可视区 **286 px**，表可滚动宽 **385 px**，原生表格右侧列需要横滚。指标列定位为 `static`，横滑会移出该列。提示由 `.scroll::after` 生成，在财报整表末尾。将提示放在表前并关联滚动区，让键盘和读屏用户进入区域前即获得操作提示。财报横滚时保留指标列，验收 320/360 px 与 200% 放大下的最后一列。 [实源页 45–52、64–69、108](../reports/600519-live.html#L45)
++
++### 新增 P1 财报将期末指标统一标成累计
++
++两页财报 caption 都将整表口径写成「累计（年初至报告期末）」。两页展示的资产负债率按期末总负债除以期末总资产计算，演示页的每股净资产也是期末指标。表头应说明列为报告期末，并按指标标注累计或期末。金额行用与单元格一致的展示单位，或说明各单元格自带单位。同时将财报模块与出处中的日期标为「报告期末」，让抓取时点另有明确字段。 [演示页 106–108](../reports/600519-demo.html#L106) · [实源页 106–115](../reports/600519-live.html#L106) · [生成器 449–467](../gateway/yanzhi_gateway/report.py#L449) · [指标定义 54–77](../gateway/yanzhi_gateway/crosscheck.py#L54)
+
+apply patch
+patch: completed
+D:\workplace\金融助手插件\reviews\round2-ux.md
+diff --git a/reviews/round2-ux.md b/reviews/round2-ux.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..128cb32ba5e42489e3251091ed5239470160b53c
+--- /dev/null
++++ b/reviews/round2-ux.md
+@@ -0,0 +1,52 @@
++# 第二轮 UX 与可访问性审查
++
++**首轮 10 项中，1 项 FIXED，9 项 PARTIAL，0 项 NOT FIXED。剩余 1 项 P0、6 项 P1。** P0 仍出现在首轮的旧演示产物中。新增 P1 为财报将期末指标标成累计口径。
++
++直接审阅两份当前 HTML 的源码，并复查首轮引用的旧演示文件、生成器和交付说明。用本地构造数据检验未出现在样本中的状态。默认文件名与退出码通过替换数据获取和文件写入验证。使用离线 Chromium 检查窄屏、键盘和 A4 打印。读屏器与移动实机未测。 [首轮审查](round1-ux.md) · [演示样本](../reports/600519-demo.html) · [实源样本](../reports/600519-live.html)
++
++## 首轮逐条复核
++
++| 首轮条目 | 状态 | 第二轮证据 |
++| --- | --- | --- |
++| P0-1 演示报价识别 | **PARTIAL** | 当前演示文件名含 `demo`，浏览器标题、主标题及报价前的警示明确标为演示，报价为「演示参考价」，页脚为「本地演示数据」。模拟主动选用和回退到 fixture 均得到相同标识，默认文件名含 `-demo-`。首轮所指旧文件仍呈现无警示的大字报价。 [当前演示页 6、80–86、122–125](../reports/600519-demo.html#L80) · [旧演示页 61–66、98–101](../reports/600519-fixture.html#L61) · [生成器 263、281–293、604–615](../gateway/yanzhi_gateway/report.py#L263) |
++| P1-1 备用来源与时效 | **PARTIAL** | 报价旁有北京时间及来源，三模块各有来源、数据时间及缓存状态。实源页首屏仍铺开行情和公司信息的原始错误，模块状态只写「实时抓取」，备用源身份需要回看错误。过期缓存有模块级标记，主报价仍显示「最新价」。 [实源页 80–86、98–108](../reports/600519-live.html#L80) · [生成器 324–330、377–391](../gateway/yanzhi_gateway/report.py#L324) |
++| P1-2 校验范围与冲突定位 | **PARTIAL** | 实源页增加行情 7 项和财报 16 项的计数、指标中文名、次源时点及逐期财报明细。冲突表已有相对差和容差。涨跌幅等默认排除项未在明细交代，价格有分歧时主报价仍照常展示。 [实源页 83–100、108](../reports/600519-live.html#L91) · [生成器 327–340、471–526](../gateway/yanzhi_gateway/report.py#L471) |
++| P1-3 失败、空缺与成功结果 | **PARTIAL** | 行情失败仍保留成功的公司与财报。公司单项缺失写「未提供」，财报分别提示请求失败和无可展示指标。全失败页已有标的、移动 viewport、生成时间、三模块及重试指引。部分失败仍呈现空报价和空行情表，全失败页默认铺开技术错误。 [生成器 308–352、424–445、561–579](../gateway/yanzhi_gateway/report.py#L308) |
++| P1-4 命令与交付状态 | **PARTIAL** | 用本地构造结果验证了 `complete/0`、`partial/1`、`failed/2`，演示另带 `(demo)`。交付说明区分诊断页。空财报仍使 CLI 输出 `complete/0`，与交付说明的「三项齐全」冲突。备用源和缓存也缺少结构化 CLI 标志。 [生成器 235–242、615–620](../gateway/yanzhi_gateway/report.py#L235) · [交付说明 16–23](../commands/report.md#L16) |
++| P1-5 窄屏表格和读屏上下文 | **PARTIAL** | 两页各三张表均有 `caption`、行列 `scope`、原生表格布局与有名称的聚焦容器。Chromium 键盘可进入并横滚，焦点轮廓可见。横滑提示位于整表下方，财报指标列会随表滚出。 [两页共用样式 45–52、64–69](../reports/600519-demo.html#L45) · [实源页 100、108、110–117](../reports/600519-live.html#L100) |
++| P1-6 对比度 | **FIXED** | WCAG 相对亮度复算显示，`--down #17683a` 对页面底色为 **6.30∶1**，`--muted #56605a` 对页面、白卡和表头分别为 **6.03∶1、6.53∶1、6.24∶1**，灰色状态徽标为 **6.54∶1**，均超过普通文字 AA 的 **4.5∶1**。报价时点为 14 px，涨跌方向仍有正负符号，部分状态说明仍为 12–13 px。 [两页共用样式 8–15、29–34、44–63](../reports/600519-live.html#L8) |
++| P2-1 单位与时间口径 | **PARTIAL** | 样本首屏与行情表标签一致，实源为「最新价」、演示为「演示参考价」，构造收盘分支在两处均显示「收盘价」。行情估值有「倍」，金额有「亿元」，股本有「亿股」，每股财务指标的行头有「元/股」。股价仍只标「元」，财报金额行头「元」与单元格「亿元」混用。构造样例的报价方向在极小值时仍按未舍入数值着色。首屏有 `<time>` 和北京时间，页脚生成时间无时区，出处仍以「数据时间」混指时点与报告期末。 [两页报价、行情与财报](../reports/600519-live.html#L83) · [页脚](../reports/600519-demo.html#L122) · [生成器 141–151、276–282、328–330](../gateway/yanzhi_gateway/report.py#L141) |
++| P2-2 摘要与出处 | **PARTIAL** | 出处表增加缓存状态和内容哈希，末尾说明双摘要及覆盖范围。摘要仍占首屏一张卡，出处仍展示 `get_quote` 等工具键和 `miss`，首屏缺出处及校验明细跳转，实源页的研究用途提示仍在页脚。 [实源页 90–96、110–125](../reports/600519-live.html#L90) |
++| P2-3 分享与打印 | **PARTIAL** | 新增打印规则，默认文件名带标的和分钟，同一分钟重跑仍可能覆盖。离线 Chromium A4、12 mm 边距、关闭背景时，两页均为 4 张纸，第一页保留报价，演示警示也在第一页，财报最右列金额可读且末页有免责声明。默认折叠的校验字段不会打印，手动展开后会打印。整表禁止内部断页，缺分表续页和逐行断页规则。 [两页共用打印样式 70–75](../reports/600519-demo.html#L70) · [实源页校验详情 96](../reports/600519-live.html#L96) · [默认文件名 607–612](../gateway/yanzhi_gateway/report.py#L607) |
++
++## 剩余 P0
++
++### P0-1 旧演示文件仍可作为真实行情误传
++
++直接打开同目录的 `600519-fixture.html`，首屏把 **1,480.50** 作为主报价，表内称「最新价」，页脚称「数据来自公开接口」。读者单独拿到旧文件或它的打印件时，仍会遇到首轮问题。将旧文件撤出交付目录，或用带完整演示标识的页面替换原路径并同步文件名。验收应覆盖目录内每一份仍可发布的 fixture 报告。 [旧演示页 6、61–66、82、98–101](../reports/600519-fixture.html#L61)
++
++## 剩余 P1
++
++### P1-1 首屏错误遮住报价，缓存标识离报价过远
++
++离线 Chromium 在 **320×568** 下，实源页主标题从距顶部 **645 px** 开始，报价从 **683 px** 开始。**360×640** 下，报价从 **591 px** 开始，报价下缘和行情时点都超出首屏。把当前采用的来源、数据时点与可用性紧贴报价。行情行内可写「腾讯行情 · 东方财富暂不可用」或「上次可用行情 · 过期缓存 · 报价截至……」，公司和财报使用各自标题旁的状态。将接口原文移入可展开的技术详情。抓取方式另列，便于区分当天请求和历史收盘日期。 [实源页 80–86、98–108](../reports/600519-live.html#L80) · [生成器 289–293、327–331、377–391](../gateway/yanzhi_gateway/report.py#L289)
++
++### P1-2 首屏校验结论无法回答「这一个数字核对过吗」
++
++实源页「7 项一致」含最新价，涨跌幅根本未进入默认比较范围，市盈率也未列在已核对或未覆盖项中。财报「1 项未覆盖」对应销售毛利率，页面还有默认不比较的营业总收入和归母净利润。用价 10 对 12 的离线样例复现，首屏仍按普通样式展示 10，冲突表才给出两值，明细又把该价格列为「已核对」。模拟无共同值时还同时显示「未配置第二源」和次源名称。按显示指标标「容差内一致／有差异／未核对／口径不可比」，报价旁直接呈现价格和涨跌幅状态。冲突表应标双方来源、时点、数值单位与阈值，校验入口分别命名为「行情核对明细」和「财报核对明细」。 [实源页 83–100、108](../reports/600519-live.html#L83) · [生成器 192–212、471–526](../gateway/yanzhi_gateway/report.py#L192) · [比较字段及口径 14–27、80–82、155–190](../gateway/yanzhi_gateway/crosscheck.py#L14) · [报价口径过滤 14–27](../gateway/yanzhi_gateway/adapters/multi.py#L14)
++
++### P1-3 部分失败仍显示空行情表，全失败诊断缺少简明摘要
++
++注入行情失败、财报成功后，首屏出现「— 元 · 最新价」，行情区生成 **12 行**空指标，校验卡写「未配置第二源」。按模块实际可用性决定渲染结构，报价位置直接说明行情本次未取得，成功财报照常展示。全失败诊断页可在首屏列三模块简短状态与一次重试指引，把各源错误展开查看，避免同一错误在模块状态和正文重复。 [生成器 265–297、308–352、394–421、561–579](../gateway/yanzhi_gateway/report.py#L308)
++
++### P1-4 空模块仍按齐全报告交付
++
++注入空财报响应后，HTML 正文显示「数据源未返回可展示的财报指标」，CLI 同一运行仍返回 `status: complete` 和 **0**。判定可用性时区分成功返回、无可展示内容与请求失败，并用同一模块状态生成页面和 CLI 输出。对 `partial` 与 `failed` 的非零退出码，交付说明应明确先读取 stdout 中的状态和产物路径，再决定用部分报告还是诊断页交付。 [生成器 235–242、442–445、614–620](../gateway/yanzhi_gateway/report.py#L235) · [交付说明 16–23](../commands/report.md#L16)
++
++### P1-5 窄屏横滑时丢失指标列与操作提示
++
++在 **320 px** 视口，财报可视区 **286 px**，表可滚动宽 **385 px**，原生表格右侧列需要横滚。指标列定位为 `static`，横滑会移出该列。提示由 `.scroll::after` 生成，在财报整表末尾。将提示放在表前并关联滚动区，让键盘和读屏用户进入区域前即获得操作提示。财报横滚时保留指标列，验收 320/360 px 与 200% 放大下的最后一列。 [实源页 45–52、64–69、108](../reports/600519-live.html#L45)
++
++### 新增 P1 财报将期末指标统一标成累计
++
++两页财报 caption 都将整表口径写成「累计（年初至报告期末）」。两页展示的资产负债率按期末总负债除以期末总资产计算，演示页的每股净资产也是期末指标。表头应说明列为报告期末，并按指标标注累计或期末。金额行用与单元格一致的展示单位，或说明各单元格自带单位。同时将财报模块与出处中的日期标为「报告期末」，让抓取时点另有明确字段。 [演示页 106–108](../reports/600519-demo.html#L106) · [实源页 106–115](../reports/600519-live.html#L106) · [生成器 449–467](../gateway/yanzhi_gateway/report.py#L449) · [指标定义 54–77](../gateway/yanzhi_gateway/crosscheck.py#L54)
+
+exec
+"C:\\Windows\\system32\\cmd.exe" /c "python -B -c \"import base64; exec(base64.b64decode('CmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IENvdW50ZXIKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCByZSwgc3lzCmZyb20gYnM0IGltcG9ydCBCZWF1dGlmdWxTb3VwCnN5cy5wYXRoLmluc2VydCgwLCdnYXRld2F5JykKZnJvbSB5YW56aGlfZ2F0ZXdheS5yZXBvcnQgaW1wb3J0IHJlbmRlcl9yZXBvcnQKd29yaz1QYXRoKCdyZXZpZXdzL3JvdW5kMi11eC5tZCcpCmRvYz13b3JrLnJlYWRfdGV4dChlbmNvZGluZz0ndXRmLTgnKQpyMT0od29yay5wYXJlbnQvJ3JvdW5kMS11eC5tZCcpLnJlYWRfdGV4dChlbmNvZGluZz0ndXRmLTgnKQpvbGQ9cmUuZmluZGFsbChyJ14jIyMgKFBbMDEyXS1cZCspICcscjEscmUuTSkKbmV3PXJlLmZpbmRhbGwocideXHwgKFBbMDEyXS1cZCspIC4qP1x8IFwqXCooRklYRUR8UEFSVElBTHxOT1QgRklYRUQpXCpcKiBcfCcsZG9jLHJlLk0pCmFzc2VydCBbayBmb3IgayxfIGluIG5ld109PW9sZCwob2xkLG5ldykKYXNzZXJ0IENvdW50ZXIocyBmb3IgXyxzIGluIG5ldyk9PXsnRklYRUQnOjEsJ1BBUlRJQUwnOjl9CnBhcnRzPWRvYy5zcGxpdCgnIyMg5Ymp5L2ZIFAwXG4nKVsxXS5zcGxpdCgnIyMg5Ymp5L2ZIFAxXG4nKQphc3NlcnQgW2xlbihyZS5maW5kYWxsKCdeIyMjICcsIHAsIHJlLk0pKSBmb3IgcCBpbiBwYXJ0c109PVsxLDZdCmZvciB0YXJnZXQgaW4gc2V0KHJlLmZpbmRhbGwocidcXVwoKFteKV0qKVwpJyxkb2MpKToKICAgIGZpbGVuYW1lLCBfLCBsaW5lID0gdGFyZ2V0LnBhcnRpdGlvbignI0wnKQogICAgZmlsZT13b3JrLnBhcmVudC9maWxlbmFtZQogICAgYXNzZXJ0IGZpbGUuaXNfZmlsZSgpLGZpbGUKICAgIGlmIGxpbmU6CiAgICAgICAgYXNzZXJ0IDE8PWludChsaW5lKTw9bGVuKGZpbGUucmVhZF9ieXRlcygpLnNwbGl0bGluZXMoKSksdGFyZ2V0CmZvciBuYW1lIGluICgnZGVtbycsJ2xpdmUnKToKICAgIHNyYz1QYXRoKGYncmVwb3J0cy82MDA1MTkte25hbWV9Lmh0bWwnKS5yZWFkX3RleHQoZW5jb2Rpbmc9J3V0Zi04JykKICAgIHBhZ2U9QmVhdXRpZnVsU291cChzcmMsJ2h0bWwucGFyc2VyJykKICAgIGFzc2VydCBsZW4ocGFnZS5zZWxlY3QoJ2Rpdi5zY3JvbGxbdGFiaW5kZXg9IjAiXVtyb2xlPSJyZWdpb24iXVthcmlhLWxhYmVsXSA+IHRhYmxlJykpPT0zCiAgICBmb3IgdGFibGUgaW4gcGFnZS5zZWxlY3QoJ3RhYmxlJyk6CiAgICAgICAgYXNzZXJ0IHRhYmxlLmNhcHRpb24gYW5kIGFsbChoLmdldCgnc2NvcGUnKT09J2NvbCcgZm9yIGggaW4gdGFibGUuc2VsZWN0KCd0aGVhZCB0aCcpKSBhbmQgYWxsKHRyLnNlbGVjdF9vbmUoJ3RoW3Njb3BlPXJvd10nKSBmb3IgdHIgaW4gdGFibGUuc2VsZWN0KCd0Ym9keSB0cicpKQpkZWYgc291cChxdW90ZV9kYXRhKToKICAgIHNuYXA9eydzeW1ib2wnOic2MDA1MTknLCdxdW90ZSc6eydkYXRhJzpxdW90ZV9kYXRhLCdwcm92ZW5hbmNlJzp7J3NvdXJjZSc6J3R1c2hhcmUnLCdhc19vZic6JzIwMjYtMTEtMjMnfX0sJ3Byb2ZpbGUnOnsnZGF0YSc6e319LCdmaW5hbmNpYWxzJzp7J2RhdGEnOnt9fX0KICAgIHJldHVybiBCZWF1dGlmdWxTb3VwKHJlbmRlcl9yZXBvcnQoc25hcCksJ2h0bWwucGFyc2VyJykKY2xvc2U9c291cCh7J3ByaWNlJzoxMCwncHJpY2Vfa2luZCc6J2Nsb3NlJywnY2hhbmdlX3BjdCc6LTAuMDAxfSkKYXNzZXJ0IGNsb3NlLnNlbGVjdF9vbmUoJy5wcmljZSBzbWFsbCcpLmdldF90ZXh0KHN0cmlwPVRydWUpPT0n5YWDIMK3IOaUtuebmOS7tycKYXNzZXJ0IGNsb3NlLnNlbGVjdF9vbmUoJ3RhYmxlIHRib2R5IHRoJykuZ2V0X3RleHQoc3RyaXA9VHJ1ZSk9PSfmlLbnm5jku7cnCmFzc2VydCBjbG9zZS5zZWxlY3Rfb25lKCcuY2hnLmRvd24nKS5nZXRfdGV4dChzdHJpcD1UcnVlKT09JzAuMDAlJwphc3NlcnQgJ+aXtueCueWPticgbm90IGluIGRvYwpwcmludChmJ3t3b3JrLmFzX3Bvc2l4KCl9IHwge2xlbihuZXcpfSDmnaHpppbova7nirbmgIEgfCDliankvZkgMSBQMCAvIDYgUDEgfCDor4Hmja7pk77mjqXjgIHooajmoLzor63kuYnlkozmlLbnm5jliIbmlK/moLjpqozpgJrov4cnKQo='))\"" in D:\workplace\金融助手插件
+ succeeded in 309ms:
+reviews/round2-ux.md | 10 条首轮状态 | 剩余 1 P0 / 6 P1 | 证据链接、表格语义和收盘分支核验通过
+
+codex
+已完成离线审查，结果写入 [reviews/round2-ux.md](D:/workplace/金融助手插件/reviews/round2-ux.md)。
+
+首轮 10 项中，1 项 FIXED、9 项 PARTIAL、0 项 NOT FIXED。剩余 1 项 P0、6 项 P1。新版演示页的文件名、首屏和页脚标识一致，P0 来自同目录仍保留的旧演示文件。
+
+已用离线 Chromium 验证窄屏、键盘横滚和 A4 打印。读屏器与移动实机未测。
+tokens used
+127,076
+已完成离线审查，结果写入 [reviews/round2-ux.md](D:/workplace/金融助手插件/reviews/round2-ux.md)。
+
+首轮 10 项中，1 项 FIXED、9 项 PARTIAL、0 项 NOT FIXED。剩余 1 项 P0、6 项 P1。新版演示页的文件名、首屏和页脚标识一致，P0 来自同目录仍保留的旧演示文件。
+
+已用离线 Chromium 验证窄屏、键盘横滚和 A4 打印。读屏器与移动实机未测。

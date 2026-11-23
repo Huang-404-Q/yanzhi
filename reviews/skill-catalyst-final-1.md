@@ -1,0 +1,6 @@
+﻿- **结论** 静态复核为 0 个 P0、5 个 P1，未通过。P2 记录宿主对标题双向字符的显示，需实测确认。
+- **P1｜旧缓存可重放错误归属。** 同路由的修复前 v4 缓存若含 600519 公告与缺码他司公告，当前命中仍返回两条且标 `identity_verified=true`。旧缓存也缺 `truncated`，取满 100 条时仍可漏掉截断警示。[旧回包](skill-catalyst-r1-1.log#L549) · [旧版本](skill-catalyst-r1-1.log#L684) · [当前版本](../gateway/yanzhi_gateway/server.py#L76) · [缓存校验](../gateway/yanzhi_gateway/server.py#L99)
+- **P1｜明示指数仍可查成个股。** `/yanzhi:catalysts 上证指数 000001` 按命令取代码 `000001` 时，取数和清单都解析为 `000001.SZ`，实际查询平安银行公告。[命令](../commands/catalysts.md#L8) · [证券解析](../gateway/yanzhi_gateway/utils.py#L62) · [清单校验](../gateway/yanzhi_gateway/server.py#L723)
+- **P1｜分类统计错计。** 单条《关于无锡子公司收到行政处罚决定书的公告》中的「无」触发否定，事件计 0。单条《关于首次公开发行部分限售股上市流通的公告》也因缺少「限售股上市流通」关键词而计 0。[分类规则](../skills/catalyst-radar/SKILL.md#L14) · [统计模板](../skills/catalyst-radar/SKILL.md#L43)
+- **P1｜无效及越窗日期计入 90 天。** 合成两条 600519 有标题公告，日期分别为字符串 `NaT` 和 `2000-01-01`，适配器均纳入计数，排序还将 `as_of` 设为 `NaT`。[日期处理](../gateway/yanzhi_gateway/adapters/announcement_adapter.py#L47) · [窗口模板](../skills/catalyst-radar/SKILL.md#L41)
+- **P1｜有效空窗被改写成取数失败。** 对有效证券合成巨潮成功空表，无缓存时工具返回 `SOURCE_ERROR`，有过期但未超兜底上限的缓存时则回放旧公告。失败清单仍生成双摘要，模板未要求在 `complete=false` 时标为不可用。[空表分支](../gateway/yanzhi_gateway/adapters/announcement_adapter.py#L34) · [缓存降级](../gateway/yanzhi_gateway/server.py#L137) · [清单](../gateway/yanzhi_gateway/provenance.py#L199) · [摘要模板](../skills/catalyst-radar/SKILL.md#L64)

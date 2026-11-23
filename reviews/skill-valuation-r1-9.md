@@ -1,0 +1,6 @@
+- **P1｜身份未验证的财报参与估值。** 让已验证财报源失败，新浪只回无证券代码的 `20260930` 每股净资产 5 元。行情市值 2,000、总股本 200 时，`get_valuation("600519.SH")` 返回 `symbol=600519`、PB 2 倍，并丢失财报的 `identity_verified=false`，使 Skill 无法执行具名限制。见 `gateway/yanzhi_gateway/server.py:386–438`。
+- **P1｜PB 混用期末与当前股本。** 合成已验证回包，期末每股净资产 5 元、期末股本 100 股、之后股本增至 200 股、当前市值 2,000 元。工具算出账面权益 1,000 元、PB 2 倍，按 `bvps_adjusted` 的期末口径应为 500 元、4 倍。见 `gateway/yanzhi_gateway/crosscheck.py:73–77`、`server.py:407–415`。
+- **P1｜估值丢失降级与过期原因。** 模拟 `auto` 因 AKShare 不可用切入演示数据，估值的输入来源仍可见 `fixture`，但顶层降级标记为 `false`、原因为空。模拟报价源故障且命中 1,200 秒旧缓存，估值顶层仍为 `cache_state=miss`、`degraded=false`，清单仅保留底层 `stale` 状态，回包缺少过期年龄及降级原因。见 `server.py:344–368、435–458`。
+- **P1｜关键冲突告警未交付。** 合成当日报价市值主源 2,000 元、次源 3,000 元且判定 `conflict`，同时东财 2025 年报归母利润存在 100 元和 200 元两个版本。工具直接返回 PE 20 倍，估值与清单均无可转述的校验明细或年报版本冲突。见 `server.py:393–405、435–438`、`gateway/yanzhi_gateway/provenance.py:140–150`。
+- **P1｜估值时点错标为利润期末。** 内置 `600519` fixture 的市值来自 `2026-11-20T15:00:00+08:00` 报价，估值顶层 `as_of` 却为 `20241231`，Skill 将该字段展示为「数据时点」。见 `server.py:451–458`、`skills/valuation/SKILL.md:37`。
+- **P1｜资料源故障阻断可计算的指标。** 合成已验证行情市值 2,000 元、年报归母利润 100 元，单独令 `get_profile` 失败。工具整单返回 `SOURCE_ERROR`，丢失无需股本即可计算的 PE 20 倍和盈利收益率 5%。见 `server.py:377–405`、`skills/valuation/SKILL.md:18`。

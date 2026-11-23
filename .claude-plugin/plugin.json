@@ -1,0 +1,16 @@
+{
+  "name": "yanzhi",
+  "version": "0.1.0",
+  "description": "Traceable, reproducible A-share research assistant. Every number has a source; every analysis can be re-run.",
+  "author": {
+    "name": "YanZhi contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "finance",
+    "a-share",
+    "investment-research",
+    "provenance",
+    "reproducible"
+  ]
+}

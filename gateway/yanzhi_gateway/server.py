@@ -1,0 +1,760 @@
+"""MCP server for the YanZhi data gateway.
+
+One server instead of five: adapters, cache, provenance and run manifests live
+behind a small set of tools. Every response carries where its numbers came from
+and what the run could verify.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from typing import Any, Callable
+
+from mcp.server.mcpserver import MCPServer
+
+from .adapters.announcement_adapter import AnnouncementAdapter
+from .adapters.base import AdapterError, AdapterResult
+from .adapters.history_adapter import HistoryAdapter
+from .cache import SqliteCache
+from .provenance import Provenance, RunManifest, make_envelope, now_cst
+from .registry import get_adapter
+from .utils import SymbolError, resolve_symbol, sanitize_error
+
+mcp = MCPServer("yanzhi-data")
+
+_cache = SqliteCache()
+_manifests: dict[str, RunManifest] = {}
+_current_run_id = ""
+
+
+def _start_run() -> RunManifest:
+    """Each analysis gets its own manifest so overlapping runs cannot mix."""
+    global _current_run_id
+    manifest = RunManifest()
+    _manifests[manifest.run_id] = manifest
+    _current_run_id = manifest.run_id
+    if len(_manifests) > 20:
+        for old in list(_manifests)[: len(_manifests) - 20]:
+            _manifests.pop(old, None)
+    return manifest
+
+
+def _manifest_for(run_id: str = "") -> RunManifest:
+    if run_id:
+        existing = _manifests.get(run_id)
+        if existing is not None:
+            return existing
+        # An evicted/unknown run must not borrow the current one: create an empty
+        # manifest under that id so the caller sees zero calls, not foreign ones.
+        manifest = RunManifest()
+        manifest.run_id = run_id
+        _manifests[run_id] = manifest
+        return manifest
+    return _manifests.get(_current_run_id) or _start_run()
+
+
+_start_run()
+_adapter = get_adapter()
+_history_adapter = HistoryAdapter()
+_announcement_adapter = AnnouncementAdapter()
+
+TTL = {
+    "quote": 60,
+    "profile": 86_400,
+    "financials": 21_600,
+    "history": 3_600,
+    "announcements": 3_600,
+}
+STALE_MAX = {
+    "quote": 86_400,
+    "profile": 604_800,
+    "financials": 2_592_000,
+    "history": 604_800,
+    "announcements": 604_800,
+}
+SCHEMA_VERSION = "v5"  # bump when cache payload semantics change; older entries are untrusted
+
+
+def adapter_fingerprint(adapter) -> str:
+    """Cache identity: route, adapter classes, schema version, credential scope.
+
+    Names alone are not enough: two same-named routes with different classes or
+    credentials must not share cached data or old validation evidence.
+    """
+    sources = getattr(adapter, "sources", None) or [adapter]
+    route = ">".join(source.name for source in sources)
+    token = os.environ.get("YANZHI_TUSHARE_TOKEN") or ""
+    token_scope = f"|tk:{hashlib.sha256(token.encode()).hexdigest()[:8]}" if token else ""
+    return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+
+
+def _security_id(value: Any) -> str | None:
+    try:
+        return resolve_symbol(str(value or "")).canonical
+    except SymbolError:
+        return None
+
+
+def _payload_matches(payload: dict[str, Any], code: str) -> bool:
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        return False
+    symbol = data.get("symbol")
+    if symbol is not None and str(symbol) != code:
+        return False
+    return bool(payload.get("source")) and bool(payload.get("as_of") is not None)
+
+
+def _cache_key(kind: str, canonical: str, variant: str) -> str:
+    key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+    return key + (f":{variant}" if variant else "")
+
+
+def _serve(
+    tool: str,
+    kind: str,
+    symbol: str,
+    loader: Callable[[], AdapterResult],
+    args: dict[str, Any],
+    variant: str = "",
+    run_id: str = "",
+) -> dict[str, Any]:
+    sec = resolve_symbol(symbol)
+    key = _cache_key(kind, sec.canonical, variant)
+    adapter_degraded = getattr(_adapter, "degraded", False)
+    adapter_reason = getattr(_adapter, "degraded_reason", "")
+    cache_state = "miss"
+    stale_age = 0.0
+
+    cached = _cache.get(key)
+    if cached is not None and not _payload_matches(cached, sec.code):
+        cached = None
+    if cached is not None:
+        payload = cached
+        cache_state = "hit"
+    else:
+        try:
+            result = loader()
+        except AdapterError as exc:
+            stale = _cache.get_stale(key)
+            age = stale[1] if stale else 0.0
+            if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+                raise
+            payload, stale_age = stale
+            cache_state = "stale"
+            payload = {
+                **payload,
+                "degraded": True,
+                "degraded_reason": (
+                    f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+                    "数字已过期，请勿当作实时行情。"
+                ),
+            }
+        else:
+            identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
+            reason = "；".join(
+                part for part in (result.degraded_reason, identity_note) if part
+            )
+            # A non-identity-verified fresh response must not displace an older
+            # response whose identity was verified: prefer the labelled stale one.
+            stale = _cache.get_stale(key) if not result.identity_verified else None
+            prefer_stale = (
+                stale is not None
+                and stale[1] <= STALE_MAX[kind]
+                and (stale[0].get("fields") or {}).get("identity_verified", False)
+            )
+            if prefer_stale:
+                payload, stale_age = stale
+                cache_state = "stale"
+                payload = {
+                    **payload,
+                    "degraded": True,
+                    "degraded_reason": "已验证来源失败，使用过期缓存；未采用身份未验证的新数据。",
+                }
+            else:
+                payload = {
+                    "data": result.data,
+                    "source": result.source,
+                    "endpoint": result.endpoint,
+                    "as_of": result.as_of,
+                    "unit": result.unit,
+                    "fields": {
+                        **result.fields,
+                        "identity_verified": result.identity_verified,
+                    },
+                    "cross_check": result.cross_check or {},
+                    "degraded": result.degraded or not result.identity_verified,
+                    "degraded_reason": reason,
+                    "fetched_at": now_cst(),
+                }
+                ttl = TTL[kind]
+                if payload.get("degraded") or not (
+                    payload.get("fields") or {}
+                ).get("identity_verified", False):
+                    ttl = min(ttl, 300)  # let a recovered primary source retake the cache
+                _cache.put(key, payload, ttl, result.source)
+
+    # Identity is a property of the payload, not of the write path: enforce it on
+    # cache hits and stale fallbacks too, including entries written by older builds.
+    identity_verified = (payload.get("fields") or {}).get("identity_verified", False)
+    if not identity_verified:
+        note = "数据源回包无法验证证券身份，仅作参考。"
+        reason = str(payload.get("degraded_reason") or "")
+        payload = {
+            **payload,
+            "degraded": True,
+            "degraded_reason": reason if note in reason else "；".join(
+                part for part in (reason, note) if part
+            ),
+        }
+
+    prov = Provenance(
+        source=payload["source"],
+        endpoint=payload["endpoint"],
+        symbol=sec.code,
+        as_of=payload["as_of"],
+        fetched_at=payload.get("fetched_at", now_cst()),
+        unit=payload.get("unit", ""),
+        fields=payload.get("fields", {}),
+        cache_hit=cache_state != "miss",
+        cache_state=cache_state,
+        stale_age_s=round(stale_age, 1),
+        returned_at=now_cst(),
+        degraded=adapter_degraded or bool(payload.get("degraded")),
+        degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
+        cross_check=payload.get("cross_check") or {},
+    )
+    envelope = make_envelope(payload["data"], prov)
+    _manifest_for(run_id).record(tool, {"symbol": sec.canonical, **args}, envelope)
+    return envelope
+
+
+def _error(
+    tool: str, symbol: str, args: dict[str, Any], exc: Exception, run_id: str = ""
+) -> dict[str, Any]:
+    code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
+    recorded_symbol = _security_id(symbol) or symbol
+    _manifest_for(run_id).record_error(
+        tool, {"symbol": recorded_symbol, **args}, code
+    )
+    return {
+        "error": sanitize_error(exc),
+        "error_code": code,
+        "symbol": symbol,
+        "hint": "把失败原因告诉用户，不要用记忆补全缺失数字。",
+    }
+
+
+@mcp.tool()
+def get_quote(symbol: str, run_id: str = "") -> dict[str, Any]:
+    """A股最新行情（价格、涨跌幅、成交额、换手率、PE/PB、市值）。
+
+    symbol 支持 600519 / SH600519 / 600519.SH。返回 data + provenance；
+    provenance.cross_check 说明两源核对结果，content_hash 用于数据比对。
+    """
+    try:
+        sec = resolve_symbol(symbol)
+        return _serve(
+            "get_quote",
+            "quote",
+            sec.canonical,
+            lambda: _adapter.get_quote(sec.canonical),
+            args={},
+            run_id=run_id,
+        )
+    except (SymbolError, AdapterError) as exc:
+        return _error("get_quote", symbol, {}, exc, run_id=run_id)
+
+
+@mcp.tool()
+def get_profile(symbol: str, run_id: str = "") -> dict[str, Any]:
+    """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
+    try:
+        sec = resolve_symbol(symbol)
+        return _serve(
+            "get_profile",
+            "profile",
+            sec.canonical,
+            lambda: _adapter.get_profile(sec.canonical),
+            args={},
+            run_id=run_id,
+        )
+    except (SymbolError, AdapterError) as exc:
+        return _error("get_profile", symbol, {}, exc, run_id=run_id)
+
+
+@mcp.tool()
+def get_financials(symbol: str, periods: int = 4, run_id: str = "") -> dict[str, Any]:
+    """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+    try:
+        sec = resolve_symbol(symbol)
+        n = max(1, min(int(periods), 12))
+        return _serve(
+            "get_financials",
+            "financials",
+            sec.canonical,
+            lambda: _adapter.get_financials(sec.canonical, n),
+            args={"periods": n},
+            variant=f"p{n}",
+            run_id=run_id,
+        )
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("get_financials", symbol, {"periods": periods}, exc, run_id=run_id)
+
+
+@mcp.tool()
+def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any]:
+    """A股日线历史（东财为主、新浪兜底，重叠区间交叉校验）。成交量单位为股。"""
+    try:
+        sec = resolve_symbol(symbol)
+        n = max(5, min(int(days), 500))
+        return _serve(
+            "get_history",
+            "history",
+            sec.canonical,
+            lambda: _history_adapter.get_history(sec.canonical, n),
+            args={"days": n},
+            variant=f"d{n}",
+            run_id=run_id,
+        )
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
+
+
+@mcp.tool()
+def get_announcements(symbol: str, days: int = 90, run_id: str = "") -> dict[str, Any]:
+    """A股公司公告（巨潮资讯，回包带证券代码校验）。"""
+    try:
+        sec = resolve_symbol(symbol)
+        n = max(1, min(int(days), 365))
+        return _serve(
+            "get_announcements",
+            "announcements",
+            sec.canonical,
+            lambda: _announcement_adapter.get_announcements(sec.canonical, n),
+            args={"days": n},
+            variant=f"d{n}",
+            run_id=run_id,
+        )
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("get_announcements", symbol, {"days": days}, exc, run_id=run_id)
+
+
+def _derived_envelope(
+    tool: str,
+    symbol: str,
+    data: dict[str, Any],
+    *,
+    endpoint: str,
+    as_of: str,
+    formulas: dict[str, str],
+    run_id: str,
+    degraded: bool = False,
+    degraded_reason: str = "",
+    cache_state: str = "miss",
+    stale_age_s: float = 0.0,
+    cross_check: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    prov = Provenance(
+        source="derived",
+        endpoint=endpoint,
+        symbol=resolve_symbol(symbol).code,
+        as_of=as_of,
+        fetched_at=now_cst(),
+        returned_at=now_cst(),
+        fields={"formulas": formulas},
+        cache_state=cache_state,
+        stale_age_s=stale_age_s,
+        degraded=degraded,
+        degraded_reason=degraded_reason,
+        cross_check=cross_check
+        or {
+            "status": "unavailable",
+            "reason": "派生指标：核对状态见底层工具",
+        },
+    )
+    envelope = make_envelope(data, prov)
+    _manifest_for(run_id).record(tool, {"symbol": resolve_symbol(symbol).canonical}, envelope)
+    return envelope
+
+
+@mcp.tool()
+def get_valuation(symbol: str, run_id: str = "") -> dict[str, Any]:
+    """静态估值推导：静态 PE、PB 与盈利收益率，公式与输入全部公开。"""
+    try:
+        sec = resolve_symbol(symbol)
+    except SymbolError as exc:
+        return _error("get_valuation", symbol, {}, exc, run_id=run_id)
+
+    quote = get_quote(sec.canonical, run_id=run_id)
+    financials = get_financials(sec.canonical, 8, run_id=run_id)
+    profile = get_profile(sec.canonical, run_id=run_id)
+    if "error" in quote or "error" in financials:
+        return _error(
+            "get_valuation",
+            symbol,
+            {},
+            AdapterError(
+                f"行情或财报不可用：quote={quote.get('error', 'ok')}；"
+                f"financials={financials.get('error', 'ok')}"
+            ),
+            run_id=run_id,
+        )
+
+    problems: list[str] = []
+    for name, part in (("quote", quote), ("financials", financials), ("profile", profile)):
+        if "error" in part:
+            continue
+        prov = part.get("provenance", {})
+        if not (prov.get("fields") or {}).get("identity_verified", True):
+            problems.append(f"{name}: identity unverified")
+        if str((part.get("data") or {}).get("symbol")) != sec.code:
+            problems.append(f"{name}: symbol mismatch")
+    if problems:
+        return _error(
+            "get_valuation",
+            symbol,
+            {},
+            AdapterError("输入身份未通过校验：" + "; ".join(problems)),
+            run_id=run_id,
+        )
+
+    qd = quote["data"]
+    fd = financials["data"]
+    pd = (profile.get("data") or {}) if "error" not in profile else {}
+    profile_state = "error" if "error" in profile else "ok"
+
+    shares = pd.get("total_shares")
+    share_basis = "profile.total_shares"
+    market_cap = qd.get("total_mv")
+    if market_cap is not None and market_cap <= 0:
+        market_cap = None
+    # Market cap and price come from the same quote snapshot, so their ratio is
+    # a same-moment share count; never multiply an old price by a new share count.
+    if not shares and market_cap and qd.get("price"):
+        shares = market_cap / qd["price"]
+        share_basis = "总市值 / 最新价（同一行情快照）"
+
+    periods = fd.get("periods", [])
+    annual_period = next((p for p in periods if str(p).endswith("1231")), "")
+    version_conflicts = {str(p) for p in (fd.get("version_conflicts") or [])}
+    annual_conflict = bool(annual_period) and annual_period in version_conflicts
+    net_profit = None
+    if annual_period:
+        net_profit = (
+            (fd.get("indicators", {}).get("net_profit_parent") or {})
+            .get("values", {})
+            .get(annual_period)
+        )
+
+    raw_pe = (
+        market_cap / net_profit
+        if market_cap and net_profit and net_profit > 0 and not annual_conflict
+        else None
+    )
+    pe_static = round(raw_pe, 4) if raw_pe is not None else None
+    earnings_yield = (
+        round(100 * net_profit / market_cap, 4) if raw_pe is not None else None
+    )
+
+    bvps_item = (fd.get("indicators", {}).get("bvps_adjusted") or {}) or (
+        fd.get("indicators", {}).get("bvps") or {}
+    )
+    bvps_values = bvps_item.get("values", {})
+    bvps_period = next((p for p in periods if bvps_values.get(p) is not None), "")
+    bvps_conflict = bool(bvps_period) and bvps_period in version_conflicts
+    bvps = bvps_values.get(bvps_period) if bvps_period else None
+    book_equity = bvps * shares if bvps is not None and shares else None
+    pb = (
+        round(market_cap / book_equity, 4)
+        if market_cap and book_equity and book_equity > 0 and not bvps_conflict
+        else None
+    )
+
+    input_states = {}
+    for name, part in (("quote", quote), ("profile", profile), ("financials", financials)):
+        prov = part.get("provenance", {})
+        cross = prov.get("cross_check") or {}
+        input_states[name] = {
+            "status": "error" if "error" in part else "ok",
+            "source": prov.get("source"),
+            "as_of": prov.get("as_of"),
+            "cache_state": prov.get("cache_state"),
+            "stale_age_s": prov.get("stale_age_s", 0),
+            "cross_check": {
+                "status": cross.get("status"),
+                "secondary_source": cross.get("secondary_source"),
+                "secondary_as_of": cross.get("secondary_as_of"),
+                "checked": cross.get("checked") or [],
+                "missing": cross.get("missing") or [],
+                "conflicts": cross.get("conflicts") or [],
+            },
+            "error": part.get("error"),
+        }
+
+    degraded_parts = []
+    for name, state in input_states.items():
+        part = {"quote": quote, "profile": profile, "financials": financials}[name]
+        prov = part.get("provenance", {})
+        if prov.get("degraded") or prov.get("cache_state") == "stale":
+            age = int(prov.get("stale_age_s") or 0)
+            suffix = f"（过期 {age} 秒）" if prov.get("cache_state") == "stale" else ""
+            degraded_parts.append(
+                f"{name}: {prov.get('degraded_reason') or 'stale cache'}{suffix}"
+            )
+    degraded = bool(degraded_parts)
+    stale_age = max((float(s.get("stale_age_s") or 0) for s in input_states.values()), default=0.0)
+
+    data = {
+        "symbol": sec.code,
+        "market_cap": market_cap,
+        "pe_static": pe_static,
+        "pb": pb,
+        "earnings_yield_pct": earnings_yield,
+        "annual_period": annual_period or None,
+        "annual_net_profit": net_profit,
+        "book_equity": book_equity,
+        "book_value_per_share": bvps,
+        "bvps_period": bvps_period or None,
+        "total_shares": shares,
+        "share_basis": share_basis,
+        "pb_basis": "最近一期每股净资产 × 当前总股本；若报告期后发生股本变动，PB 会有误差，需结合公告核实。",
+        "formulas": {
+            "pe_static": "总市值 / 最近年报归母净利润",
+            "pb": "总市值 / (最近一期每股净资产 × 当前总股本)",
+            "earnings_yield_pct": "100 × 年报归母净利润 / 总市值",
+        },
+        "inputs": input_states,
+        "version_conflicts": sorted(version_conflicts),
+        "annual_period_conflict": annual_conflict,
+        "bvps_period_conflict": bvps_conflict,
+        "market_time_basis": "行情时点（若仅有日期则为采集日期）",
+        "missing": [
+            name
+            for name, value in (
+                ("annual_net_profit", net_profit),
+                ("market_cap", market_cap),
+                ("book_value_per_share", bvps),
+                ("total_shares", shares),
+            )
+            if value is None
+        ]
+        + (["annual_period_version_conflict"] if annual_conflict else [])
+        + (["bvps_period_version_conflict"] if bvps_conflict else [])
+        + (["profile"] if profile_state == "error" else []),
+    }
+
+    prov = Provenance(
+        source="derived",
+        endpoint="formula:pe_static,pb",
+        symbol=sec.code,
+        as_of=quote["provenance"]["as_of"],
+        fetched_at=now_cst(),
+        returned_at=now_cst(),
+        fields={
+            "formulas": data["formulas"],
+            "inputs": input_states,
+            "pb_basis": data["pb_basis"],
+            "version_conflicts": sorted(version_conflicts),
+            "market_time_basis": data["market_time_basis"],
+        },
+        cache_state="stale" if any(s["cache_state"] == "stale" for s in input_states.values()) else "miss",
+        stale_age_s=round(stale_age, 1),
+        degraded=degraded,
+        degraded_reason="；".join(degraded_parts),
+        cross_check={
+            "status": "unavailable",
+            "reason": "派生指标：核对状态见 inputs",
+        },
+    )
+    envelope = make_envelope(data, prov)
+    _manifest_for(run_id).record("get_valuation", {"symbol": sec.canonical}, envelope)
+    return envelope
+
+
+@mcp.tool()
+def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+    """价格风险推导：年化波动率、最大回撤、区间收益与平均换手率。"""
+    try:
+        sec = resolve_symbol(symbol)
+        history = get_history(sec.canonical, days, run_id=run_id)
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("get_risk", symbol, {"days": days}, exc, run_id=run_id)
+    if "error" in history:
+        return _error("get_risk", symbol, {}, AdapterError(history["error"]), run_id=run_id)
+
+    rows = history["data"].get("days", [])
+    valid_closes = [
+        row.get("close")
+        for row in rows
+        if row.get("close") is not None and row.get("close") > 0
+    ]
+    if len(valid_closes) < 3:
+        return _error("get_risk", symbol, {}, AdapterError("历史收盘价不足以计算风险指标"), run_id=run_id)
+    # Only count a return when both adjacent rows carry a usable close: a missing
+    # day must not turn a multi-day move into a single-day return.
+    returns = []
+    for i in range(1, len(rows)):
+        prev, cur = rows[i - 1].get("close"), rows[i].get("close")
+        if prev and cur:
+            returns.append(cur / prev - 1)
+    mean = sum(returns) / len(returns)
+    variance = sum((r - mean) ** 2 for r in returns) / len(returns)
+    volatility = (variance ** 0.5) * (252 ** 0.5) * 100
+
+    peak = None
+    max_drawdown = 0.0
+    for value in valid_closes:
+        peak = value if peak is None else max(peak, value)
+        max_drawdown = min(max_drawdown, value / peak - 1)
+
+    def period_return(n: int):
+        if len(rows) <= n:
+            return None
+        end, start = rows[-1].get("close"), rows[-1 - n].get("close")
+        if not end or not start:
+            return None
+        return round((end / start - 1) * 100, 4)
+
+    turnovers = [row.get("turnover") for row in rows if row.get("turnover") is not None]
+    hprov = history["provenance"]
+    identity_ok = (hprov.get("fields") or {}).get("identity_verified", False)
+    data = {
+        "symbol": sec.code,
+        "history_identity_verified": identity_ok,
+        "history_cross_check": hprov.get("cross_check") or {},
+        "window": {
+            "start": rows[0].get("date"),
+            "end": rows[-1].get("date"),
+            "observations": len(valid_closes),
+            "missing_close_days": history["data"].get("missing_close_days", 0),
+        },
+        "return_basis": "按最近 N 个有收盘价的交易日计算；缺收盘日不插值",
+        "annualized_volatility_pct": round(volatility, 4),
+        "max_drawdown_pct": round(max_drawdown * 100, 4),
+        "return_20d_pct": period_return(20),
+        "return_60d_pct": period_return(60),
+        "return_120d_pct": period_return(120),
+        "avg_turnover_pct": round(sum(turnovers) / len(turnovers), 4) if turnovers else None,
+        "formulas": {
+            "annualized_volatility_pct": "日收益标准差 × √252 × 100",
+            "max_drawdown_pct": "min(收盘价 / 截至当日的滚动最高收盘价 − 1) × 100",
+            "return_Nd_pct": "(最新收盘 / N 个交易日前收盘 − 1) × 100",
+        },
+    }
+    reasons = []
+    if hprov.get("degraded"):
+        reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))
+    if not identity_ok:
+        reasons.append("历史回包无法验证证券身份，仅作参考")
+    return _derived_envelope(
+        "get_risk",
+        sec.canonical,
+        data,
+        endpoint="formula:volatility,max_drawdown,returns",
+        as_of=hprov["as_of"],
+        formulas=data["formulas"],
+        run_id=run_id,
+        degraded=bool(reasons) or hprov.get("cache_state") == "stale",
+        degraded_reason="；".join(reasons),
+        cache_state=hprov.get("cache_state", "miss"),
+        stale_age_s=float(hprov.get("stale_age_s") or 0),
+        cross_check=hprov.get("cross_check") or None,
+    )
+
+
+@mcp.tool()
+def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+    """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
+
+    默认写入 ~/.yanzhi/reports。该工具让 Claude Code 与 Codex 都不必依赖 shell 路径变量。
+    """
+    try:
+        sec = resolve_symbol(symbol)
+    except SymbolError as exc:
+        return _error("generate_report", symbol, {}, exc)
+
+    from datetime import datetime
+
+    from pathlib import Path
+
+    from . import report as report_mod
+
+    run_id = _start_run().run_id
+    snapshot = report_mod.build_snapshot(sec.canonical, run_id=run_id)
+    page = report_mod.render_report(snapshot)
+    state = report_mod.report_state(snapshot)
+    demo = "fixture" in report_mod.sources_of(snapshot)
+    base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "reports"
+    base.mkdir(parents=True, exist_ok=True)
+    filename = f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M%S}.html"
+    path = base / filename
+    path.write_text(page, encoding="utf-8")
+    manifest = snapshot.get("manifest", {})
+    return {
+        "status": state,
+        "demo": demo,
+        "path": str(path),
+        "run_id": manifest.get("run_id", ""),
+        "data_digest": manifest.get("data_digest", ""),
+        "evidence_digest": manifest.get("evidence_digest", ""),
+    }
+
+
+@mcp.tool()
+def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, Any]:
+    """本次运行的调用清单与摘要。
+
+    expected_run_id / symbol 用于校验清单是否仍属于本次运行与当前证券；不匹配时
+    返回 consistent=false，调用方应把摘要标为不可用。
+    """
+    manifest = _manifests.get(expected_run_id) if expected_run_id else None
+    if expected_run_id and manifest is None:
+        return {
+            "run_id": expected_run_id,
+            "data_digest": "",
+            "evidence_digest": "",
+            "tool_calls": 0,
+            "failures": 0,
+            "empty": True,
+            "complete": False,
+            "entries": [],
+            "consistent": False,
+            "problems": ["run_id"],
+        }
+    if manifest is None:
+        manifest = _manifests.get(_current_run_id) or _start_run()
+    data = manifest.to_dict()
+    problems: list[str] = []
+    if expected_run_id and data.get("run_id") != expected_run_id:
+        problems.append("run_id")
+    if symbol:
+        expected_id = _security_id(symbol)
+        if expected_id is None:
+            problems.append("symbol")
+        for entry in data.get("entries", []):
+            actual = (entry.get("args") or {}).get("symbol")
+            if actual:
+                actual_id = _security_id(actual)
+                if actual_id != expected_id:
+                    problems.append("symbol")
+                    break
+    data["consistent"] = not problems
+    data["problems"] = sorted(set(problems))
+    return data
+
+
+@mcp.tool()
+def reset_run_manifest() -> dict[str, Any]:
+    """开始一次新的运行：生成独立清单与 run_id；后续工具调用请把它传回 run_id。"""
+    manifest = _start_run()
+    return {"ok": True, "run_id": manifest.run_id}
+
+
+def main() -> None:
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()

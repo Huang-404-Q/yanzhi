@@ -1,0 +1,6 @@
+# 风险扫描 R1 静态审查
+- **P1｜新浪单源被描述为经过数值佐证。** 空缓存下让东财失败、新浪返回至少 3 条有效日线。适配器返回 `cross_check.status=unavailable`、`identity_verified=false`，却填入 `identity_basis=numeric_overlap`，Skill 还要求写「身份由数值一致性佐证」。（`skills/risk-scan/SKILL.md:16–17`，`gateway/yanzhi_gateway/adapters/history_adapter.py:29–75`）
+- **P1｜东财只检查首行证券代码，混入的日线仍被标为已验身份。** 请求 `600519.SH`，令新浪失败，东财按日期返回代码 `600519,600519,000858`、收盘 `100,100,50`。第三行通过筛选，风险结果把 `−50%` 回撤归给 `600519` 且标记 `history_identity_verified=true`。（`gateway/yanzhi_gateway/adapters/history_adapter.py:41–75,97–113`，`gateway/yanzhi_gateway/server.py:591–608`）
+- **P1｜缺失身份字段时，风险结果默认已核验。** 命中一条含 3 条有效日线但无 `fields.identity_verified` 的旧历史缓存，`_serve` 标记降级并注明身份无法验证，`get_risk` 却用默认值 `True` 发出 `history_identity_verified=true`。（`gateway/yanzhi_gateway/server.py:130–135,198–225,601–606`）
+- **P1｜缺失收盘价会推移 20 日收益起点。** 250 条交易日日线中令 T−1 收盘缺失、T−21=100、T−20=110、T=121。过滤后按数组倒数第 21 条取到 T−21，算出 `21%`，按原交易日间隔应为 `10%`。波动率也会把跨两日的变动计作一笔日收益。（`gateway/yanzhi_gateway/adapters/history_adapter.py:100–113,127–140`，`gateway/yanzhi_gateway/server.py:582–598`）
+- **P1｜回撤模板未限定高点必须已出现。** 收盘依次为 `50,100,90` 时，模板以「期间最高」100 为固定分母得到 `−50%`，工具按截至当日的历史最高收盘计算得到 `−10%`。（`skills/risk-scan/SKILL.md:39`，`gateway/yanzhi_gateway/server.py:591–595,615–617`）

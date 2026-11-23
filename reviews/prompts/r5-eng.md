@@ -1,0 +1,1 @@
+第五轮 P0 确认（eng）。读 reviews/round4-eng.md 与当前代码。只回答两件事：(1) 还有 P0 吗；(2) 第四轮提到的问题是否已修（缓存 schema v2、Sina 财报身份未验证不计证据、脱敏 Bearer/JSON、报告 complete 状态、--locked、空模块判定、旧缓存不可复用）。可跑一次 pytest。写入 reviews/round5-eng.md，stdout ≤8 行。不联网。

@@ -1,0 +1,1 @@
+财报解读第三轮确认（fail）。标准：整轮必须 0 P0 且 0 P1 才算通过。读 reviews/skill-earnings-r1-fail.md、r2-fail.md 与当前 skill/命令/网关/README。逐条核对是否修复；列出所有仍有实际影响的 P0/P1（没有就明确写「0 P0 / 0 P1」）。写入 reviews/skill-earnings-r3-fail.md，stdout ≤10 行。10 分钟，不联网。

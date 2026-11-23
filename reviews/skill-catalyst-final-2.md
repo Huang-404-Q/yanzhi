@@ -1,0 +1,6 @@
+- **P1 旧缓存绕过身份和截断修复。** 同源配置下，沿用 R1 的 `v4` 缓存键。命中旧缓存时，已标 `identity_verified=true` 的缺码他司公告仍会被返回，旧版截到 100 条的数据也仍无 `truncated`。 [R1 旧实现](skill-catalyst-r1-1.log#L549) · [当前缓存版本](../gateway/yanzhi_gateway/server.py#L76) · [命中分支](../gateway/yanzhi_gateway/server.py#L130)
+- **P1 同码异市场公告被认证。** 请求 `000001.SZ`，合成一条代码为 `000001` 的沪市上证指数公告。适配器传入裸码和「沪深京」，回包只校验代码列，网关将该条归到深市 `000001` 并标 `identity_verified=true`。 [适配器](../gateway/yanzhi_gateway/adapters/announcement_adapter.py#L26) · [身份标记](../gateway/yanzhi_gateway/server.py#L182)
+- **P1 分类计数失真。** 单条《控股股东减持公司无限售条件流通股的公告》因「无」被排除，股东类计 0。《关于新增持牌支付机构作为收款服务商的公告》因跨词命中「增持」被计为股东类 1 条。仅含「限售股上市流通」或「现金股利派发」的标题均落入未分类。 [规则](../skills/catalyst-radar/SKILL.md#L14)
+- **P1 标题可显示错误股数。** 合成标题「拟减持 125 万股」，数字前后分别置入 U+202E 和 U+202C。清洗、转义和单行化保留控制符，按 Unicode 双向规则排版时显示为「拟减持 521 万股」。 [清洗](../gateway/yanzhi_gateway/utils.py#L121) · [时间线规则](../skills/catalyst-radar/SKILL.md#L13)
+- **P1 缺失日期成为数据时点。** 合成两条同码公告，日期分别为 `2026-11-20` 和 `NaT`，标题均有效。`NaT` 被当成非空日期并排在首位，传入时间线且成为 `as_of`。 [日期读取与排序](../gateway/yanzhi_gateway/adapters/announcement_adapter.py#L47)
+- **P0 无。P2** 「只调用 `get_announcements`」与执行段列出的清单调用存在措辞冲突，宿主实际取舍未验证。 [硬规则与流程](../skills/catalyst-radar/SKILL.md#L12)

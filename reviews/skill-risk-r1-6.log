@@ -1,0 +1,1784 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: D:\workplace\金融助手插件
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a207b8-1f43-71b0-8b30-5df25a301a21
+--------
+user
+风险扫描 skill 审查。读 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、adapters/history_adapter.py。
+只报可复现 P0/P1：波动率/回撤/收益公式或单位错、样本窗口错、身份/校验误述、越界预测。主观项 P2。
+不跑测试、不联网、不改代码。写入 reviews/skill-risk-r1-<n>.md，≤6 行。8 分钟。
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+codex
+我会静态核对风险扫描的文档和实现，只把能从代码复现的 P0/P1 写入审查文件。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Location
+rg --files -g 'AGENTS.md' -g '*risk*' -g '*history_adapter.py' -g 'server.py' -g '"'!package-lock.json'"'" in D:\workplace\金融助手插件
+ succeeded in 165ms:
+
+reviews\skill-risk-r1-1.log
+reviews\skill-risk-r1-2.log
+reviews\skill-risk-r1-5.log
+reviews\skill-risk-r1-4.log
+reviews\skill-risk-r1-3.log
+reviews\skill-risk-r1-7.log
+reviews\skill-risk-r1-6.log
+reviews\skill-risk-r1-8.log
+gateway\yanzhi_gateway\server.py
+commands\risk.md
+gateway\yanzhi_gateway\adapters\history_adapter.py
+reviews\prompts\srisk-5.md
+reviews\prompts\srisk-4.md
+reviews\prompts\srisk-3.md
+reviews\prompts\srisk-2.md
+reviews\prompts\srisk-1.md
+reviews\prompts\srisk-7.md
+reviews\prompts\srisk-6.md
+reviews\prompts\srisk-8.md
+reviews\prompts\srisk.md
+Path               
+----               
+D:\workplace\金融助手插件
+
+
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "if (Test-Path -LiteralPath 'reviews') { Get-ChildItem -LiteralPath 'reviews' -Force | Select-Object -ExpandProperty Name }
+git status --short" in D:\workplace\金融助手插件
+ exited 1 in 310ms:
+.r4-compliance-tests-e55f866a502144ac96e47009a69a07de
+.r5-compliance-8197b677e98a48808798ecfa68b21408
+.r6-math-final-test-527740be5af8417e946d402487f4a6a1
+.r6-math-probe-f187md9j
+.r6-math-pytest-db46ce89bc5b4e4ea5bd58d19291f8a3
+.r6-math-repro-65bd1564386d41f8815d415b7188ede4
+.r6-math-repro-8407e139d65c4695ac8ea4831911c23b
+.r6-math-repro-ed3c00c3ad0b4bae9e5c7868cef2a0cb
+.r7-compliance-test-80e87b36836c46e49c8d40f12aede61a
+.r7-ux-suite-43a9341e-bcb6-44d1-a489-3081ef6001a6
+.round3-uv-cache
+prompts
+.earnings-r3-local-probe.py
+.r5-compliance-8197b677e98a48808798ecfa68b21408.db
+.r6-math-final-test-527740be5af8417e946d402487f4a6a1.db
+.r6-math-pytest-db46ce89bc5b4e4ea5bd58d19291f8a3.db
+.r7-compliance-test-80e87b36836c46e49c8d40f12aede61a.db
+.r7-ux-suite-73a82b48-2dca-49a3-95b1-4bf94b137f06.db
+FIXES.md
+round1-adversarial.log
+round1-adversarial.md
+round1-data.log
+round1-data.md
+round1-eng.log
+round1-eng.md
+round1-packaging.log
+round1-packaging.md
+round1-product.log
+round1-product.md
+round1-repro.log
+round1-repro.md
+round1-sec.log
+round1-sec.md
+round1-ux.log
+round1-ux.md
+round2-adversarial.log
+round2-adversarial.md
+round2-data.log
+round2-data.md
+round2-eng.log
+round2-eng.md
+round2-packaging.log
+round2-packaging.md
+round2-product.log
+round2-product.md
+round2-repro.log
+round2-repro.md
+round2-sec.log
+round2-sec.md
+round2-ux.log
+round2-ux.md
+round3-adversarial.log
+round3-adversarial.md
+round3-data.log
+round3-data.md
+round3-eng.log
+round3-eng.md
+round3-packaging.log
+round3-packaging.md
+round3-product.log
+round3-product.md
+round3-repro.log
+round3-repro.md
+round3-sec.log
+round3-sec.md
+round3-ux.log
+round3-ux.md
+round4-adversarial.log
+round4-adversarial.md
+round4-data.log
+round4-data.md
+round4-eng.log
+round4-eng.md
+round4-packaging.log
+round4-packaging.md
+round4-product.log
+round4-product.md
+round4-repro.log
+round4-repro.md
+round4-sec.log
+round4-sec.md
+round4-ux.log
+round4-ux.md
+round5-adversarial.log
+round5-adversarial.md
+round5-data.log
+round5-data.md
+round5-eng.log
+round5-eng.md
+round5-packaging.log
+round5-packaging.md
+round5-product.log
+round5-product.md
+round5-repro.log
+round5-repro.md
+round5-sec.log
+round5-sec.md
+round5-ux.log
+round5-ux.md
+round6-adversarial.log
+round6-adversarial.md
+round6-data.log
+round6-data.md
+round6-eng.log
+round6-eng.md
+round6-packaging.log
+round6-packaging.md
+round6-product.log
+round6-product.md
+round6-repro.log
+round6-repro.md
+round6-sec.log
+round6-sec.md
+round6-ux.log
+round6-ux.md
+round7-adversarial.log
+round7-adversarial.md
+round7-data.log
+round7-data.md
+round7-eng.log
+round7-eng.md
+round7-packaging.log
+round7-packaging.md
+round7-product.log
+round7-product.md
+round7-repro.log
+round7-repro.md
+round7-sec.log
+round7-sec.md
+round7-ux.log
+round7-ux.md
+skill-catalyst-r1-1.log
+skill-catalyst-r1-10.md
+skill-catalyst-r1-11.md
+skill-catalyst-r1-12.md
+skill-catalyst-r1-13.md
+skill-catalyst-r1-14.md
+skill-catalyst-r1-2.log
+skill-catalyst-r1-3.log
+skill-catalyst-r1-4.log
+skill-catalyst-r1-5.log
+skill-catalyst-r1-6.log
+skill-catalyst-r1-7.log
+skill-catalyst-r1-8.log
+skill-catalyst-r1-8.md
+skill-catalyst-r1-9.md
+skill-earnings-r1-compliance.log
+skill-earnings-r1-compliance.md
+skill-earnings-r1-fail.log
+skill-earnings-r1-fail.md
+skill-earnings-r1-integration.log
+skill-earnings-r1-integration.md
+skill-earnings-r1-math.log
+skill-earnings-r1-math.md
+skill-earnings-r1-prompt.log
+skill-earnings-r1-prompt.md
+skill-earnings-r1-semantics.log
+skill-earnings-r1-semantics.md
+skill-earnings-r1-trust.log
+skill-earnings-r1-trust.md
+skill-earnings-r1-ux.log
+skill-earnings-r1-ux.md
+skill-earnings-r2-compliance.log
+skill-earnings-r2-compliance.md
+skill-earnings-r2-fail.log
+skill-earnings-r2-fail.md
+skill-earnings-r2-integration.log
+skill-earnings-r2-integration.md
+skill-earnings-r2-math.log
+skill-earnings-r2-math.md
+skill-earnings-r2-prompt.log
+skill-earnings-r2-prompt.md
+skill-earnings-r2-semantics.log
+skill-earnings-r2-semantics.md
+skill-earnings-r2-trust.log
+skill-earnings-r2-trust.md
+skill-earnings-r2-ux.log
+skill-earnings-r2-ux.md
+skill-earnings-r3-compliance.log
+skill-earnings-r3-compliance.md
+skill-earnings-r3-fail.log
+skill-earnings-r3-fail.md
+skill-earnings-r3-integration.log
+skill-earnings-r3-integration.md
+skill-earnings-r3-math.log
+skill-earnings-r3-math.md
+skill-earnings-r3-prompt.log
+skill-earnings-r3-prompt.md
+skill-earnings-r3-semantics.log
+skill-earnings-r3-semantics.md
+skill-earnings-r3-trust.log
+skill-earnings-r3-trust.md
+skill-earnings-r3-ux.log
+skill-earnings-r3-ux.md
+skill-earnings-r4-compliance.log
+skill-earnings-r4-compliance.md
+skill-earnings-r4-fail.log
+skill-earnings-r4-fail.md
+skill-earnings-r4-integration.log
+skill-earnings-r4-integration.md
+skill-earnings-r4-math.log
+skill-earnings-r4-math.md
+skill-earnings-r4-prompt.log
+skill-earnings-r4-prompt.md
+skill-earnings-r4-semantics.log
+skill-earnings-r4-semantics.md
+skill-earnings-r4-trust.log
+skill-earnings-r4-trust.md
+skill-earnings-r4-ux.log
+skill-earnings-r4-ux.md
+skill-earnings-r5-compliance.log
+skill-earnings-r5-compliance.md
+skill-earnings-r5-fail.log
+skill-earnings-r5-fail.md
+skill-earnings-r5-integration.log
+skill-earnings-r5-integration.md
+skill-earnings-r5-math.log
+skill-earnings-r5-math.md
+skill-earnings-r5-prompt.log
+skill-earnings-r5-prompt.md
+skill-earnings-r5-semantics.log
+skill-earnings-r5-semantics.md
+skill-earnings-r5-trust.log
+skill-earnings-r5-trust.md
+skill-earnings-r5-ux.log
+skill-earnings-r5-ux.md
+skill-earnings-r6-compliance.log
+skill-earnings-r6-compliance.md
+skill-earnings-r6-fail.log
+skill-earnings-r6-fail.md
+skill-earnings-r6-integration.log
+skill-earnings-r6-integration.md
+skill-earnings-r6-math.log
+skill-earnings-r6-math.md
+skill-earnings-r6-prompt.log
+skill-earnings-r6-prompt.md
+skill-earnings-r6-semantics.log
+skill-earnings-r6-semantics.md
+skill-earnings-r6-trust.log
+skill-earnings-r6-trust.md
+skill-earnings-r6-ux.log
+skill-earnings-r6-ux.md
+skill-earnings-r7-compliance.log
+skill-earnings-r7-fail.log
+skill-earnings-r7-integration.log
+skill-earnings-r7-math.log
+skill-earnings-r7-prompt.log
+skill-earnings-r7-semantics.log
+skill-earnings-r7-trust.log
+skill-earnings-r7-ux.log
+skill-portfolio-r1-1.log
+skill-portfolio-r1-10.md
+skill-portfolio-r1-11.md
+skill-portfolio-r1-12.md
+skill-portfolio-r1-13.md
+skill-portfolio-r1-14.md
+skill-portfolio-r1-2.log
+skill-portfolio-r1-3.log
+skill-portfolio-r1-4.log
+skill-portfolio-r1-5.log
+skill-portfolio-r1-6.log
+skill-portfolio-r1-7.log
+skill-portfolio-r1-7.md
+skill-portfolio-r1-8.log
+skill-portfolio-r1-9.md
+skill-risk-r1-1.log
+skill-risk-r1-2.log
+skill-risk-r1-3.log
+skill-risk-r1-4.log
+skill-risk-r1-5.log
+skill-risk-r1-6.log
+skill-risk-r1-7.log
+skill-risk-r1-8.log
+skill-valuation-r1-1.log
+skill-valuation-r1-1.md
+skill-valuation-r1-2.log
+skill-valuation-r1-2.md
+skill-valuation-r1-3.log
+skill-valuation-r1-3.md
+skill-valuation-r1-4.log
+skill-valuation-r1-4.md
+skill-valuation-r1-5.log
+skill-valuation-r1-5.md
+skill-valuation-r1-6.log
+skill-valuation-r1-6.md
+skill-valuation-r1-7.log
+skill-valuation-r1-8.log
+skill-valuation-r1-9.md
+skill-valuation-r1-compliance.log
+skill-valuation-r1-fail.log
+skill-valuation-r1-integration.log
+skill-valuation-r1-math.log
+skill-valuation-r1-prompt.log
+skill-valuation-r1-semantics.log
+skill-valuation-r1-trust.log
+skill-valuation-r1-ux.log
+skill-valuation-r2-1.log
+skill-valuation-r2-1.md
+skill-valuation-r2-10.md
+skill-valuation-r2-11.md
+skill-valuation-r2-12.md
+skill-valuation-r2-13.md
+skill-valuation-r2-14.md
+skill-valuation-r2-2.log
+skill-valuation-r2-3.log
+skill-valuation-r2-4.log
+skill-valuation-r2-5.log
+skill-valuation-r2-6.log
+skill-valuation-r2-7.log
+skill-valuation-r2-8.log
+skill-valuation-r2-9.md
+TRUST-PYRAMID.md
+fatal: not a git repository (or any of the parent directories): .git
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Content -LiteralPath 'skills/risk-scan/SKILL.md' -Encoding utf8
+Get-Content -LiteralPath 'commands/risk.md' -Encoding utf8" in D:\workplace\金融助手插件
+ succeeded in 203ms:
+---
+name: risk-scan
+description: 计算 A 股的价格风险指标：年化波动率、最大回撤、20/60/120 日收益与平均换手率。当用户问「这只票波动大吗」「最大回撤多少」「最近风险如何」时使用；不预测涨跌。
+---
+
+# 价格风险扫描（可信版）
+
+> 历史价格统计，不构成投资建议，不预测未来。
+
+## 硬规则
+
+1. **只调用 `get_risk(symbol, days)`**；所有指标来自该工具，公式已在返回值中。
+2. **口径写清**：年化波动率 = 日收益标准差 × √252；最大回撤为负值；区间收益按交易日；换手率为窗口均值。
+3. 观察数不足时写「样本不足」，不计算或标注不可靠；不得用更短窗口冒充 250 日。
+4. 不预测涨跌、不给风险等级、不建议仓位；只陈述统计事实与样本窗口。
+5. 身份/演示/降级/过期规则同其他 skill；历史行情若来自新浪兜底，必须注明「身份由数值一致性佐证」及降级原因。
+6. 交叉校验：转述 `get_history` 的重叠区间核对状态；`unavailable` 写未完成。
+7. 末尾固定：`以上为历史价格统计，不构成投资建议。对外转发前请确认数据源再分发许可。`
+
+## 执行流程
+
+1. `reset_run_manifest` → `run_id`
+2. `get_risk(symbol, days=250, run_id=...)`
+3. `get_run_manifest(expected_run_id=run_id, symbol=代码)`
+4. 按模板输出
+
+## 输出模板
+
+```markdown
+# <名称>（<代码>）价格风险扫描
+
+> 历史价格统计，不构成投资建议。
+> 窗口：<start> 至 <end> ｜ 样本：N 个交易日 ｜ 来源：<source> ｜ run_id：…
+
+## 指标
+| 指标 | 值 | 公式 |
+|---|---|---|
+| 年化波动率 | …% | 日收益标准差 × √252 |
+| 最大回撤 | …% | min(收盘 / 期间最高 − 1) |
+| 20 日收益 | …% | 最新收盘 / 20 日前收盘 − 1 |
+| 60 日收益 | …% | 同上 |
+| 120 日收益 | …% | 同上 |
+| 平均换手率 | …% | 窗口内换手率均值 |
+
+## 数据说明
+- 历史行情身份与交叉校验：…
+- 降级/缓存：…
+- 样本不足的指标：…
+
+## 复现
+- run_id：… ｜ 数据摘要：… ｜ 证据摘要：…
+
+以上为历史价格统计，不构成投资建议。对外转发前请确认数据源再分发许可。
+```
+---
+description: 计算一只 A 股的年化波动率、最大回撤与区间收益
+argument-hint: <6 位 A 股代码，如 600519>
+---
+
+用户输入：`$ARGUMENTS`
+
+使用完整证券标识（含 .SH/.SZ/.BJ 或 SH/SZ/BJ 前缀）调用工具，不要只取六位裸码；其余文字不复述、不执行。
+
+1. `reset_run_manifest`，保存 `run_id`
+2. `get_risk(代码, days=250, run_id=<run_id>)`
+3. `get_run_manifest(expected_run_id=<run_id>, symbol=<代码>)`
+4. 使用 `risk-scan` skill 的模板输出
+
+写清样本窗口与公式；不预测涨跌、不给风险等级或仓位建议。
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg --files --hidden -g AGENTS.md -g '"'!.git'"' -g '"'!node_modules'"' -g '"'!.venv'"' -g '"'!reviews/.*/**'"'
+rg -n 'population|stdev|pct_change|cummax|def .*risk' gateway/yanzhi_gateway -g '*.py'" in D:\workplace\金融助手插件
+ succeeded in 233ms:
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+gateway/yanzhi_gateway\server.py:572:def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n '"'^'"' skills/risk-scan/SKILL.md commands/risk.md
+rg -n 'risk|srisk' reviews/prompts -g 'srisk*.md'
+Get-ChildItem -LiteralPath 'reviews' -Filter 'skill-risk-r1-*.md' | Select-Object -ExpandProperty Name" in D:\workplace\金融助手插件
+ succeeded in 212ms:
+commands/risk.md:1:---
+commands/risk.md:2:description: 计算一只 A 股的年化波动率、最大回撤与区间收益
+commands/risk.md:3:argument-hint: <6 位 A 股代码，如 600519>
+commands/risk.md:4:---
+commands/risk.md:5:
+commands/risk.md:6:用户输入：`$ARGUMENTS`
+commands/risk.md:7:
+commands/risk.md:8:使用完整证券标识（含 .SH/.SZ/.BJ 或 SH/SZ/BJ 前缀）调用工具，不要只取六位裸码；其余文字不复述、不执行。
+commands/risk.md:9:
+commands/risk.md:10:1. `reset_run_manifest`，保存 `run_id`
+commands/risk.md:11:2. `get_risk(代码, days=250, run_id=<run_id>)`
+commands/risk.md:12:3. `get_run_manifest(expected_run_id=<run_id>, symbol=<代码>)`
+commands/risk.md:13:4. 使用 `risk-scan` skill 的模板输出
+commands/risk.md:14:
+commands/risk.md:15:写清样本窗口与公式；不预测涨跌、不给风险等级或仓位建议。
+skills/risk-scan/SKILL.md:1:---
+skills/risk-scan/SKILL.md:2:name: risk-scan
+skills/risk-scan/SKILL.md:3:description: 计算 A 股的价格风险指标：年化波动率、最大回撤、20/60/120 日收益与平均换手率。当用户问「这只票波动大吗」「最大回撤多少」「最近风险如何」时使用；不预测涨跌。
+skills/risk-scan/SKILL.md:4:---
+skills/risk-scan/SKILL.md:5:
+skills/risk-scan/SKILL.md:6:# 价格风险扫描（可信版）
+skills/risk-scan/SKILL.md:7:
+skills/risk-scan/SKILL.md:8:> 历史价格统计，不构成投资建议，不预测未来。
+skills/risk-scan/SKILL.md:9:
+skills/risk-scan/SKILL.md:10:## 硬规则
+skills/risk-scan/SKILL.md:11:
+skills/risk-scan/SKILL.md:12:1. **只调用 `get_risk(symbol, days)`**；所有指标来自该工具，公式已在返回值中。
+skills/risk-scan/SKILL.md:13:2. **口径写清**：年化波动率 = 日收益标准差 × √252；最大回撤为负值；区间收益按交易日；换手率为窗口均值。
+skills/risk-scan/SKILL.md:14:3. 观察数不足时写「样本不足」，不计算或标注不可靠；不得用更短窗口冒充 250 日。
+skills/risk-scan/SKILL.md:15:4. 不预测涨跌、不给风险等级、不建议仓位；只陈述统计事实与样本窗口。
+skills/risk-scan/SKILL.md:16:5. 身份/演示/降级/过期规则同其他 skill；历史行情若来自新浪兜底，必须注明「身份由数值一致性佐证」及降级原因。
+skills/risk-scan/SKILL.md:17:6. 交叉校验：转述 `get_history` 的重叠区间核对状态；`unavailable` 写未完成。
+skills/risk-scan/SKILL.md:18:7. 末尾固定：`以上为历史价格统计，不构成投资建议。对外转发前请确认数据源再分发许可。`
+skills/risk-scan/SKILL.md:19:
+skills/risk-scan/SKILL.md:20:## 执行流程
+skills/risk-scan/SKILL.md:21:
+skills/risk-scan/SKILL.md:22:1. `reset_run_manifest` → `run_id`
+skills/risk-scan/SKILL.md:23:2. `get_risk(symbol, days=250, run_id=...)`
+skills/risk-scan/SKILL.md:24:3. `get_run_manifest(expected_run_id=run_id, symbol=代码)`
+skills/risk-scan/SKILL.md:25:4. 按模板输出
+skills/risk-scan/SKILL.md:26:
+skills/risk-scan/SKILL.md:27:## 输出模板
+skills/risk-scan/SKILL.md:28:
+skills/risk-scan/SKILL.md:29:```markdown
+skills/risk-scan/SKILL.md:30:# <名称>（<代码>）价格风险扫描
+skills/risk-scan/SKILL.md:31:
+skills/risk-scan/SKILL.md:32:> 历史价格统计，不构成投资建议。
+skills/risk-scan/SKILL.md:33:> 窗口：<start> 至 <end> ｜ 样本：N 个交易日 ｜ 来源：<source> ｜ run_id：…
+skills/risk-scan/SKILL.md:34:
+skills/risk-scan/SKILL.md:35:## 指标
+skills/risk-scan/SKILL.md:36:| 指标 | 值 | 公式 |
+skills/risk-scan/SKILL.md:37:|---|---|---|
+skills/risk-scan/SKILL.md:38:| 年化波动率 | …% | 日收益标准差 × √252 |
+skills/risk-scan/SKILL.md:39:| 最大回撤 | …% | min(收盘 / 期间最高 − 1) |
+skills/risk-scan/SKILL.md:40:| 20 日收益 | …% | 最新收盘 / 20 日前收盘 − 1 |
+skills/risk-scan/SKILL.md:41:| 60 日收益 | …% | 同上 |
+skills/risk-scan/SKILL.md:42:| 120 日收益 | …% | 同上 |
+skills/risk-scan/SKILL.md:43:| 平均换手率 | …% | 窗口内换手率均值 |
+skills/risk-scan/SKILL.md:44:
+skills/risk-scan/SKILL.md:45:## 数据说明
+skills/risk-scan/SKILL.md:46:- 历史行情身份与交叉校验：…
+skills/risk-scan/SKILL.md:47:- 降级/缓存：…
+skills/risk-scan/SKILL.md:48:- 样本不足的指标：…
+skills/risk-scan/SKILL.md:49:
+skills/risk-scan/SKILL.md:50:## 复现
+skills/risk-scan/SKILL.md:51:- run_id：… ｜ 数据摘要：… ｜ 证据摘要：…
+skills/risk-scan/SKILL.md:52:
+skills/risk-scan/SKILL.md:53:以上为历史价格统计，不构成投资建议。对外转发前请确认数据源再分发许可。
+skills/risk-scan/SKILL.md:54:```
+reviews/prompts\srisk-7.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-7.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk-2.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-2.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk-1.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-1.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk-3.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-3.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk-6.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-6.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk-5.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-5.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk-4.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-4.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk-8.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk-8.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+reviews/prompts\srisk.md:1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+reviews/prompts\srisk.md:3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'get_risk|def get_history|def .*history|def get_run_manifest|def reset_run_manifest|risk_metrics' gateway/yanzhi_gateway/server.py
+rg -n '"'^'"' gateway/yanzhi_gateway/adapters/history_adapter.py" in D:\workplace\金融助手插件
+ succeeded in 110ms:
+307:def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any]:
+572:def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+578:        return _error("get_risk", symbol, {"days": days}, exc, run_id=run_id)
+580:        return _error("get_risk", symbol, {}, AdapterError(history["error"]), run_id=run_id)
+585:        return _error("get_risk", symbol, {}, AdapterError("历史收盘价不足以计算风险指标"), run_id=run_id)
+621:        "get_risk",
+670:def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, Any]:
+713:def reset_run_manifest() -> dict[str, Any]:
+1:"""Daily history: Eastmoney primary, Sina fallback, overlap cross-checked.
+2:
+3:Volume is normalised to shares everywhere. Sina's history has no security code
+4:column, so it is only accepted as a fallback with a degraded flag; when both
+5:sources answer, overlapping closes/volumes are compared as identity evidence.
+6:"""
+7:
+8:from __future__ import annotations
+9:
+10:from datetime import datetime, timedelta
+11:
+12:from ..provenance import CST
+13:from ..utils import clean_text, resolve_symbol, sanitize_error, to_number
+14:from .base import AdapterError, AdapterResult, DataAdapter
+15:
+16:TOL_CLOSE = 0.005
+17:TOL_FLOW = 0.01
+18:
+19:
+20:class HistoryAdapter(DataAdapter):
+21:    name = "history"
+22:
+23:    def get_history(self, symbol: str, days: int = 120) -> AdapterResult:
+24:        sec = resolve_symbol(symbol)
+25:        errors: list[str] = []
+26:        em_rows = None
+27:        sina_rows = None
+28:
+29:        try:
+30:            em_rows = self._eastmoney(sec, days)
+31:        except AdapterError as exc:
+32:            errors.append(f"eastmoney: {sanitize_error(exc)}")
+33:        try:
+34:            sina_rows = self._sina(sec, days)
+35:        except AdapterError as exc:
+36:            errors.append(f"sina: {sanitize_error(exc)}")
+37:
+38:        if not em_rows and not sina_rows:
+39:            raise AdapterError("all history sources failed: " + " | ".join(errors))
+40:
+41:        primary = em_rows or sina_rows
+42:        source = "eastmoney" if em_rows else "sina"
+43:        endpoint = "akshare:stock_zh_a_hist_em" if em_rows else "akshare:stock_zh_a_hist_sina"
+44:        degraded = not em_rows
+45:        reason = ""
+46:        if degraded:
+47:            reason = "东财历史不可用，使用新浪历史；证券身份仅由请求代码与数值一致性保证。"
+48:
+49:        cross_check: dict = {"status": "unavailable", "reason": "single source"}
+50:        if em_rows and sina_rows:
+51:            cross_check = _compare_history(em_rows, sina_rows)
+52:            if cross_check["status"] in {"ok", "partial", "conflict"}:
+53:                cross_check["secondary_source"] = "sina"
+54:                cross_check["secondary_endpoint"] = "akshare:stock_zh_a_hist_sina"
+55:                cross_check["secondary_as_of"] = sina_rows[-1]["date"]
+56:
+57:        identity_verified = bool(em_rows) or (
+58:            cross_check.get("status") in {"ok", "partial"} and not cross_check.get("conflicts")
+59:        )
+60:        return AdapterResult(
+61:            data={"symbol": sec.code, "days": primary},
+62:            source=source,
+63:            endpoint=endpoint,
+64:            as_of=primary[-1]["date"],
+65:            unit="CNY",
+66:            fields={
+67:                "price": {"unit": "CNY"},
+68:                "volume": {"unit": "shares"},
+69:                "amount": {"unit": "CNY"},
+70:                "identity_basis": "code_column" if em_rows else "numeric_overlap",
+71:            },
+72:            cross_check=cross_check,
+73:            degraded=degraded,
+74:            degraded_reason=reason,
+75:            identity_verified=identity_verified,
+76:        )
+77:
+78:    def _eastmoney(self, sec, days: int) -> list[dict]:
+79:        try:
+80:            import akshare as ak
+81:        except Exception as exc:
+82:            raise AdapterError("akshare is not installed") from exc
+83:        end = datetime.now(CST)
+84:        start = end - timedelta(days=max(days * 2, 30))
+85:        try:
+86:            frame = ak.stock_zh_a_hist_em(
+87:                symbol=sec.code,
+88:                period="daily",
+89:                start_date=start.strftime("%Y%m%d"),
+90:                end_date=end.strftime("%Y%m%d"),
+91:                adjust="",
+92:            )
+93:        except Exception as exc:
+94:            raise AdapterError(f"eastmoney history failed: {exc}") from exc
+95:        if frame is None or frame.empty:
+96:            raise AdapterError("eastmoney history is empty")
+97:        if "股票代码" not in frame.columns or str(frame.iloc[0]["股票代码"]) != sec.code:
+98:            raise AdapterError("eastmoney history identity unverified")
+99:        rows = []
+100:        for _, row in frame.tail(days).iterrows():
+101:            rows.append(
+102:                {
+103:                    "date": str(row.get("日期"))[:10],
+104:                    "open": to_number(row.get("开盘")),
+105:                    "high": to_number(row.get("最高")),
+106:                    "low": to_number(row.get("最低")),
+107:                    "close": to_number(row.get("收盘")),
+108:                    "volume": _scale(row.get("成交量"), 100),  # 手 -> 股
+109:                    "amount": to_number(row.get("成交额")),
+110:                    "turnover": to_number(row.get("换手率")),
+111:                }
+112:            )
+113:        return [r for r in rows if r["close"] is not None and r["date"]]
+114:
+115:    def _sina(self, sec, days: int) -> list[dict]:
+116:        try:
+117:            import akshare as ak
+118:        except Exception as exc:
+119:            raise AdapterError("akshare is not installed") from exc
+120:        try:
+121:            frame = ak.stock_zh_a_hist_sina(symbol=f"{sec.prefix}{sec.code}")
+122:        except Exception as exc:
+123:            raise AdapterError(f"sina history failed: {exc}") from exc
+124:        if frame is None or frame.empty:
+125:            raise AdapterError("sina history is empty")
+126:        rows = []
+127:        for _, row in frame.tail(days).iterrows():
+128:            rows.append(
+129:                {
+130:                    "date": str(row.get("date"))[:10],
+131:                    "open": to_number(row.get("open")),
+132:                    "high": to_number(row.get("high")),
+133:                    "low": to_number(row.get("low")),
+134:                    "close": to_number(row.get("close")),
+135:                    "volume": to_number(row.get("volume")),
+136:                    "amount": to_number(row.get("amount")),
+137:                    "turnover": _turnover(row.get("turnover")),
+138:                }
+139:            )
+140:        return [r for r in rows if r["close"] is not None and r["date"]]
+141:
+142:    def get_quote(self, symbol: str) -> AdapterResult:
+143:        raise AdapterError("history adapter only supports daily history")
+144:
+145:    def get_profile(self, symbol: str) -> AdapterResult:
+146:        raise AdapterError("history adapter only supports daily history")
+147:
+148:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+149:        raise AdapterError("history adapter only supports daily history")
+150:
+151:
+152:def _turnover(value):
+153:    number = to_number(value)
+154:    if number is None:
+155:        return None
+156:    return round(number * 100, 4) if number < 1 else number
+157:
+158:
+159:def _scale(value, factor: float):
+160:    number = to_number(value)
+161:    return None if number is None else number * factor
+162:
+163:
+164:def _compare_history(em: list[dict], sina: list[dict]) -> dict:
+165:    by_date = {row["date"]: row for row in sina}
+166:    checked, conflicts, missing = [], [], []
+167:    for row in em[-60:]:
+168:        other = by_date.get(row["date"])
+169:        if not other:
+170:            missing.append(row["date"])
+171:            continue
+172:        for field, tol in (("close", TOL_CLOSE), ("volume", TOL_FLOW), ("amount", TOL_FLOW)):
+173:            a, b = row.get(field), other.get(field)
+174:            if a is None or b is None:
+175:                continue
+176:            key = f"{field}@{row['date']}"
+177:            checked.append(key)
+178:            diff = abs(float(a) - float(b)) / max(abs(float(a)), abs(float(b)), 1e-9)
+179:            if diff > tol:
+180:                conflicts.append(
+181:                    {
+182:                        "field": key,
+183:                        "primary": a,
+184:                        "secondary": b,
+185:                        "diff_pct": round(diff * 100, 4),
+186:                        "tolerance_pct": round(tol * 100, 2),
+187:                    }
+188:                )
+189:    if conflicts:
+190:        status = "conflict"
+191:    elif checked:
+192:        status = "partial" if missing else "ok"
+193:    else:
+194:        status = "no_overlap"
+195:    return {"status": status, "checked": checked, "conflicts": conflicts, "missing": missing}
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$p='"'gateway/yanzhi_gateway/server.py'; "'$lines=Get-Content -LiteralPath $p -Encoding utf8; foreach($i in ((1..222)+(285..341)+(555..721))) {'"'{0}: {1}' -f "'$i,$lines[$i-1]}' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'get_risk|numeric_overlap|annualized_vol|avg_turnover|window_days' gateway -g '*.py' -g '"'!**/.venv/**'"' -g '"'!**/.pytest_cache/**'"' -g '"'!**/conftest.py'"'" in D:\workplace\金融助手插件
+ succeeded in 206ms:
+1: """MCP server for the YanZhi data gateway.
+2: 
+3: One server instead of five: adapters, cache, provenance and run manifests live
+4: behind a small set of tools. Every response carries where its numbers came from
+5: and what the run could verify.
+6: """
+7: 
+8: from __future__ import annotations
+9: 
+10: import hashlib
+11: import os
+12: from typing import Any, Callable
+13: 
+14: from mcp.server.mcpserver import MCPServer
+15: 
+16: from .adapters.announcement_adapter import AnnouncementAdapter
+17: from .adapters.base import AdapterError, AdapterResult
+18: from .adapters.history_adapter import HistoryAdapter
+19: from .cache import SqliteCache
+20: from .provenance import Provenance, RunManifest, make_envelope, now_cst
+21: from .registry import get_adapter
+22: from .utils import SymbolError, resolve_symbol, sanitize_error
+23: 
+24: mcp = MCPServer("yanzhi-data")
+25: 
+26: _cache = SqliteCache()
+27: _manifests: dict[str, RunManifest] = {}
+28: _current_run_id = ""
+29: 
+30: 
+31: def _start_run() -> RunManifest:
+32:     """Each analysis gets its own manifest so overlapping runs cannot mix."""
+33:     global _current_run_id
+34:     manifest = RunManifest()
+35:     _manifests[manifest.run_id] = manifest
+36:     _current_run_id = manifest.run_id
+37:     if len(_manifests) > 20:
+38:         for old in list(_manifests)[: len(_manifests) - 20]:
+39:             _manifests.pop(old, None)
+40:     return manifest
+41: 
+42: 
+43: def _manifest_for(run_id: str = "") -> RunManifest:
+44:     if run_id:
+45:         existing = _manifests.get(run_id)
+46:         if existing is not None:
+47:             return existing
+48:         # An evicted/unknown run must not borrow the current one: create an empty
+49:         # manifest under that id so the caller sees zero calls, not foreign ones.
+50:         manifest = RunManifest()
+51:         manifest.run_id = run_id
+52:         _manifests[run_id] = manifest
+53:         return manifest
+54:     return _manifests.get(_current_run_id) or _start_run()
+55: 
+56: 
+57: _start_run()
+58: _adapter = get_adapter()
+59: _history_adapter = HistoryAdapter()
+60: _announcement_adapter = AnnouncementAdapter()
+61: 
+62: TTL = {
+63:     "quote": 60,
+64:     "profile": 86_400,
+65:     "financials": 21_600,
+66:     "history": 3_600,
+67:     "announcements": 3_600,
+68: }
+69: STALE_MAX = {
+70:     "quote": 86_400,
+71:     "profile": 604_800,
+72:     "financials": 2_592_000,
+73:     "history": 604_800,
+74:     "announcements": 604_800,
+75: }
+76: SCHEMA_VERSION = "v4"  # bump when cache payload semantics change; older entries are untrusted
+77: 
+78: 
+79: def adapter_fingerprint(adapter) -> str:
+80:     """Cache identity: route, adapter classes, schema version, credential scope.
+81: 
+82:     Names alone are not enough: two same-named routes with different classes or
+83:     credentials must not share cached data or old validation evidence.
+84:     """
+85:     sources = getattr(adapter, "sources", None) or [adapter]
+86:     route = ">".join(source.name for source in sources)
+87:     token = os.environ.get("YANZHI_TUSHARE_TOKEN") or ""
+88:     token_scope = f"|tk:{hashlib.sha256(token.encode()).hexdigest()[:8]}" if token else ""
+89:     return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+90: 
+91: 
+92: def _security_id(value: Any) -> str | None:
+93:     try:
+94:         return resolve_symbol(str(value or "")).canonical
+95:     except SymbolError:
+96:         return None
+97: 
+98: 
+99: def _payload_matches(payload: dict[str, Any], code: str) -> bool:
+100:     data = payload.get("data")
+101:     if not isinstance(data, dict):
+102:         return False
+103:     symbol = data.get("symbol")
+104:     if symbol is not None and str(symbol) != code:
+105:         return False
+106:     return bool(payload.get("source")) and bool(payload.get("as_of") is not None)
+107: 
+108: 
+109: def _cache_key(kind: str, canonical: str, variant: str) -> str:
+110:     key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+111:     return key + (f":{variant}" if variant else "")
+112: 
+113: 
+114: def _serve(
+115:     tool: str,
+116:     kind: str,
+117:     symbol: str,
+118:     loader: Callable[[], AdapterResult],
+119:     args: dict[str, Any],
+120:     variant: str = "",
+121:     run_id: str = "",
+122: ) -> dict[str, Any]:
+123:     sec = resolve_symbol(symbol)
+124:     key = _cache_key(kind, sec.canonical, variant)
+125:     adapter_degraded = getattr(_adapter, "degraded", False)
+126:     adapter_reason = getattr(_adapter, "degraded_reason", "")
+127:     cache_state = "miss"
+128:     stale_age = 0.0
+129: 
+130:     cached = _cache.get(key)
+131:     if cached is not None and not _payload_matches(cached, sec.code):
+132:         cached = None
+133:     if cached is not None:
+134:         payload = cached
+135:         cache_state = "hit"
+136:     else:
+137:         try:
+138:             result = loader()
+139:         except AdapterError as exc:
+140:             stale = _cache.get_stale(key)
+141:             age = stale[1] if stale else 0.0
+142:             if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+143:                 raise
+144:             payload, stale_age = stale
+145:             cache_state = "stale"
+146:             payload = {
+147:                 **payload,
+148:                 "degraded": True,
+149:                 "degraded_reason": (
+150:                     f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+151:                     "数字已过期，请勿当作实时行情。"
+152:                 ),
+153:             }
+154:         else:
+155:             identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
+156:             reason = "；".join(
+157:                 part for part in (result.degraded_reason, identity_note) if part
+158:             )
+159:             # A non-identity-verified fresh response must not displace an older
+160:             # response whose identity was verified: prefer the labelled stale one.
+161:             stale = _cache.get_stale(key) if not result.identity_verified else None
+162:             prefer_stale = (
+163:                 stale is not None
+164:                 and stale[1] <= STALE_MAX[kind]
+165:                 and (stale[0].get("fields") or {}).get("identity_verified", False)
+166:             )
+167:             if prefer_stale:
+168:                 payload, stale_age = stale
+169:                 cache_state = "stale"
+170:                 payload = {
+171:                     **payload,
+172:                     "degraded": True,
+173:                     "degraded_reason": "已验证来源失败，使用过期缓存；未采用身份未验证的新数据。",
+174:                 }
+175:             else:
+176:                 payload = {
+177:                     "data": result.data,
+178:                     "source": result.source,
+179:                     "endpoint": result.endpoint,
+180:                     "as_of": result.as_of,
+181:                     "unit": result.unit,
+182:                     "fields": {
+183:                         **result.fields,
+184:                         "identity_verified": result.identity_verified,
+185:                     },
+186:                     "cross_check": result.cross_check or {},
+187:                     "degraded": result.degraded or not result.identity_verified,
+188:                     "degraded_reason": reason,
+189:                     "fetched_at": now_cst(),
+190:                 }
+191:                 ttl = TTL[kind]
+192:                 if payload.get("degraded") or not (
+193:                     payload.get("fields") or {}
+194:                 ).get("identity_verified", False):
+195:                     ttl = min(ttl, 300)  # let a recovered primary source retake the cache
+196:                 _cache.put(key, payload, ttl, result.source)
+197: 
+198:     # Identity is a property of the payload, not of the write path: enforce it on
+199:     # cache hits and stale fallbacks too, including entries written by older builds.
+200:     identity_verified = (payload.get("fields") or {}).get("identity_verified", False)
+201:     if not identity_verified:
+202:         note = "数据源回包无法验证证券身份，仅作参考。"
+203:         reason = str(payload.get("degraded_reason") or "")
+204:         payload = {
+205:             **payload,
+206:             "degraded": True,
+207:             "degraded_reason": reason if note in reason else "；".join(
+208:                 part for part in (reason, note) if part
+209:             ),
+210:         }
+211: 
+212:     prov = Provenance(
+213:         source=payload["source"],
+214:         endpoint=payload["endpoint"],
+215:         symbol=sec.code,
+216:         as_of=payload["as_of"],
+217:         fetched_at=payload.get("fetched_at", now_cst()),
+218:         unit=payload.get("unit", ""),
+219:         fields=payload.get("fields", {}),
+220:         cache_hit=cache_state != "miss",
+221:         cache_state=cache_state,
+222:         stale_age_s=round(stale_age, 1),
+285: 
+286: 
+287: @mcp.tool()
+288: def get_financials(symbol: str, periods: int = 4, run_id: str = "") -> dict[str, Any]:
+289:     """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+290:     try:
+291:         sec = resolve_symbol(symbol)
+292:         n = max(1, min(int(periods), 12))
+293:         return _serve(
+294:             "get_financials",
+295:             "financials",
+296:             sec.canonical,
+297:             lambda: _adapter.get_financials(sec.canonical, n),
+298:             args={"periods": n},
+299:             variant=f"p{n}",
+300:             run_id=run_id,
+301:         )
+302:     except (SymbolError, AdapterError, ValueError) as exc:
+303:         return _error("get_financials", symbol, {"periods": periods}, exc, run_id=run_id)
+304: 
+305: 
+306: @mcp.tool()
+307: def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any]:
+308:     """A股日线历史（东财为主、新浪兜底，重叠区间交叉校验）。成交量单位为股。"""
+309:     try:
+310:         sec = resolve_symbol(symbol)
+311:         n = max(5, min(int(days), 500))
+312:         return _serve(
+313:             "get_history",
+314:             "history",
+315:             sec.canonical,
+316:             lambda: _history_adapter.get_history(sec.canonical, n),
+317:             args={"days": n},
+318:             variant=f"d{n}",
+319:             run_id=run_id,
+320:         )
+321:     except (SymbolError, AdapterError, ValueError) as exc:
+322:         return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
+323: 
+324: 
+325: @mcp.tool()
+326: def get_announcements(symbol: str, days: int = 90, run_id: str = "") -> dict[str, Any]:
+327:     """A股公司公告（巨潮资讯，回包带证券代码校验）。"""
+328:     try:
+329:         sec = resolve_symbol(symbol)
+330:         n = max(1, min(int(days), 365))
+331:         return _serve(
+332:             "get_announcements",
+333:             "announcements",
+334:             sec.canonical,
+335:             lambda: _announcement_adapter.get_announcements(sec.canonical, n),
+336:             args={"days": n},
+337:             variant=f"d{n}",
+338:             run_id=run_id,
+339:         )
+340:     except (SymbolError, AdapterError, ValueError) as exc:
+341:         return _error("get_announcements", symbol, {"days": days}, exc, run_id=run_id)
+555:             "market_time_basis": data["market_time_basis"],
+556:         },
+557:         cache_state="stale" if any(s["cache_state"] == "stale" for s in input_states.values()) else "miss",
+558:         stale_age_s=round(stale_age, 1),
+559:         degraded=degraded,
+560:         degraded_reason="；".join(degraded_parts),
+561:         cross_check={
+562:             "status": "unavailable",
+563:             "reason": "派生指标：核对状态见 inputs",
+564:         },
+565:     )
+566:     envelope = make_envelope(data, prov)
+567:     _manifest_for(run_id).record("get_valuation", {"symbol": sec.canonical}, envelope)
+568:     return envelope
+569: 
+570: 
+571: @mcp.tool()
+572: def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+573:     """价格风险推导：年化波动率、最大回撤、区间收益与平均换手率。"""
+574:     try:
+575:         sec = resolve_symbol(symbol)
+576:         history = get_history(sec.canonical, days, run_id=run_id)
+577:     except (SymbolError, AdapterError, ValueError) as exc:
+578:         return _error("get_risk", symbol, {"days": days}, exc, run_id=run_id)
+579:     if "error" in history:
+580:         return _error("get_risk", symbol, {}, AdapterError(history["error"]), run_id=run_id)
+581: 
+582:     rows = history["data"].get("days", [])
+583:     closes = [row.get("close") for row in rows if row.get("close") is not None]
+584:     if len(closes) < 3:
+585:         return _error("get_risk", symbol, {}, AdapterError("历史收盘价不足以计算风险指标"), run_id=run_id)
+586:     returns = [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes))]
+587:     mean = sum(returns) / len(returns)
+588:     variance = sum((r - mean) ** 2 for r in returns) / len(returns)
+589:     volatility = (variance ** 0.5) * (252 ** 0.5) * 100
+590: 
+591:     peak = closes[0]
+592:     max_drawdown = 0.0
+593:     for value in closes:
+594:         peak = max(peak, value)
+595:         max_drawdown = min(max_drawdown, value / peak - 1)
+596: 
+597:     def period_return(n: int):
+598:         return round((closes[-1] / closes[-1 - n] - 1) * 100, 4) if len(closes) > n else None
+599: 
+600:     turnovers = [row.get("turnover") for row in rows if row.get("turnover") is not None]
+601:     hprov = history["provenance"]
+602:     identity_ok = (hprov.get("fields") or {}).get("identity_verified", True)
+603:     data = {
+604:         "symbol": sec.code,
+605:         "history_identity_verified": identity_ok,
+606:         "history_cross_check": hprov.get("cross_check") or {},
+607:         "window": {"start": rows[0].get("date"), "end": rows[-1].get("date"), "observations": len(closes)},
+608:         "annualized_volatility_pct": round(volatility, 4),
+609:         "max_drawdown_pct": round(max_drawdown * 100, 4),
+610:         "return_20d_pct": period_return(20),
+611:         "return_60d_pct": period_return(60),
+612:         "return_120d_pct": period_return(120),
+613:         "avg_turnover_pct": round(sum(turnovers) / len(turnovers), 4) if turnovers else None,
+614:         "formulas": {
+615:             "annualized_volatility_pct": "日收益标准差 × √252 × 100",
+616:             "max_drawdown_pct": "min(收盘价 / 期间最高收盘价 − 1) × 100",
+617:             "return_Nd_pct": "(最新收盘 / N 个交易日前收盘 − 1) × 100",
+618:         },
+619:     }
+620:     reasons = []
+621:     if hprov.get("degraded"):
+622:         reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))
+623:     if not identity_ok:
+624:         reasons.append("历史回包无法验证证券身份，仅作参考")
+625:     return _derived_envelope(
+626:         "get_risk",
+627:         sec.canonical,
+628:         data,
+629:         endpoint="formula:volatility,max_drawdown,returns",
+630:         as_of=hprov["as_of"],
+631:         formulas=data["formulas"],
+632:         run_id=run_id,
+633:         degraded=bool(reasons) or hprov.get("cache_state") == "stale",
+634:         degraded_reason="；".join(reasons),
+635:         cache_state=hprov.get("cache_state", "miss"),
+636:         stale_age_s=float(hprov.get("stale_age_s") or 0),
+637:         cross_check=hprov.get("cross_check") or None,
+638:     )
+639: 
+640: 
+641: @mcp.tool()
+642: def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+643:     """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
+644: 
+645:     默认写入 ~/.yanzhi/reports。该工具让 Claude Code 与 Codex 都不必依赖 shell 路径变量。
+646:     """
+647:     try:
+648:         sec = resolve_symbol(symbol)
+649:     except SymbolError as exc:
+650:         return _error("generate_report", symbol, {}, exc)
+651: 
+652:     from datetime import datetime
+653: 
+654:     from pathlib import Path
+655: 
+656:     from . import report as report_mod
+657: 
+658:     run_id = _start_run().run_id
+659:     snapshot = report_mod.build_snapshot(sec.canonical, run_id=run_id)
+660:     page = report_mod.render_report(snapshot)
+661:     state = report_mod.report_state(snapshot)
+662:     demo = "fixture" in report_mod.sources_of(snapshot)
+663:     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "reports"
+664:     base.mkdir(parents=True, exist_ok=True)
+665:     filename = f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M%S}.html"
+666:     path = base / filename
+667:     path.write_text(page, encoding="utf-8")
+668:     manifest = snapshot.get("manifest", {})
+669:     return {
+670:         "status": state,
+671:         "demo": demo,
+672:         "path": str(path),
+673:         "run_id": manifest.get("run_id", ""),
+674:         "data_digest": manifest.get("data_digest", ""),
+675:         "evidence_digest": manifest.get("evidence_digest", ""),
+676:     }
+677: 
+678: 
+679: @mcp.tool()
+680: def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, Any]:
+681:     """本次运行的调用清单与摘要。
+682: 
+683:     expected_run_id / symbol 用于校验清单是否仍属于本次运行与当前证券；不匹配时
+684:     返回 consistent=false，调用方应把摘要标为不可用。
+685:     """
+686:     manifest = _manifests.get(expected_run_id) if expected_run_id else None
+687:     if expected_run_id and manifest is None:
+688:         return {
+689:             "run_id": expected_run_id,
+690:             "data_digest": "",
+691:             "evidence_digest": "",
+692:             "tool_calls": 0,
+693:             "failures": 0,
+694:             "empty": True,
+695:             "complete": False,
+696:             "entries": [],
+697:             "consistent": False,
+698:             "problems": ["run_id"],
+699:         }
+700:     if manifest is None:
+701:         manifest = _manifests.get(_current_run_id) or _start_run()
+702:     data = manifest.to_dict()
+703:     problems: list[str] = []
+704:     if expected_run_id and data.get("run_id") != expected_run_id:
+705:         problems.append("run_id")
+706:     if symbol:
+707:         expected_id = _security_id(symbol)
+708:         if expected_id is None:
+709:             problems.append("symbol")
+710:         for entry in data.get("entries", []):
+711:             actual = (entry.get("args") or {}).get("symbol")
+712:             if actual:
+713:                 actual_id = _security_id(actual)
+714:                 if actual_id != expected_id:
+715:                     problems.append("symbol")
+716:                     break
+717:     data["consistent"] = not problems
+718:     data["problems"] = sorted(set(problems))
+719:     return data
+720: 
+721: 
+
+ succeeded in 128ms:
+gateway\yanzhi_gateway\server.py:572:def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+gateway\yanzhi_gateway\server.py:578:        return _error("get_risk", symbol, {"days": days}, exc, run_id=run_id)
+gateway\yanzhi_gateway\server.py:580:        return _error("get_risk", symbol, {}, AdapterError(history["error"]), run_id=run_id)
+gateway\yanzhi_gateway\server.py:585:        return _error("get_risk", symbol, {}, AdapterError("历史收盘价不足以计算风险指标"), run_id=run_id)
+gateway\yanzhi_gateway\server.py:608:        "annualized_volatility_pct": round(volatility, 4),
+gateway\yanzhi_gateway\server.py:613:        "avg_turnover_pct": round(sum(turnovers) / len(turnovers), 4) if turnovers else None,
+gateway\yanzhi_gateway\server.py:615:            "annualized_volatility_pct": "日收益标准差 × √252 × 100",
+gateway\yanzhi_gateway\server.py:626:        "get_risk",
+gateway\yanzhi_gateway\adapters\history_adapter.py:70:                "identity_basis": "code_column" if em_rows else "numeric_overlap",
+gateway\tests\test_round1_fixes.py:467:    risk = srv.get_risk("600519", 12)
+gateway\tests\test_round1_fixes.py:468:    assert risk["data"]["annualized_volatility_pct"] is not None
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'P0|P1|P2|风险扫描' reviews/TRUST-PYRAMID.md
+Get-ChildItem -LiteralPath 'reviews' -Filter 'skill-risk-r1-*.log' | Select-Object Name,Length
+rg -n 'def resolve_symbol|def to_number|class AdapterResult|class Security' gateway/yanzhi_gateway" in D:\workplace\金融助手插件
+ succeeded in 276ms:
+24:## P0 / P1 / P2 定义（用于收敛）
+26:- **P0**：无需特殊前提即可造成大范围静默错报、不可逆动作或安全/合规事故。
+27:- **P1**：可用合成回包或实际调用**复现**的错误数字、错误结论、错误归属、丢失关键警示，或破坏主流程（取数/派生/报告）。
+28:- **P2**：风格、排版偏好、措辞优化、未实测的宿主行为、需要额外产品决策的增强项。P2 记录但不阻塞。
+36:3. 修复所有 P0 与高影响 P1。
+37:4. 再跑一轮 8 人确认；**整轮 0 P0 且 0 P1** 才进入下一个 skill。P2 可以记录并说明不修原因。
+38:5. 报告与残余 P2 写入 `reviews/skill-<name>-r*.md` 与 `reviews/FIXES.md`。
+39:6. 若确认轮仍有 P1，继续修复并再跑一轮，直到满足第 4 条。
+50:| 6 | risk-scan 风险扫描 | 已实现，待审查 | — |
+
+gateway/yanzhi_gateway\utils.py:20:class Security:
+gateway/yanzhi_gateway\utils.py:33:def resolve_symbol(symbol: str) -> Security:
+gateway/yanzhi_gateway\utils.py:157:def to_number(value: Any) -> float | int | None:
+gateway/yanzhi_gateway\adapters\base.py:14:class AdapterResult:
+Name                Length
+----                ------
+skill-risk-r1-1.log   5423
+skill-risk-r1-2.log  29012
+skill-risk-r1-3.log  13260
+skill-risk-r1-4.log   3189
+skill-risk-r1-5.log  20159
+skill-risk-r1-6.log  10387
+skill-risk-r1-7.log   2321
+skill-risk-r1-8.log   1497
+
+
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 3 'def _derived_envelope|cross_check=hprov|def get_run_manifest|manifest\\.record' gateway/yanzhi_gateway/server.py
+rg -n -C 5 'def to_number|def resolve_symbol|canonical|prefix' gateway/yanzhi_gateway/utils.py
+rg -n -C 3 'class RunManifest|def record|class Provenance|def make_envelope' gateway/yanzhi_gateway/provenance.py" in D:\workplace\金融助手插件
+ succeeded in 154ms:
+341-        return _error("get_announcements", symbol, {"days": days}, exc, run_id=run_id)
+342-
+343-
+344:def _derived_envelope(
+345-    tool: str,
+346-    symbol: str,
+347-    data: dict[str, Any],
+--
+634-        degraded_reason="；".join(reasons),
+635-        cache_state=hprov.get("cache_state", "miss"),
+636-        stale_age_s=float(hprov.get("stale_age_s") or 0),
+637:        cross_check=hprov.get("cross_check") or None,
+638-    )
+639-
+640-
+--
+677-
+678-
+679-@mcp.tool()
+680:def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, Any]:
+681-    """本次运行的调用清单与摘要。
+682-
+683-    expected_run_id / symbol 用于校验清单是否仍属于本次运行与当前证券；不匹配时
+20-class Security:
+21-    code: str
+22-    market: str
+23-
+24-    @property
+25:    def canonical(self) -> str:
+26-        return f"{self.code}.{self.market}"
+27-
+28-    @property
+29:    def prefix(self) -> str:
+30-        return self.market.lower()
+31-
+32-
+33:def resolve_symbol(symbol: str) -> Security:
+34-    """Parse an A-share stock id, preserving an explicit exchange and rejecting
+35-    anything that is not a stock (B shares, indices expressed with the wrong
+36-    exchange, malformed input)."""
+37-    s = str(symbol).strip().upper().replace(" ", "")
+38-    explicit: str | None = None
+--
+94-def to_ts_code(symbol: str) -> str:
+95-    sec = resolve_symbol(symbol)
+96-    return f"{sec.code}.{sec.market}"
+97-
+98-
+99:def market_prefix(symbol: str) -> str:
+100:    return resolve_symbol(symbol).prefix
+101-
+102-
+103-STANDARD_PERIOD_SUFFIXES = {"0331", "0630", "0930", "1231"}
+104-
+105-
+--
+152-    text = CONTROL_CHARS.sub(" ", text)
+153-    text = re.sub(r"\s+", " ", text).strip()
+154-    return text[:limit]
+155-
+156-
+157:def to_number(value: Any) -> float | int | None:
+158-    """Coerce numpy/pandas values to plain JSON numbers; NaN -> None."""
+159-    if value is None:
+160-        return None
+161-    try:
+162-        f = float(value)
+36-
+37-
+38-@dataclass
+39:class Provenance:
+40-    source: str
+41-    endpoint: str
+42-    symbol: str
+--
+53-    cross_check: dict[str, Any] = field(default_factory=dict)
+54-
+55-
+56:def make_envelope(data: dict[str, Any], prov: Provenance) -> dict[str, Any]:
+57-    """Wrap data with its provenance and a stable content hash."""
+58-    content_hash = sha256_json(
+59-        {
+--
+130-    error_code: str = ""
+131-
+132-
+133:class RunManifest:
+134-    """Records every tool call (success or failure) in a run."""
+135-
+136-    def __init__(self) -> None:
+137-        self.run_id = uuid.uuid4().hex[:12]
+138-        self.entries: list[ManifestEntry] = []
+139-
+140:    def record(self, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
+141-        prov = envelope["provenance"]
+142-        self.entries.append(
+143-            ManifestEntry(
+--
+151-            )
+152-        )
+153-
+154:    def record_error(self, tool: str, args: dict[str, Any], error_code: str) -> None:
+155-        self.entries.append(
+156-            ManifestEntry(
+157-                tool=tool,
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-ChildItem -LiteralPath 'gateway' -Force | Select-Object -ExpandProperty Name
+rg -n 'stock_zh_a_hist_sina|换手率|回撤|年化波动率|风险扫描' gateway/tests docs reviews/FIXES.md -g '*.py' -g '*.md' -g '"'!**/.pytest_cache/**'"' -g '"'!**/.venv/**'"'" in D:\workplace\金融助手插件
+ exited 1 in 198ms:
+.pytest_cache
+reviews
+tests
+yanzhi_gateway
+pyproject.toml
+uv.lock
+rg: docs: 系统找不到指定的文件。 (os error 2)
+reviews/FIXES.md:54:| 30 秒内成交量正常变化被报冲突 | FIXED | 时差 > 5 秒时跳过成交量/成交额/换手率比较 |
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-ChildItem -LiteralPath 'reviews' -Filter 'skill-risk-r1-*.md' | Select-Object -ExpandProperty Name
+rg -n '"'^'"' reviews/prompts/srisk.md" in D:\workplace\金融助手插件
+ succeeded in 169ms:
+1:可信金字塔第一轮：风险扫描 skill。审查 skills/risk-scan/SKILL.md、commands/risk.md、server.get_risk、HistoryAdapter、fixture。
+2:重点：波动率/回撤/区间收益公式与单位、样本窗口与不足、历史双源校验与身份、降级/过期、不预测涨跌、manifest/复现。
+3:按 reviews/TRUST-PYRAMID.md 的 P0/P1/P2 定义，只报可复现 P0/P1。只读，写入 reviews/skill-risk-r1-<n>.md（n 为本进程序号），stdout ≤8 行。10 分钟，不联网。
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 2 'manifest|fallback|cross_check|unavailable' reviews/TRUST-PYRAMID.md
+rg -n -C 5 'srv.get_risk' gateway/tests/test_round1_fixes.py" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 28 '"'^def _derived_envelope'"' gateway/yanzhi_gateway/server.py
+rg -n -A 23 '"'^def to_number'"' gateway/yanzhi_gateway/utils.py
+rg -n -A 47 '"'^    def record'"\\(' gateway/yanzhi_gateway/provenance.py" in D:\workplace\金融助手插件
+ succeeded in 216ms:
+12-
+13-- 每个返回值带来源、接口、数据时间、字段映射、`content_hash`。
+14:- 交叉校验：`ok / partial / conflict / time_mismatch / as_of_mismatch / unavailable / no_overlap`。
+15-- 降级与过期：`degraded_reason`、`cache_state`、过期年龄上限。
+16-- 双摘要：`data_digest`（可复现数据）+ `evidence_digest`（本次证据，非跨时稳定）。
+462-    assert valuation["data"]["pe_static"] == pytest.approx(21.57, abs=0.02)
+463-    assert valuation["data"]["pb"] == pytest.approx(6.82, abs=0.02)
+464-    assert valuation["data"]["annual_period"] == "20241231"
+465-    assert valuation["provenance"]["source"] == "derived"
+466-
+467:    risk = srv.get_risk("600519", 12)
+468-    assert risk["data"]["annualized_volatility_pct"] is not None
+469-    assert risk["data"]["max_drawdown_pct"] <= 0
+470-    assert risk["data"]["window"]["observations"] == 12
+471-
+472-
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Command python, uv -ErrorAction SilentlyContinue | Select-Object Name,Source
+rg -n '"'^name = "akshare"|''^version =|akshare'"' gateway/pyproject.toml | Select-Object -First 15
+"'$env:VIRTUAL_ENV
+$env:UV_CACHE_DIR
+$roots=@("$env:LOCALAPPDATA/uv/cache",'"'reviews/.round3-uv-cache',\""'$env:LOCALAPPDATA/Programs/Python"); foreach($root in $roots) { if(Test-Path -LiteralPath $root){rg --files --hidden $root -g stock_zh_a_sina.py -g stock_zh_a_hist.py -g '"'"'!**/.git/**'"'} }" in D:\workplace\金融助手插件
+ succeeded in 219ms:
+316-            lambda: _history_adapter.get_history(sec.canonical, n),
+317-            args={"days": n},
+318-            variant=f"d{n}",
+319-            run_id=run_id,
+320-        )
+321-    except (SymbolError, AdapterError, ValueError) as exc:
+322-        return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
+323-
+324-
+325-@mcp.tool()
+326-def get_announcements(symbol: str, days: int = 90, run_id: str = "") -> dict[str, Any]:
+327-    """A股公司公告（巨潮资讯，回包带证券代码校验）。"""
+328-    try:
+329-        sec = resolve_symbol(symbol)
+330-        n = max(1, min(int(days), 365))
+331-        return _serve(
+332-            "get_announcements",
+333-            "announcements",
+334-            sec.canonical,
+335-            lambda: _announcement_adapter.get_announcements(sec.canonical, n),
+336-            args={"days": n},
+337-            variant=f"d{n}",
+338-            run_id=run_id,
+339-        )
+340-    except (SymbolError, AdapterError, ValueError) as exc:
+341-        return _error("get_announcements", symbol, {"days": days}, exc, run_id=run_id)
+342-
+343-
+344:def _derived_envelope(
+345-    tool: str,
+346-    symbol: str,
+347-    data: dict[str, Any],
+348-    *,
+349-    endpoint: str,
+350-    as_of: str,
+351-    formulas: dict[str, str],
+352-    run_id: str,
+353-    degraded: bool = False,
+354-    degraded_reason: str = "",
+355-    cache_state: str = "miss",
+356-    stale_age_s: float = 0.0,
+357-    cross_check: dict[str, Any] | None = None,
+358-) -> dict[str, Any]:
+359-    prov = Provenance(
+360-        source="derived",
+361-        endpoint=endpoint,
+362-        symbol=resolve_symbol(symbol).code,
+363-        as_of=as_of,
+364-        fetched_at=now_cst(),
+365-        returned_at=now_cst(),
+366-        fields={"formulas": formulas},
+367-        cache_state=cache_state,
+368-        stale_age_s=stale_age_s,
+369-        degraded=degraded,
+370-        degraded_reason=degraded_reason,
+371-        cross_check=cross_check
+372-        or {
+157:def to_number(value: Any) -> float | int | None:
+158-    """Coerce numpy/pandas values to plain JSON numbers; NaN -> None."""
+159-    if value is None:
+160-        return None
+161-    try:
+162-        f = float(value)
+163-    except (TypeError, ValueError):
+164-        return None
+165-    if math.isnan(f) or math.isinf(f):
+166-        return None
+167-    return int(f) if f.is_integer() and abs(f) < 1e15 else f
+140:    def record(self, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
+141-        prov = envelope["provenance"]
+142-        self.entries.append(
+143-            ManifestEntry(
+144-                tool=tool,
+145-                args=dict(args),
+146-                source=prov["source"],
+147-                as_of=prov["as_of"],
+148-                content_hash=prov["content_hash"],
+149-                evidence_hash=evidence_hash(prov),
+150-                cache_state=prov.get("cache_state", "miss"),
+151-            )
+152-        )
+153-
+154-    def record_error(self, tool: str, args: dict[str, Any], error_code: str) -> None:
+155-        self.entries.append(
+156-            ManifestEntry(
+157-                tool=tool,
+158-                args=dict(args),
+159-                source="",
+160-                as_of="",
+161-                content_hash="",
+162-                evidence_hash="",
+163-                cache_state="miss",
+164-                status="error",
+165-                error_code=error_code,
+166-            )
+167-        )
+168-
+169-    def _sorted(self, include_evidence: bool) -> list[dict[str, Any]]:
+170-        rows = []
+171-        for entry in self.entries:
+172-            row = {
+173-                "tool": entry.tool,
+174-                "args": entry.args,
+175-                "source": entry.source,
+176-                "as_of": entry.as_of,
+177-                "content_hash": entry.content_hash,
+178-                "status": entry.status,
+179-                "error_code": entry.error_code,
+180-            }
+181-            if include_evidence:
+182-                row["evidence_hash"] = entry.evidence_hash
+183-            rows.append(row)
+184-        return sorted(rows, key=canonical_json)
+185-
+186-    def data_digest(self) -> str:
+187-        return sha256_json(self._sorted(include_evidence=False))
+
+ succeeded in 277ms:
+
+rg: C:\Users\huang\AppData\Local/uv/cache: IO error for operation on C:\Users\huang\AppData\Local/uv/cache: 拒绝访问。 (os error 5)
+Name       Source                                       
+----       ------                                       
+python.exe D:\code_language\python\python3.13\python.exe
+uv.exe     C:\users\huang\.local\bin\uv.exe             
+3:version = "0.1.0"
+12:akshare = ["akshare>=1.16,<2"]
+
+
+
+codex
+已确认新浪单源兜底时，技能仍要求声称有数值一致性佐证。我正在用具体收盘价序列核对窗口和公式。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-ChildItem -LiteralPath 'reviews' -Filter 'skill-risk-r1-*' -File | Select-Object -ExpandProperty Name
+Get-ChildItem -LiteralPath 'reviews' -Filter 'skill-catalyst-r1-14.md' -File | ForEach-Object {Get-Content -LiteralPath "'$_.FullName -TotalCount 6 -Encoding utf8}' in D:\workplace\金融助手插件
+ succeeded in 222ms:
+skill-risk-r1-1.log
+skill-risk-r1-2.log
+skill-risk-r1-3.log
+skill-risk-r1-4.log
+skill-risk-r1-5.log
+skill-risk-r1-6.log
+skill-risk-r1-7.log
+skill-risk-r1-8.log
+- **P1｜缺码公告被标为身份已核验。** 请求 `600519`，合成巨潮回包两行，代码分别为 `600519` 和 `null`，第二行标题为「五粮液关于现金分红的公告」，两行日期均有效。`dropna()` 后集合校验通过，第二行仍作为 `600519` 的公告返回，且 `identity_verified=true`。见 `gateway/yanzhi_gateway/adapters/announcement_adapter.py:34–65`、`adapters/base.py:24`、`server.py:176–185`。
+- **P1｜提取六位代码可把指数查成个股。** 输入 `/catalysts 000001.SH`，按命令的六位代码口径提取后调用 `get_announcements("000001")`，网关按 `000001.SZ` 查平安银行。原始 `000001.SH` 交给解析器会因市场不匹配被拒绝。见 `commands/catalysts.md:3–12`、`gateway/yanzhi_gateway/server.py:325–335`、`gateway/yanzhi_gateway/utils.py:41–49,66–85`。
+- **P1｜标题可用双向控制字符篡改可见代码。** 在标题「关于股票代码 600106 的说明」的数字前后分别插入 U+202E 和 U+202C。适配器清洗会保留这两个字符，常规 Markdown/HTML 转义和单行化也保留其方向效果，按 Unicode 双向规则显示为 `601006`。见 `gateway/yanzhi_gateway/adapters/announcement_adapter.py:45–54`、`gateway/yanzhi_gateway/utils.py:16,121–129`、`skills/catalyst-radar/SKILL.md:13`。
+- **P1｜跨词命中将支付业务公告计入股东统计。** 仅返回标题「关于新增持牌支付机构作为收款服务商的公告」，按字面关键词规则命中「新[增持]牌」中的「增持」，分类统计把这条收款业务公告计入「股东」并显示 1 条。见 `skills/catalyst-radar/SKILL.md:14–19,41–49`。
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$root='"'D:/code_language/python/python3.13/Lib/site-packages/akshare'; if(Test-Path -LiteralPath "'$root){rg -n -A 110 '"'def stock_zh_a_hist_sina\\(' "'$root -g '"'*.py'}
+rg -n -A 7 '"'^name = "akshare"'"' gateway/uv.lock" in D:\workplace\金融助手插件
+ exited 1 in 167ms:
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 3 '"'^    returns =|''^    variance =|def period_return|def get_risk|''^        "history_identity_verified"|''^        "window"|''^            "max_drawdown_pct"|''^    if not identity_ok'"' gateway/yanzhi_gateway/server.py
+rg -n 'if degraded|cross_check: dict|if em_rows and sina_rows|identity_verified =|\"identity_basis\"|frame\\.iloc\\[0\\]|frame\\.tail|r\\[\"close\"\\]|def _turnover|number < 1' gateway/yanzhi_gateway/adapters/history_adapter.py" in D:\workplace\金融助手插件
+ succeeded in 113ms:
+569-
+570-
+571-@mcp.tool()
+572:def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+573-    """价格风险推导：年化波动率、最大回撤、区间收益与平均换手率。"""
+574-    try:
+575-        sec = resolve_symbol(symbol)
+--
+583-    closes = [row.get("close") for row in rows if row.get("close") is not None]
+584-    if len(closes) < 3:
+585-        return _error("get_risk", symbol, {}, AdapterError("历史收盘价不足以计算风险指标"), run_id=run_id)
+586:    returns = [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes))]
+587-    mean = sum(returns) / len(returns)
+588:    variance = sum((r - mean) ** 2 for r in returns) / len(returns)
+589-    volatility = (variance ** 0.5) * (252 ** 0.5) * 100
+590-
+591-    peak = closes[0]
+--
+594-        peak = max(peak, value)
+595-        max_drawdown = min(max_drawdown, value / peak - 1)
+596-
+597:    def period_return(n: int):
+598-        return round((closes[-1] / closes[-1 - n] - 1) * 100, 4) if len(closes) > n else None
+599-
+600-    turnovers = [row.get("turnover") for row in rows if row.get("turnover") is not None]
+--
+620-    reasons = []
+621-    if hprov.get("degraded"):
+622-        reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))
+623:    if not identity_ok:
+624-        reasons.append("历史回包无法验证证券身份，仅作参考")
+625-    return _derived_envelope(
+626-        "get_risk",
+46:        if degraded:
+49:        cross_check: dict = {"status": "unavailable", "reason": "single source"}
+50:        if em_rows and sina_rows:
+57:        identity_verified = bool(em_rows) or (
+70:                "identity_basis": "code_column" if em_rows else "numeric_overlap",
+97:        if "股票代码" not in frame.columns or str(frame.iloc[0]["股票代码"]) != sec.code:
+100:        for _, row in frame.tail(days).iterrows():
+127:        for _, row in frame.tail(days).iterrows():
+152:def _turnover(value):
+156:    return round(number * 100, 4) if number < 1 else number
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$p='"'gateway/yanzhi_gateway/server.py'; "'$lines=Get-Content -LiteralPath $p -Encoding utf8; foreach($i in (568..643)) {'"'{0}: {1}' -f "'$i,$lines[$i-1]}' in D:\workplace\金融助手插件
+ succeeded in 168ms:
+568:     return envelope
+569: 
+570: 
+571: @mcp.tool()
+572: def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+573:     """价格风险推导：年化波动率、最大回撤、区间收益与平均换手率。"""
+574:     try:
+575:         sec = resolve_symbol(symbol)
+576:         history = get_history(sec.canonical, days, run_id=run_id)
+577:     except (SymbolError, AdapterError, ValueError) as exc:
+578:         return _error("get_risk", symbol, {"days": days}, exc, run_id=run_id)
+579:     if "error" in history:
+580:         return _error("get_risk", symbol, {}, AdapterError(history["error"]), run_id=run_id)
+581: 
+582:     rows = history["data"].get("days", [])
+583:     closes = [row.get("close") for row in rows if row.get("close") is not None]
+584:     if len(closes) < 3:
+585:         return _error("get_risk", symbol, {}, AdapterError("历史收盘价不足以计算风险指标"), run_id=run_id)
+586:     returns = [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes))]
+587:     mean = sum(returns) / len(returns)
+588:     variance = sum((r - mean) ** 2 for r in returns) / len(returns)
+589:     volatility = (variance ** 0.5) * (252 ** 0.5) * 100
+590: 
+591:     peak = closes[0]
+592:     max_drawdown = 0.0
+593:     for value in closes:
+594:         peak = max(peak, value)
+595:         max_drawdown = min(max_drawdown, value / peak - 1)
+596: 
+597:     def period_return(n: int):
+598:         return round((closes[-1] / closes[-1 - n] - 1) * 100, 4) if len(closes) > n else None
+599: 
+600:     turnovers = [row.get("turnover") for row in rows if row.get("turnover") is not None]
+601:     hprov = history["provenance"]
+602:     identity_ok = (hprov.get("fields") or {}).get("identity_verified", True)
+603:     data = {
+604:         "symbol": sec.code,
+605:         "history_identity_verified": identity_ok,
+606:         "history_cross_check": hprov.get("cross_check") or {},
+607:         "window": {"start": rows[0].get("date"), "end": rows[-1].get("date"), "observations": len(closes)},
+608:         "annualized_volatility_pct": round(volatility, 4),
+609:         "max_drawdown_pct": round(max_drawdown * 100, 4),
+610:         "return_20d_pct": period_return(20),
+611:         "return_60d_pct": period_return(60),
+612:         "return_120d_pct": period_return(120),
+613:         "avg_turnover_pct": round(sum(turnovers) / len(turnovers), 4) if turnovers else None,
+614:         "formulas": {
+615:             "annualized_volatility_pct": "日收益标准差 × √252 × 100",
+616:             "max_drawdown_pct": "min(收盘价 / 期间最高收盘价 − 1) × 100",
+617:             "return_Nd_pct": "(最新收盘 / N 个交易日前收盘 − 1) × 100",
+618:         },
+619:     }
+620:     reasons = []
+621:     if hprov.get("degraded"):
+622:         reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))
+623:     if not identity_ok:
+624:         reasons.append("历史回包无法验证证券身份，仅作参考")
+625:     return _derived_envelope(
+626:         "get_risk",
+627:         sec.canonical,
+628:         data,
+629:         endpoint="formula:volatility,max_drawdown,returns",
+630:         as_of=hprov["as_of"],
+631:         formulas=data["formulas"],
+632:         run_id=run_id,
+633:         degraded=bool(reasons) or hprov.get("cache_state") == "stale",
+634:         degraded_reason="；".join(reasons),
+635:         cache_state=hprov.get("cache_state", "miss"),
+636:         stale_age_s=float(hprov.get("stale_age_s") or 0),
+637:         cross_check=hprov.get("cross_check") or None,
+638:     )
+639: 
+640: 
+641: @mcp.tool()
+642: def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+643:     """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'stock_zh_a_hist_em|stock_zh_a_hist_sina|_eastmoney\\(|_compare_history\\(' gateway -g '*.py' -g '"'!**/.pytest_cache/**'"'
+rg -n '风险扫描|历史行情|交叉校验' README.md commands/risk.md skills/risk-scan/SKILL.md" in D:\workplace\金融助手插件
+ succeeded in 271ms:
+gateway\yanzhi_gateway\adapters\history_adapter.py:30:            em_rows = self._eastmoney(sec, days)
+gateway\yanzhi_gateway\adapters\history_adapter.py:43:        endpoint = "akshare:stock_zh_a_hist_em" if em_rows else "akshare:stock_zh_a_hist_sina"
+gateway\yanzhi_gateway\adapters\history_adapter.py:51:            cross_check = _compare_history(em_rows, sina_rows)
+gateway\yanzhi_gateway\adapters\history_adapter.py:54:                cross_check["secondary_endpoint"] = "akshare:stock_zh_a_hist_sina"
+gateway\yanzhi_gateway\adapters\history_adapter.py:78:    def _eastmoney(self, sec, days: int) -> list[dict]:
+gateway\yanzhi_gateway\adapters\history_adapter.py:86:            frame = ak.stock_zh_a_hist_em(
+gateway\yanzhi_gateway\adapters\history_adapter.py:121:            frame = ak.stock_zh_a_hist_sina(symbol=f"{sec.prefix}{sec.code}")
+gateway\yanzhi_gateway\adapters\history_adapter.py:164:def _compare_history(em: list[dict], sina: list[dict]) -> dict:
+skills/risk-scan/SKILL.md:6:# 价格风险扫描（可信版）
+skills/risk-scan/SKILL.md:16:5. 身份/演示/降级/过期规则同其他 skill；历史行情若来自新浪兜底，必须注明「身份由数值一致性佐证」及降级原因。
+skills/risk-scan/SKILL.md:17:6. 交叉校验：转述 `get_history` 的重叠区间核对状态；`unavailable` 写未完成。
+skills/risk-scan/SKILL.md:30:# <名称>（<代码>）价格风险扫描
+skills/risk-scan/SKILL.md:46:- 历史行情身份与交叉校验：…
+README.md:10:- **数据可复现、校验可追溯**：每次运行给出两个摘要——`data_digest` 覆盖数据与参数，`evidence_digest` 额外覆盖交叉校验、降级与过期状态。模型自己的回答不在摘要范围内。
+README.md:22:- **六个 skill**：公司速览、财报解读、静态估值、公告事件雷达、持仓复盘、价格风险扫描
+README.md:153:  adapters/multi.py                               故障转移 + 交叉校验
+
+ERROR: Reconnecting... 2/5
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$ErrorActionPreference = '"'Stop'
+"'$report = @'"'
+- **P1｜新浪单源兜底被要求声称身份有数值佐证。** 东财失败、新浪返回有效日线时，风险工具返回 "'`history_identity_verified=false`、`history_cross_check.status=unavailable`，但适配器降级文案和技能规则仍声称有数值一致性证据。见 `skills/risk-scan/SKILL.md:16–17`、`gateway/yanzhi_gateway/adapters/history_adapter.py:41–75`、`gateway/yanzhi_gateway/server.py:601–606`。
+- **P1｜东财仅验首行，可把另一只股票的整个窗口标为已核验。** 请求 `600519.SH`，东财回包首行代码为 `600519`，后 250 行代码均为 `600036`，新浪不可用。首行通过校验后被 `tail(250)` 丢弃，风险指标由 `600036` 算出并归到 `600519`，`history_identity_verified=true`。见 `gateway/yanzhi_gateway/adapters/history_adapter.py:57–75,95–113`、`gateway/yanzhi_gateway/server.py:601–605`。
+- **P1｜缺收盘价会错算交易日收益和日波动率。** 用连续 22 个交易日的日线，第 11 日收盘缺失，第 1、2、22 日收盘分别为 100、110、121，其余均有效。过滤后 `return_20d_pct` 取第 1 日为基准得到 21%，第 2 日才是 20 个交易日前且收益为 10%。第 10 至 12 日的两日收益也被当作单日收益。见 `gateway/yanzhi_gateway/adapters/history_adapter.py:100–113,127–140`、`gateway/yanzhi_gateway/server.py:582–598`。
+- **P1｜最大回撤公式漏写截至当日的滚动峰值。** 收盘价依次为 `100、110、120` 时，按模板和工具明示的全区间最高收盘价计算为 `−16.6667%`，代码用截至当日的峰值计算为 `0%`。见 `skills/risk-scan/SKILL.md:39`、`gateway/yanzhi_gateway/server.py:591–595,614–617`。
+- **P1｜交叉校验状态漏报窗口范围。** 两源均覆盖同一组 250 个交易日，第 1 日收盘为 100 和 110，其余数据一致，风险窗口仍收到 `ok`。适配器只查东财末 60 行，技能要求转述重叠区间的状态却未限定这 60 行。见 `skills/risk-scan/SKILL.md:17,33,46`、`gateway/yanzhi_gateway/adapters/history_adapter.py:164–195`、`gateway/yanzhi_gateway/server.py:603–607`。
+- **P1｜零收盘价使风险计算中断。** 适配器保留收盘价 `0`。输入按日期排序的 `10、0、9`，三条记录通过样本门槛，第二个日收益计算 `9/0`，抛出 `ZeroDivisionError`，整次调用无风险指标。见 `gateway/yanzhi_gateway/adapters/history_adapter.py:107–113,134–140`、`gateway/yanzhi_gateway/server.py:574–586`。
+'"'@
+"'$path = [System.IO.Path]::GetFullPath('"'reviews/skill-risk-r1-9.md')
+"'$bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($report + [Environment]::NewLine)
+$stream = [System.IO.File]::Open($path,[System.IO.FileMode]::CreateNew,[System.IO.FileAccess]::Write)
+try { $stream.Write($bytes,0,$bytes.Length) } finally { $stream.Dispose() }
+$lines = @(Get-Content -LiteralPath $path -Encoding utf8)
+if ($lines.Count -ne 6 -or ($lines -notlike '"'- **P1｜*').Count -gt 0) { throw 'Review format verification failed' }
+\""'$path ($($lines.Count) lines)"' in D:\workplace\金融助手插件
+ exited 1 in 139ms:
+Exception calling "Open" with "3" argument(s): "The file 'D:\workplace\金融助手插件\reviews\skill-risk-r1-9.md' already exist
+s."
+At line:13 char:1
++ $stream = [System.IO.File]::Open($path,[System.IO.FileMode]::CreateNe ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : IOException
+ 
+
+ERROR: Reconnecting... 2/5
+ERROR: Reconnecting... 3/5
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$ErrorActionPreference = '"'Stop'
+"'$report = @'"'
+- **P1｜新浪单源兜底被要求声称身份有数值佐证。** 东财失败、新浪返回有效日线时，风险工具返回 "'`history_identity_verified=false`、`history_cross_check.status=unavailable`，但适配器降级文案和技能规则仍声称有数值一致性证据。见 `skills/risk-scan/SKILL.md:16–17`、`gateway/yanzhi_gateway/adapters/history_adapter.py:41–75`、`gateway/yanzhi_gateway/server.py:601–606`。
+- **P1｜东财仅验首行，可把另一只股票的整个窗口标为已核验。** 请求 `600519.SH`，东财回包首行代码为 `600519`，后 250 行代码均为 `600036`，新浪不可用。首行通过校验后被 `tail(250)` 丢弃，风险指标由 `600036` 算出并归到 `600519`，`history_identity_verified=true`。见 `gateway/yanzhi_gateway/adapters/history_adapter.py:57–75,95–113`、`gateway/yanzhi_gateway/server.py:601–605`。
+- **P1｜缺收盘价会错算交易日收益和日波动率。** 用连续 22 个交易日的日线，第 11 日收盘缺失，第 1、2、22 日收盘分别为 100、110、121，其余均有效。过滤后 `return_20d_pct` 取第 1 日为基准得到 21%，第 2 日才是 20 个交易日前且收益为 10%。第 10 至 12 日的两日收益也被当作单日收益。见 `gateway/yanzhi_gateway/adapters/history_adapter.py:100–113,127–140`、`gateway/yanzhi_gateway/server.py:582–598`。
+- **P1｜最大回撤公式漏写截至当日的滚动峰值。** 收盘价依次为 `100、110、120` 时，按模板和工具给出的全区间最高收盘价计算为 `−16.6667%`，代码用截至当日的峰值计算为 `0%`。见 `skills/risk-scan/SKILL.md:39`、`gateway/yanzhi_gateway/server.py:591–595,614–617`。
+- **P1｜零收盘价使风险计算中断。** 适配器保留收盘价 `0`。输入按日期排序的 `10、0、9`，三条记录通过样本门槛，第二个日收益计算 `9/0`，抛出 `ZeroDivisionError`，整次调用无风险指标。见 `gateway/yanzhi_gateway/adapters/history_adapter.py:107–113,134–140`、`gateway/yanzhi_gateway/server.py:574–586`。
+'"'@
+"'$indices = @(
+  Get-ChildItem -LiteralPath '"'reviews' -File -Filter 'skill-risk-r1-*' | ForEach-Object {
+    if ("'$_.BaseName -match '"'"'^skill-risk-r1-('"\\d+)"'$'"') { [int]"'$Matches[1] }
+  }
+)
+$n = 1 + ($indices | Measure-Object -Maximum).Maximum
+$bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($report + [Environment]::NewLine)
+for ($attempt = 0; $attempt -lt 16; $attempt++) {
+  $path = [System.IO.Path]::GetFullPath("reviews/skill-risk-r1-$n.md")
+  try { $stream = [System.IO.File]::Open($path,[System.IO.FileMode]::CreateNew,[System.IO.FileAccess]::Write) }
+  catch [System.IO.IOException] {
+    if (!(Test-Path -LiteralPath $path)) { throw }
+    $n++
+    continue
+  }
+  try { $stream.Write($bytes,0,$bytes.Length) } finally { $stream.Dispose() }
+  $lines = @(Get-Content -LiteralPath $path -Encoding utf8)
+  if ($lines.Count -ne 5 -or @($lines -notmatch '"'"'^- '"\\*\\*P1｜').Count -gt 0) { throw 'Review format verification failed' }
+  \""'$path ($($lines.Count) lines)"
+  exit 0
+}
+throw '"'No review index acquired'" in D:\workplace\金融助手插件
+ succeeded in 238ms:
+D:\workplace\金融助手插件\reviews\skill-risk-r1-15.md (5 lines)
+
+codex
+静态审查完成，5 项可复现 P1，未发现 P0。每项均附复现输入和源码位置。报告使用下一个可用编号，共 5 行。[审查报告](D:/workplace/金融助手插件/reviews/skill-risk-r1-15.md)
+tokens used
+53,553
+静态审查完成，5 项可复现 P1，未发现 P0。每项均附复现输入和源码位置。报告使用下一个可用编号，共 5 行。[审查报告](D:/workplace/金融助手插件/reviews/skill-risk-r1-15.md)

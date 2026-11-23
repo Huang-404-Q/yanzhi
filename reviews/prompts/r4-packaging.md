@@ -1,0 +1,1 @@
+第四轮确认。只回答：(1) 还有 P0 吗；(2) Codex mcpServers 绑定、${PLUGIN_ROOT}、fixture 入包、$ARGUMENTS、README 本地安装命令、uv --locked 是否成立。读 reviews/round3-packaging.md 与清单/README。不要实际安装。写入 reviews/round4-packaging.md，stdout ≤10 行。8 分钟，不联网。

@@ -1,0 +1,1 @@
+第四轮确认。只回答两件事：(1) 是否还有 P0；(2) 第三轮 P0/P1 中，以下修复是否真的成立：东财财报剔除空身份行、Tushare 统一身份过滤与 daily_basic 同日校验、缓存 upsert 不旧覆盖新、时点未知降级、flow 字段 5 秒规则。读 reviews/round3-eng.md 与当前代码，跑一次 pytest（cd gateway && PYTHONPATH=. ../.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider）。写入 reviews/round4-eng.md，stdout ≤10 行。8 分钟，不联网。

@@ -1,0 +1,235 @@
+"""Daily history: Eastmoney primary, Sina fallback, overlap cross-checked.
+
+Volume is normalised to shares everywhere. Sina's history has no security code
+column, so it is only accepted as a fallback with a degraded flag; when both
+sources answer, overlapping closes/volumes are compared as identity evidence.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+
+from ..provenance import CST
+from ..utils import clean_text, resolve_symbol, sanitize_error, to_number
+from .base import AdapterError, AdapterResult, DataAdapter
+
+TOL_CLOSE = 0.005
+TOL_FLOW = 0.01
+
+
+class HistoryAdapter(DataAdapter):
+    name = "history"
+
+    def get_history(self, symbol: str, days: int = 120) -> AdapterResult:
+        sec = resolve_symbol(symbol)
+        errors: list[str] = []
+        em_rows = None
+        sina_rows = None
+
+        try:
+            em_rows = self._eastmoney(sec, days)
+        except AdapterError as exc:
+            errors.append(f"eastmoney: {sanitize_error(exc)}")
+        try:
+            sina_rows = self._sina(sec, days)
+        except AdapterError as exc:
+            errors.append(f"sina: {sanitize_error(exc)}")
+
+        if not em_rows and not sina_rows:
+            raise AdapterError("all history sources failed: " + " | ".join(errors))
+
+        primary = em_rows or sina_rows
+        source = "eastmoney" if em_rows else "sina"
+        endpoint = "akshare:stock_zh_a_hist_em" if em_rows else "akshare:stock_zh_a_hist_sina"
+        degraded = not em_rows
+        reason = ""
+        if degraded:
+            reason = "东财历史不可用，使用新浪历史；新浪回包没有证券代码，身份未验证，仅作参考。"
+
+        cross_check: dict = {"status": "unavailable", "reason": "single source"}
+        if em_rows and sina_rows:
+            cross_check = _compare_history(em_rows, sina_rows)
+            if cross_check["status"] in {"ok", "partial", "conflict"}:
+                cross_check["secondary_source"] = "sina"
+                cross_check["secondary_endpoint"] = "akshare:stock_zh_a_hist_sina"
+                cross_check["secondary_as_of"] = sina_rows[-1]["date"]
+
+        # Eastmoney's 股票代码 column is filled from the request by AKShare, so it
+        # cannot prove identity by itself. Only an agreeing second source can.
+        identity_verified = (
+            cross_check.get("status") in {"ok", "partial"}
+            and not cross_check.get("conflicts")
+        )
+        if not identity_verified:
+            degraded = True
+            reason = "；".join(
+                part
+                for part in (
+                    reason,
+                    "历史回包身份未能独立验证（缺第二源或两源不一致），仅作参考",
+                )
+                if part
+            )
+        missing_close = sum(1 for row in primary if row.get("close") is None)
+        return AdapterResult(
+            data={
+                "symbol": sec.code,
+                "days": primary,
+                "missing_close_days": missing_close,
+                "return_basis": "最近 N 个有收盘价的交易日；缺收盘日已剔除，跨缺口收益不计入波动率",
+            },
+            source=source,
+            endpoint=endpoint,
+            as_of=primary[-1]["date"],
+            unit="CNY",
+            fields={
+                "price": {"unit": "CNY"},
+                "volume": {"unit": "shares"},
+                "amount": {"unit": "CNY"},
+                "identity_basis": "numeric_overlap" if identity_verified else "unverified",
+            },
+            cross_check=cross_check,
+            degraded=degraded,
+            degraded_reason=reason,
+            identity_verified=identity_verified,
+        )
+
+    def _eastmoney(self, sec, days: int) -> list[dict]:
+        try:
+            import akshare as ak
+        except Exception as exc:
+            raise AdapterError("akshare is not installed") from exc
+        end = datetime.now(CST)
+        start = end - timedelta(days=max(days * 2, 30))
+        try:
+            frame = ak.stock_zh_a_hist_em(
+                symbol=sec.code,
+                period="daily",
+                start_date=start.strftime("%Y%m%d"),
+                end_date=end.strftime("%Y%m%d"),
+                adjust="",
+            )
+        except Exception as exc:
+            raise AdapterError(f"eastmoney history failed: {exc}") from exc
+        if frame is None or frame.empty:
+            raise AdapterError("eastmoney history is empty")
+        if "股票代码" not in frame.columns:
+            raise AdapterError("eastmoney history has no 股票代码 column")
+        codes = frame["股票代码"].astype(str)
+        if set(codes.unique()) != {sec.code}:
+            raise AdapterError(
+                f"eastmoney history returned rows for {sorted(set(codes.unique()))}, "
+                f"requested {sec.code}"
+            )
+        rows = []
+        for _, row in frame.tail(days).iterrows():
+            rows.append(
+                {
+                    "date": str(row.get("日期"))[:10],
+                    "open": to_number(row.get("开盘")),
+                    "high": to_number(row.get("最高")),
+                    "low": to_number(row.get("最低")),
+                    "close": to_number(row.get("收盘")),
+                    "volume": _scale(row.get("成交量"), 100),  # 手 -> 股
+                    "amount": to_number(row.get("成交额")),
+                    "turnover": to_number(row.get("换手率")),
+                }
+            )
+        return _clean_rows(rows)
+
+    def _sina(self, sec, days: int) -> list[dict]:
+        try:
+            import akshare as ak
+        except Exception as exc:
+            raise AdapterError("akshare is not installed") from exc
+        try:
+            frame = ak.stock_zh_a_hist_sina(symbol=f"{sec.prefix}{sec.code}")
+        except Exception as exc:
+            raise AdapterError(f"sina history failed: {exc}") from exc
+        if frame is None or frame.empty:
+            raise AdapterError("sina history is empty")
+        rows = []
+        for _, row in frame.tail(days).iterrows():
+            rows.append(
+                {
+                    "date": str(row.get("date"))[:10],
+                    "open": to_number(row.get("open")),
+                    "high": to_number(row.get("high")),
+                    "low": to_number(row.get("low")),
+                    "close": to_number(row.get("close")),
+                    "volume": to_number(row.get("volume")),
+                    "amount": to_number(row.get("amount")),
+                    "turnover": _turnover(row.get("turnover")),
+                }
+            )
+        return _clean_rows(rows)
+
+    def get_quote(self, symbol: str) -> AdapterResult:
+        raise AdapterError("history adapter only supports daily history")
+
+    def get_profile(self, symbol: str) -> AdapterResult:
+        raise AdapterError("history adapter only supports daily history")
+
+    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+        raise AdapterError("history adapter only supports daily history")
+
+
+def _turnover(value):
+    number = to_number(value)
+    if number is None:
+        return None
+    # Sina reports turnover as a fraction of float shares, including values > 1.
+    return round(number * 100, 4)
+
+
+def _clean_rows(rows: list[dict]) -> list[dict]:
+    by_date: dict[str, dict] = {}
+    for row in rows:
+        date = str(row.get("date") or "")
+        try:
+            from datetime import datetime as _dt
+
+            _dt.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            continue
+        by_date[date] = row
+    return [by_date[d] for d in sorted(by_date)]
+
+
+def _scale(value, factor: float):
+    number = to_number(value)
+    return None if number is None else number * factor
+
+
+def _compare_history(em: list[dict], sina: list[dict]) -> dict:
+    by_date = {row["date"]: row for row in sina}
+    checked, conflicts, missing = [], [], []
+    for row in em:
+        other = by_date.get(row["date"])
+        if not other:
+            missing.append(row["date"])
+            continue
+        for field, tol in (("close", TOL_CLOSE), ("volume", TOL_FLOW), ("amount", TOL_FLOW)):
+            a, b = row.get(field), other.get(field)
+            if a is None or b is None:
+                continue
+            key = f"{field}@{row['date']}"
+            checked.append(key)
+            diff = abs(float(a) - float(b)) / max(abs(float(a)), abs(float(b)), 1e-9)
+            if diff > tol:
+                conflicts.append(
+                    {
+                        "field": key,
+                        "primary": a,
+                        "secondary": b,
+                        "diff_pct": round(diff * 100, 4),
+                        "tolerance_pct": round(tol * 100, 2),
+                    }
+                )
+    if conflicts:
+        status = "conflict"
+    elif checked:
+        status = "partial" if missing else "ok"
+    else:
+        status = "no_overlap"
+    return {"status": status, "checked": checked, "conflicts": conflicts, "missing": missing}

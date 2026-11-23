@@ -1,0 +1,1 @@
+最终跨 skill 确认（portfolio #2）。读 reviews/skill-portfolio-r1-*.md、当前 skill/命令/相关网关代码，按 TRUST-PYRAMID 定义只报可复现 P0/P1（错误数字/错误归属/主流程破坏/越界结论）。主观项记 P2。不跑测试、不联网、不改代码。写入 reviews/skill-portfolio-final-2.md，≤6 行。8 分钟。

@@ -1,0 +1,6 @@
+- **P1｜单季利润错标年报。** 合成已核验财报 `period_type=single_quarter`，`20251231` 归母净利 100，配市值 1,000。网关仅按日期后缀选取，回包报年报 PE 10 倍、盈利收益率 10%。[估值取值](../gateway/yanzhi_gateway/server.py#L439) · [年报规则](../skills/valuation/SKILL.md#L14)
+- **P1｜旧股本导致 PB 错报。** 资料有效缓存为拆股前 100 股，最近财报已反映拆股后的 200 股、每股净资产 5 元，行情市值 2,000 元、股价 10 元。工具优先用旧股本报 PB 4 倍，同口径应为 2 倍。[股本取值](../gateway/yanzhi_gateway/server.py#L428) · [PB 计算](../gateway/yanzhi_gateway/server.py#L461)
+- **P1｜无关财报冲突阻断估值。** 合成同年报两行，仅营业收入为 500／600，归母净利均为 100、每股净资产均为 5。市值 1,000、股本 100 时，整期冲突标记使 PE 10 倍、收益率 10% 和 PB 2 倍全部变成空值。[冲突检测](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L186) · [估值拦截](../gateway/yanzhi_gateway/server.py#L439)
+- **P1｜估值模板把采集日写成市值时点。** 在 11 月 21 日给东财适配器重放 11 月 20 日收盘行情，回包 `as_of` 为 11 月 21 日。命令引用的模板将它标成「行情时点（市值时点）」。[东财时点](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L80) · [派生时点](../gateway/yanzhi_gateway/server.py#L548) · [模板](../skills/valuation/SKILL.md#L39)
+- **P1｜升级后旧缓存仍吞掉 PB。** 保留 R1 同路由未过期的 `v4` 财报 `p8` 缓存，其中 BPS 已被旧映射丢弃。新版命中同一键，行情和股本齐全时仍返回 `pb=null`，直到该财报缓存刷新。[旧映射](skill-valuation-r1-3.log#L2815) · [现行版本](../gateway/yanzhi_gateway/server.py#L76) · [缓存命中](../gateway/yanzhi_gateway/server.py#L130)
+- **P2｜措辞。** 「只调用 `get_valuation`」与执行流程的两次清单调用表述有歧义，宿主行为未验证。[估值技能](../skills/valuation/SKILL.md#L12)

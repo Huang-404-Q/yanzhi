@@ -1,0 +1,3031 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: D:\workplace\金融助手插件
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a20755-5334-72c1-899a-a9931d19e7d8
+--------
+user
+第七轮定点确认（eng）。只验证一件事：显式 sina 身份未验证的财报，在写入后热缓存、过期回退、直连首次请求三条路径上是否都强制 degraded 并带「无法验证证券身份」提示。读 reviews/round6-eng.md 与 server.py 读取路径，跑一次 pytest。回答「还有 P0 吗」。写入 reviews/round7-eng.md，stdout ≤5 行。不联网。
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+codex
+我会按第六轮记录核对 `server.py` 的三条读取路径，跑一次 pytest，并把 P0 结论写入 `reviews/round7-eng.md`。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$env:LOCALAPPDATA; Get-Command pwsh.exe | Select-Object -ExpandProperty Source; git status --short; rg --files -g AGENTS.md -g server.py -g '"'*pytest*' -g '*test*.py' -g round6-eng.md -g round7-eng.md" in D:\workplace\金融助手插件
+ exited 1 in 298ms:
+C:\Users\huang\AppData\Local
+Get-Command : The term 'pwsh.exe' is not recognized as the name of a cmdlet, function, script file, or operable program
+. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:20
++ $env:LOCALAPPDATA; Get-Command pwsh.exe | Select-Object -ExpandProper ...
++                    ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (pwsh.exe:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+fatal: not a git repository (or any of the parent directories): .git
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+reviews\round6-eng.md
+gateway\yanzhi_gateway\server.py
+gateway\tests\test_sources.py
+gateway\tests\test_round1_fixes.py
+gateway\tests\test_report.py
+gateway\tests\test_edge.py
+gateway\tests\test_core.py
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n '无法验证证券身份|degraded|identity|stale|cache' gateway/yanzhi_gateway/server.py; rg -n '无法验证证券身份|identity_unverified|identity_verified|证券身份' gateway/tests" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content -LiteralPath 'reviews/round6-eng.md'; Get-ChildItem -Name -Force" in D:\workplace\金融助手插件
+ succeeded in 141ms:
+3:One server instead of five: adapters, cache, provenance and run manifests live
+17:from .cache import SqliteCache
+24:_cache = SqliteCache()
+30:SCHEMA_VERSION = "v2"  # bump when cache payload semantics change; v1 entries are untrusted
+34:    """Cache identity: route, adapter classes, schema version, credential scope.
+37:    credentials must not share cached data or old validation evidence.
+56:def _cache_key(kind: str, canonical: str, variant: str) -> str:
+70:    key = _cache_key(kind, sec.canonical, variant)
+71:    adapter_degraded = getattr(_adapter, "degraded", False)
+72:    adapter_reason = getattr(_adapter, "degraded_reason", "")
+73:    cache_state = "miss"
+74:    stale_age = 0.0
+76:    cached = _cache.get(key)
+77:    if cached is not None and not _payload_matches(cached, sec.code):
+78:        cached = None
+79:    if cached is not None:
+80:        payload = cached
+81:        cache_state = "hit"
+86:            stale = _cache.get_stale(key)
+87:            age = stale[1] if stale else 0.0
+88:            if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+90:            payload, stale_age = stale
+91:            cache_state = "stale"
+94:                "degraded": True,
+95:                "degraded_reason": (
+101:            identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
+103:                part for part in (result.degraded_reason, identity_note) if part
+113:                    "identity_verified": result.identity_verified,
+116:                "degraded": result.degraded or not result.identity_verified,
+117:                "degraded_reason": reason,
+120:            _cache.put(key, payload, TTL[kind], result.source)
+123:    # cache hits and stale fallbacks too, including entries written by older builds.
+124:    identity_verified = (payload.get("fields") or {}).get("identity_verified", True)
+125:    if not identity_verified:
+126:        note = "数据源回包无法验证证券身份，仅作参考。"
+127:        reason = str(payload.get("degraded_reason") or "")
+130:            "degraded": True,
+131:            "degraded_reason": reason if note in reason else "；".join(
+144:        cache_hit=cache_state != "miss",
+145:        cache_state=cache_state,
+146:        stale_age_s=round(stale_age, 1),
+148:        degraded=adapter_degraded or bool(payload.get("degraded")),
+149:        degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
+gateway/tests\test_round1_fixes.py:204:            "fields": {"identity_verified": False},
+gateway/tests\test_round1_fixes.py:230:                identity_verified=False,
+gateway/tests\test_round1_fixes.py:269:            result.identity_verified = False
+
+ succeeded in 154ms:
+# 研值 YanZhi 工程复核 · 第六轮
+
+## 1. 还有 P0 吗
+
+**有，1 项。显式 `sina` 的缓存路径仍能无证券身份警示地展示财报。** 离线请求 `600519.SH`，用无证券标识、EPS 为 99 的新浪回包复测。热命中第五轮格式的 `v2` 缓存时，MCP 仍返回 `identity_verified=false`、`degraded=false`。本轮新写入的 `v2` 缓存过期且上游失败时，MCP 仍返回该指标，降级原因只提示缓存过期。两条路径生成的 HTML 都展示 EPS 99.00，均缺少证券身份警示。 [缓存读与过期回退](../gateway/yanzhi_gateway/server.py#L76) · [新浪身份标记](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L222) · [报告警示](../gateway/yanzhi_gateway/report.py#L318)
+
+## 2. 四项确认
+
+| 项目 | 结论与证据 |
+| --- | --- |
+| 显式 `sina` 身份警示 | **部分成立。** 实时读取和本轮新写入的热缓存均标记降级，MCP 和 HTML 均能看到身份警示。旧 `v2` 热命中和本轮 `v2` 过期回退仍有上述缺口。 [警示生成与响应](../gateway/yanzhi_gateway/server.py#L101) |
+| 缓存 `v2` | **版本隔离成立。** 键含 `@v2`，财报期数分键。实测未过期 `v1` 触发重新取数，只有过期 `v1` 且上游失败时返回 `SOURCE_ERROR`。第五轮与当前共用 `v2` 键，旧 `v2` 仍可命中。 [键版本](../gateway/yanzhi_gateway/server.py#L28) · [期数变体](../gateway/yanzhi_gateway/server.py#L192) |
+| 脱敏 | **部分成立。** 常见 Bearer 和 JSON 凭据可遮盖。用合成值复测，含 `+` 或 `/` 的 Bearer 和包含转义引号的 JSON 字符串仍在 MCP 错误响应中泄露凭据后缀。 [脱敏规则](../gateway/yanzhi_gateway/utils.py#L114) · [MCP 错误响应](../gateway/yanzhi_gateway/server.py#L143) |
+| 报告完整状态 | **三端一致，完整性判定有缺口。** HTML、MCP、CLI 均将正常样本判为 `complete`，将空财报、降级或过期缓存样本判为 `partial`。用有指标值但无报告期的合成快照复测，三端仍判为完整，HTML 财报区却提示无可展示指标。 [模块和报告状态](../gateway/yanzhi_gateway/report.py#L238) · [财报渲染](../gateway/yanzhi_gateway/report.py#L529) · [MCP](../gateway/yanzhi_gateway/server.py#L222) · [CLI](../gateway/yanzhi_gateway/report.py#L735) |
+
+项目虚拟环境中离线完成一次 pytest，**51 项通过**。此前系统 Python 的 MCP 版本不匹配，pytest 在收集阶段中止。上述边界用替身回包和临时 SQLite 复测。
+.claude-plugin
+.codex-plugin
+.venv
+.yanzhi
+commands
+gateway
+reports
+research
+reviews
+skills
+.gitignore
+.mcp.json
+LICENSE
+plugin.json
+README.md
+金融助手插件-调研与规划-v1.md
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$i=0; Get-Content -LiteralPath '"'gateway/yanzhi_gateway/server.py' | ForEach-Object { "'$i++; if ($i -le 245) { '"'{0,3} {1}' -f "'$i, $_ } }; rg -n '"'degraded_reason|degraded\\b' gateway/yanzhi_gateway/report.py" in D:\workplace\金融助手插件
+ succeeded in 195ms:
+  1 """MCP server for the YanZhi data gateway.
+  2 
+  3 One server instead of five: adapters, cache, provenance and run manifests live
+  4 behind a small set of tools. Every response carries where its numbers came from
+  5 and what the run could verify.
+  6 """
+  7 
+  8 from __future__ import annotations
+  9 
+ 10 import hashlib
+ 11 import os
+ 12 from typing import Any, Callable
+ 13 
+ 14 from mcp.server.mcpserver import MCPServer
+ 15 
+ 16 from .adapters.base import AdapterError, AdapterResult
+ 17 from .cache import SqliteCache
+ 18 from .provenance import Provenance, RunManifest, make_envelope, now_cst
+ 19 from .registry import get_adapter
+ 20 from .utils import SymbolError, resolve_symbol, sanitize_error
+ 21 
+ 22 mcp = MCPServer("yanzhi-data")
+ 23 
+ 24 _cache = SqliteCache()
+ 25 _manifest = RunManifest()
+ 26 _adapter = get_adapter()
+ 27 
+ 28 TTL = {"quote": 60, "profile": 86_400, "financials": 21_600}
+ 29 STALE_MAX = {"quote": 86_400, "profile": 604_800, "financials": 2_592_000}
+ 30 SCHEMA_VERSION = "v2"  # bump when cache payload semantics change; v1 entries are untrusted
+ 31 
+ 32 
+ 33 def adapter_fingerprint(adapter) -> str:
+ 34     """Cache identity: route, adapter classes, schema version, credential scope.
+ 35 
+ 36     Names alone are not enough: two same-named routes with different classes or
+ 37     credentials must not share cached data or old validation evidence.
+ 38     """
+ 39     sources = getattr(adapter, "sources", None) or [adapter]
+ 40     route = ">".join(source.name for source in sources)
+ 41     token = os.environ.get("YANZHI_TUSHARE_TOKEN") or ""
+ 42     token_scope = f"|tk:{hashlib.sha256(token.encode()).hexdigest()[:8]}" if token else ""
+ 43     return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+ 44 
+ 45 
+ 46 def _payload_matches(payload: dict[str, Any], code: str) -> bool:
+ 47     data = payload.get("data")
+ 48     if not isinstance(data, dict):
+ 49         return False
+ 50     symbol = data.get("symbol")
+ 51     if symbol is not None and str(symbol) != code:
+ 52         return False
+ 53     return bool(payload.get("source")) and bool(payload.get("as_of") is not None)
+ 54 
+ 55 
+ 56 def _cache_key(kind: str, canonical: str, variant: str) -> str:
+ 57     key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+ 58     return key + (f":{variant}" if variant else "")
+ 59 
+ 60 
+ 61 def _serve(
+ 62     tool: str,
+ 63     kind: str,
+ 64     symbol: str,
+ 65     loader: Callable[[], AdapterResult],
+ 66     args: dict[str, Any],
+ 67     variant: str = "",
+ 68 ) -> dict[str, Any]:
+ 69     sec = resolve_symbol(symbol)
+ 70     key = _cache_key(kind, sec.canonical, variant)
+ 71     adapter_degraded = getattr(_adapter, "degraded", False)
+ 72     adapter_reason = getattr(_adapter, "degraded_reason", "")
+ 73     cache_state = "miss"
+ 74     stale_age = 0.0
+ 75 
+ 76     cached = _cache.get(key)
+ 77     if cached is not None and not _payload_matches(cached, sec.code):
+ 78         cached = None
+ 79     if cached is not None:
+ 80         payload = cached
+ 81         cache_state = "hit"
+ 82     else:
+ 83         try:
+ 84             result = loader()
+ 85         except AdapterError as exc:
+ 86             stale = _cache.get_stale(key)
+ 87             age = stale[1] if stale else 0.0
+ 88             if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+ 89                 raise
+ 90             payload, stale_age = stale
+ 91             cache_state = "stale"
+ 92             payload = {
+ 93                 **payload,
+ 94                 "degraded": True,
+ 95                 "degraded_reason": (
+ 96                     f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+ 97                     "数字已过期，请勿当作实时行情。"
+ 98                 ),
+ 99             }
+100         else:
+101             identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
+102             reason = "；".join(
+103                 part for part in (result.degraded_reason, identity_note) if part
+104             )
+105             payload = {
+106                 "data": result.data,
+107                 "source": result.source,
+108                 "endpoint": result.endpoint,
+109                 "as_of": result.as_of,
+110                 "unit": result.unit,
+111                 "fields": {
+112                     **result.fields,
+113                     "identity_verified": result.identity_verified,
+114                 },
+115                 "cross_check": result.cross_check or {},
+116                 "degraded": result.degraded or not result.identity_verified,
+117                 "degraded_reason": reason,
+118                 "fetched_at": now_cst(),
+119             }
+120             _cache.put(key, payload, TTL[kind], result.source)
+121 
+122     # Identity is a property of the payload, not of the write path: enforce it on
+123     # cache hits and stale fallbacks too, including entries written by older builds.
+124     identity_verified = (payload.get("fields") or {}).get("identity_verified", True)
+125     if not identity_verified:
+126         note = "数据源回包无法验证证券身份，仅作参考。"
+127         reason = str(payload.get("degraded_reason") or "")
+128         payload = {
+129             **payload,
+130             "degraded": True,
+131             "degraded_reason": reason if note in reason else "；".join(
+132                 part for part in (reason, note) if part
+133             ),
+134         }
+135 
+136     prov = Provenance(
+137         source=payload["source"],
+138         endpoint=payload["endpoint"],
+139         symbol=sec.code,
+140         as_of=payload["as_of"],
+141         fetched_at=payload.get("fetched_at", now_cst()),
+142         unit=payload.get("unit", ""),
+143         fields=payload.get("fields", {}),
+144         cache_hit=cache_state != "miss",
+145         cache_state=cache_state,
+146         stale_age_s=round(stale_age, 1),
+147         returned_at=now_cst(),
+148         degraded=adapter_degraded or bool(payload.get("degraded")),
+149         degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
+150         cross_check=payload.get("cross_check") or {},
+151     )
+152     envelope = make_envelope(payload["data"], prov)
+153     _manifest.record(tool, {"symbol": sec.canonical, **args}, envelope)
+154     return envelope
+155 
+156 
+157 def _error(tool: str, symbol: str, args: dict[str, Any], exc: Exception) -> dict[str, Any]:
+158     code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
+159     _manifest.record_error(tool, {"symbol": symbol, **args}, code)
+160     return {
+161         "error": sanitize_error(exc),
+162         "error_code": code,
+163         "symbol": symbol,
+164         "hint": "把失败原因告诉用户，不要用记忆补全缺失数字。",
+165     }
+166 
+167 
+168 @mcp.tool()
+169 def get_quote(symbol: str) -> dict[str, Any]:
+170     """A股最新行情（价格、涨跌幅、成交额、换手率、PE/PB、市值）。
+171 
+172     symbol 支持 600519 / SH600519 / 600519.SH。返回 data + provenance；
+173     provenance.cross_check 说明两源核对结果，content_hash 用于数据比对。
+174     """
+175     try:
+176         sec = resolve_symbol(symbol)
+177         return _serve(
+178             "get_quote",
+179             "quote",
+180             sec.canonical,
+181             lambda: _adapter.get_quote(sec.canonical),
+182             args={},
+183         )
+184     except (SymbolError, AdapterError) as exc:
+185         return _error("get_quote", symbol, {}, exc)
+186 
+187 
+188 @mcp.tool()
+189 def get_profile(symbol: str) -> dict[str, Any]:
+190     """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
+191     try:
+192         sec = resolve_symbol(symbol)
+193         return _serve(
+194             "get_profile",
+195             "profile",
+196             sec.canonical,
+197             lambda: _adapter.get_profile(sec.canonical),
+198             args={},
+199         )
+200     except (SymbolError, AdapterError) as exc:
+201         return _error("get_profile", symbol, {}, exc)
+202 
+203 
+204 @mcp.tool()
+205 def get_financials(symbol: str, periods: int = 4) -> dict[str, Any]:
+206     """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+207     try:
+208         sec = resolve_symbol(symbol)
+209         n = max(1, min(int(periods), 12))
+210         return _serve(
+211             "get_financials",
+212             "financials",
+213             sec.canonical,
+214             lambda: _adapter.get_financials(sec.canonical, n),
+215             args={"periods": n},
+216             variant=f"p{n}",
+217         )
+218     except (SymbolError, AdapterError, ValueError) as exc:
+219         return _error("get_financials", symbol, {"periods": periods}, exc)
+220 
+221 
+222 @mcp.tool()
+223 def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+224     """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
+225 
+226     默认写入 ~/.yanzhi/reports。该工具让 Claude Code 与 Codex 都不必依赖 shell 路径变量。
+227     """
+228     try:
+229         sec = resolve_symbol(symbol)
+230     except SymbolError as exc:
+231         return _error("generate_report", symbol, {}, exc)
+232 
+233     from datetime import datetime
+234 
+235     from pathlib import Path
+236 
+237     from . import report as report_mod
+238 
+239     snapshot = report_mod.build_snapshot(sec.canonical)
+240     page = report_mod.render_report(snapshot)
+241     state = report_mod.report_state(snapshot)
+242     demo = "fixture" in report_mod.sources_of(snapshot)
+243     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "reports"
+244     base.mkdir(parents=True, exist_ok=True)
+245     filename = f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M%S}.html"
+262:        degraded = any(
+263:            (snapshot.get(name, {}).get("provenance") or {}).get("degraded")
+267:        return "partial" if degraded else "complete"
+320:        if prov.get("degraded"):
+323:                f'<details><summary>技术详情</summary>{esc(prov.get("degraded_reason"))}</details></div>'
+413:    reason = str(prov.get("degraded_reason") or "")
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$i=0; Get-Content -LiteralPath '"'gateway/tests/test_round1_fixes.py' | ForEach-Object { "'$i++; if ($i -le 50 -or ($i -ge 156 -and $i -le 305)) { '"'{0,3} {1}' -f "'$i, $_ } }; Get-ChildItem -LiteralPath '"'.venv/Scripts' -Name -Filter 'python*'; Get-ChildItem -LiteralPath 'gateway' -Name -Force; Get-ChildItem -LiteralPath 'reviews' -Name" in D:\workplace\金融助手插件
+ succeeded in 320ms:
+  1 from __future__ import annotations
+  2 
+  3 import pytest
+  4 
+  5 from yanzhi_gateway import server as srv
+  6 from yanzhi_gateway.adapters.base import AdapterError
+  7 from yanzhi_gateway.adapters.fixture import FixtureAdapter
+  8 from yanzhi_gateway.adapters.tencent_adapter import TencentAdapter
+  9 from yanzhi_gateway.cache import SqliteCache
+ 10 from yanzhi_gateway.provenance import Provenance, RunManifest, make_envelope
+ 11 from yanzhi_gateway.report import build_snapshot, render_report
+ 12 from yanzhi_gateway.utils import SymbolError, resolve_symbol
+ 13 
+ 14 from .test_sources import _sina_payload, _tencent_payload
+ 15 
+ 16 
+ 17 def _env(symbol: str, data: dict, cross: dict | None = None) -> dict:
+ 18     prov = Provenance(
+ 19         source="test",
+ 20         endpoint="test",
+ 21         symbol=symbol,
+ 22         as_of="2026-11-21",
+ 23         fetched_at="2026-11-23T10:00:00+08:00",
+ 24         cross_check=cross or {},
+ 25     )
+ 26     return make_envelope(data, prov)
+ 27 
+ 28 
+ 29 def test_resolve_symbol_preserves_and_validates_exchange():
+ 30     assert resolve_symbol("600519").canonical == "600519.SH"
+ 31     assert resolve_symbol("sh600519").canonical == "600519.SH"
+ 32     assert resolve_symbol("600519.SS").canonical == "600519.SH"
+ 33     assert resolve_symbol("000001").canonical == "000001.SZ"
+ 34     assert resolve_symbol("920599").canonical == "920599.BJ"
+ 35 
+ 36     with pytest.raises(SymbolError):
+ 37         resolve_symbol("SH000001")  # index expressed as Shanghai stock
+ 38     with pytest.raises(SymbolError):
+ 39         resolve_symbol("000001.SH")
+ 40     with pytest.raises(SymbolError):
+ 41         resolve_symbol("900901")  # Shanghai B share
+ 42     with pytest.raises(SymbolError):
+ 43         resolve_symbol("200002")  # Shenzhen B share
+ 44 
+ 45 
+ 46 def test_tencent_rejects_payload_for_another_security(monkeypatch):
+ 47     adapter = TencentAdapter()
+ 48     monkeypatch.setattr(
+ 49         adapter, "_fetch", lambda symbol: _tencent_payload()
+ 50     )
+156             "provenance": {
+157                 "source": "a",
+158                 "as_of": "2026-11-23",
+159                 "cross_check": {
+160                     "status": "time_mismatch",
+161                     "reason": "<b>unsafe</b>",
+162                 },
+163             },
+164         },
+165         "profile": {"data": {"name": "测试"}, "provenance": {"source": "a", "as_of": "2026-11-23"}},
+166         "financials": {
+167             "data": {"periods": ["20250930"], "indicators": {"eps_basic": {"label": "EPS", "unit": "元/股", "definition": "d", "values": {"20250930": 1.0}}}},
+168             "provenance": {"source": "a", "as_of": "20250930"},
+169         },
+170         "manifest": {"digest": "abc", "data_digest": "abc", "evidence_digest": "def"},
+171     }
+172     page = render_report(snapshot)
+173     assert "<b>unsafe</b>" not in page
+174     assert "&lt;b&gt;" in page
+175 
+176 
+177 def test_cached_unverified_payload_is_flagged_on_read(monkeypatch, tmp_path):
+178     from yanzhi_gateway import server as srv
+179     from yanzhi_gateway.adapters.base import AdapterResult, DataAdapter
+180     from yanzhi_gateway.cache import SqliteCache
+181 
+182     class Ok(DataAdapter):
+183         name = "ok"
+184 
+185         def get_financials(self, symbol, periods=4):
+186             return AdapterResult(
+187                 data={"periods": ["20250930"], "indicators": {}},
+188                 source="ok",
+189                 endpoint="x",
+190                 as_of="2025-09-30",
+191             )
+192 
+193     monkeypatch.setattr(srv, "_adapter", Ok())
+194     cache = SqliteCache(tmp_path / "cache.db")
+195     monkeypatch.setattr(srv, "_cache", cache)
+196     key = srv._cache_key("financials", "600519.SH", "p1")
+197     cache.put(
+198         key,
+199         {
+200             "data": {"symbol": "600519", "periods": [], "indicators": {}},
+201             "source": "sina",
+202             "endpoint": "x",
+203             "as_of": "2025-09-30",
+204             "fields": {"identity_verified": False},
+205             "degraded": False,
+206             "degraded_reason": "",
+207         },
+208         ttl=300,
+209         source="sina",
+210     )
+211     result = srv.get_financials("600519", 1)
+212     assert result["provenance"]["degraded"] is True
+213     assert "身份" in result["provenance"]["degraded_reason"]
+214 
+215 
+216 def test_gateway_flags_unverified_identity(monkeypatch, tmp_path):
+217     from yanzhi_gateway import server as srv
+218     from yanzhi_gateway.adapters.base import AdapterResult, DataAdapter
+219     from yanzhi_gateway.cache import SqliteCache
+220 
+221     class Unverified(DataAdapter):
+222         name = "unverified"
+223 
+224         def get_financials(self, symbol, periods=4):
+225             return AdapterResult(
+226                 data={"periods": ["20250930"], "indicators": {}},
+227                 source="unverified",
+228                 endpoint="x",
+229                 as_of="2025-09-30",
+230                 identity_verified=False,
+231             )
+232 
+233     monkeypatch.setattr(srv, "_adapter", Unverified())
+234     monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+235     result = srv.get_financials("600519", 1)
+236     assert result["provenance"]["degraded"] is True
+237     assert "身份" in result["provenance"]["degraded_reason"]
+238 
+239 
+240 def test_unverified_financial_source_is_not_counted_as_evidence():
+241     from yanzhi_gateway.adapters.base import AdapterResult, DataAdapter
+242     from yanzhi_gateway.adapters.multi import MultiSourceAdapter
+243     from yanzhi_gateway.crosscheck import FIN_INDICATORS
+244 
+245     class Verified(DataAdapter):
+246         name = "verified"
+247 
+248         def get_financials(self, symbol, periods=4):
+249             return AdapterResult(
+250                 data={
+251                     "periods": ["20250930"],
+252                     "indicators": {
+253                         "eps_basic": {
+254                             "definition": FIN_INDICATORS["eps_basic"]["definition"],
+255                             "values": {"20250930": 1.0},
+256                         }
+257                     },
+258                 },
+259                 source="verified",
+260                 endpoint="x",
+261                 as_of="2025-09-30",
+262             )
+263 
+264     class Unverified(Verified):
+265         name = "unverified"
+266 
+267         def get_financials(self, symbol, periods=4):
+268             result = super().get_financials(symbol, periods)
+269             result.identity_verified = False
+270             return result
+271 
+272     adapter = MultiSourceAdapter(Verified(), [Unverified()])
+273     result = adapter.get_financials("600519")
+274     assert result.cross_check["status"] == "unavailable"
+275     assert "身份" in result.cross_check["reason"]
+276 
+277 
+278 def test_cache_key_includes_schema_version():
+279     from yanzhi_gateway.server import SCHEMA_VERSION, adapter_fingerprint
+280     from yanzhi_gateway.adapters.fixture import FixtureAdapter
+281 
+282     fingerprint = adapter_fingerprint(FixtureAdapter())
+283     assert fingerprint.endswith("]")
+284     assert SCHEMA_VERSION in fingerprint
+285     assert SCHEMA_VERSION != "v1"
+286 
+287 
+288 def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
+289     monkeypatch.setattr(srv, "_adapter", FixtureAdapter())
+290     monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+291     page = render_report(build_snapshot("600519"))
+292     assert "演示数据" in page
+293     assert "【演示】" in page
+294     assert "演示参考价" in page
+295     assert "非真实行情" in page
+python.exe
+pythonw.exe
+.pytest_cache
+tests
+yanzhi_gateway
+pyproject.toml
+uv.lock
+.round3-uv-cache
+prompts
+FIXES.md
+round1-adversarial.log
+round1-adversarial.md
+round1-data.log
+round1-data.md
+round1-eng.log
+round1-eng.md
+round1-packaging.log
+round1-packaging.md
+round1-product.log
+round1-product.md
+round1-repro.log
+round1-repro.md
+round1-sec.log
+round1-sec.md
+round1-ux.log
+round1-ux.md
+round2-adversarial.log
+round2-adversarial.md
+round2-data.log
+round2-data.md
+round2-eng.log
+round2-eng.md
+round2-packaging.log
+round2-packaging.md
+round2-product.log
+round2-product.md
+round2-repro.log
+round2-repro.md
+round2-sec.log
+round2-sec.md
+round2-ux.log
+round2-ux.md
+round3-adversarial.log
+round3-adversarial.md
+round3-data.log
+round3-data.md
+round3-eng.log
+round3-eng.md
+round3-packaging.log
+round3-packaging.md
+round3-product.log
+round3-product.md
+round3-repro.log
+round3-repro.md
+round3-sec.log
+round3-sec.md
+round3-ux.log
+round3-ux.md
+round4-adversarial.log
+round4-adversarial.md
+round4-data.log
+round4-data.md
+round4-eng.log
+round4-eng.md
+round4-packaging.log
+round4-packaging.md
+round4-product.log
+round4-product.md
+round4-repro.log
+round4-repro.md
+round4-sec.log
+round4-sec.md
+round4-ux.log
+round4-ux.md
+round5-adversarial.log
+round5-adversarial.md
+round5-data.log
+round5-data.md
+round5-eng.log
+round5-eng.md
+round5-packaging.log
+round5-packaging.md
+round5-product.log
+round5-product.md
+round5-repro.log
+round5-repro.md
+round5-sec.log
+round5-sec.md
+round5-ux.log
+round5-ux.md
+round6-adversarial.log
+round6-adversarial.md
+round6-data.log
+round6-data.md
+round6-eng.log
+round6-eng.md
+round6-packaging.log
+round6-packaging.md
+round6-product.log
+round6-product.md
+round6-repro.log
+round6-repro.md
+round6-sec.log
+round6-sec.md
+round6-ux.log
+round6-ux.md
+round7-adversarial.log
+round7-data.log
+round7-eng.log
+round7-packaging.log
+round7-product.log
+round7-repro.log
+round7-sec.log
+round7-ux.log
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content -LiteralPath 'gateway/pyproject.toml'; rg -n 'requests|urlopen|httpx|fetch|YANZHI_' gateway/tests; Get-Content -LiteralPath 'gateway/yanzhi_gateway/provenance.py' -TotalCount 125; rg --files --hidden --glob '"'!**/.pytest_cache/**'"' --glob '"'!**/.venv/**'"' --glob AGENTS.md reviews gateway" in D:\workplace\金融助手插件
+ exited 1 in 207ms:
+[project]
+name = "yanzhi-gateway"
+version = "0.1.0"
+description = "Single data gateway for the YanZhi A-share research plugin"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "mcp>=2.0,<3"
+]
+
+[project.optional-dependencies]
+akshare = ["akshare>=1.16,<2"]
+tushare = ["tushare>=1.4,<2"]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+yanzhi-gateway = "yanzhi_gateway.server:main"
+yanzhi-report = "yanzhi_gateway.report:main"
+
+[build-system]
+requires = ["hatchling>=1.18,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["yanzhi_gateway"]
+gateway/tests\test_core.py:16:def _prov(symbol="600519", as_of="2026-11-21", fetched_at="2026-11-23T10:00:00+08:00"):
+gateway/tests\test_core.py:22:        fetched_at=fetched_at,
+gateway/tests\test_core.py:30:def test_envelope_hash_ignores_fetch_time():
+gateway/tests\test_core.py:32:    first = make_envelope(data, _prov(fetched_at="2026-11-23T10:00:00+08:00"))
+gateway/tests\test_core.py:33:    second = make_envelope(data, _prov(fetched_at="2026-11-23T18:00:00+08:00"))
+gateway/tests\test_edge.py:90:    monkeypatch.setattr(adapter, "_fetch", lambda symbol: payload)
+gateway/tests\test_round1_fixes.py:23:        fetched_at="2026-11-23T10:00:00+08:00",
+gateway/tests\test_round1_fixes.py:49:        adapter, "_fetch", lambda symbol: _tencent_payload()
+gateway/tests\test_round1_fixes.py:60:        adapter, "_fetch", lambda symbol: _sina_payload()
+gateway/tests\test_sources.py:41:    monkeypatch.setattr(adapter, "_fetch", lambda symbol: _tencent_payload())
+gateway/tests\test_sources.py:73:    monkeypatch.setattr(adapter, "_fetch", lambda symbol: _sina_payload())
+"""Provenance, evidence hashes and run manifests.
+
+Two digests, because two different claims are being made:
+
+- `data_digest`: the same tool calls over the same data produce the same value,
+  regardless of call order, cache warmth or fetch time.
+- `evidence_digest`: additionally covers what the run could verify — cross-check
+  status, conflicts, degradation and stale fallback. Same data can come with
+  different evidence, and the digest must not hide that.
+
+Neither digest covers the model's own answer; that is a host-side artefact.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+CST = timezone(timedelta(hours=8))
+
+
+def now_cst() -> str:
+    return datetime.now(CST).isoformat(timespec="seconds")
+
+
+def canonical_json(obj: Any) -> str:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def sha256_json(obj: Any) -> str:
+    return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()
+
+
+@dataclass
+class Provenance:
+    source: str
+    endpoint: str
+    symbol: str
+    as_of: str
+    fetched_at: str
+    unit: str = ""
+    fields: dict[str, Any] = field(default_factory=dict)
+    cache_hit: bool = False
+    cache_state: str = "miss"  # miss | hit | stale
+    stale_age_s: float = 0
+    returned_at: str = ""
+    degraded: bool = False
+    degraded_reason: str = ""
+    cross_check: dict[str, Any] = field(default_factory=dict)
+
+
+def make_envelope(data: dict[str, Any], prov: Provenance) -> dict[str, Any]:
+    """Wrap data with its provenance and a stable content hash."""
+    content_hash = sha256_json(
+        {
+            "data": data,
+            "source": prov.source,
+            "symbol": prov.symbol,
+            "as_of": prov.as_of,
+        }
+    )
+    provenance = asdict(prov)
+    provenance["content_hash"] = content_hash
+    return {"data": data, "provenance": provenance}
+
+
+def evidence_hash(provenance: dict[str, Any]) -> str:
+    cross = provenance.get("cross_check") or {}
+    payload = {
+        "content_hash": provenance.get("content_hash"),
+        "source": provenance.get("source"),
+        "endpoint": provenance.get("endpoint"),
+        "as_of": provenance.get("as_of"),
+        "degraded": bool(provenance.get("degraded")),
+        "stale": provenance.get("cache_state") == "stale",
+        "cross_check": {
+            "status": cross.get("status"),
+            "secondary_source": cross.get("secondary_source"),
+            "secondary_endpoint": cross.get("secondary_endpoint"),
+            "secondary_as_of": cross.get("secondary_as_of"),
+            "checked": sorted(str(item) for item in cross.get("checked") or []),
+            "conflicts": sorted(
+                [
+                    {
+                        "field": item.get("field"),
+                        "primary": item.get("primary"),
+                        "secondary": item.get("secondary"),
+                        "diff_pct": item.get("diff_pct"),
+                        "tolerance_pct": item.get("tolerance_pct"),
+                    }
+                    for item in cross.get("conflicts") or []
+                ],
+                key=lambda item: str(item.get("field")),
+            ),
+            "missing": sorted(cross.get("missing") or []),
+            "skipped": sorted(
+                [
+                    {
+                        "indicator": item.get("indicator"),
+                        "reason": item.get("reason"),
+                    }
+                    for item in cross.get("skipped") or []
+                    if isinstance(item, dict)
+                ],
+                key=lambda item: str(item.get("indicator")),
+            ),
+        },
+    }
+    return sha256_json(payload)
+
+
+@dataclass
+class ManifestEntry:
+    tool: str
+    args: dict[str, Any]
+    source: str
+    as_of: str
+    content_hash: str
+    evidence_hash: str
+    cache_state: str
+    status: str = "ok"  # ok | error
+rg: gateway\.pytest_cache: 拒绝访问。 (os error 5)
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content -LiteralPath 'gateway/yanzhi_gateway/registry.py'; Get-Content -LiteralPath 'gateway/yanzhi_gateway/cache.py'; rg -n -C 5 'def get_financials|identity_verified|def _fetch' gateway/yanzhi_gateway/adapters/sina_adapter.py" in D:\workplace\金融助手插件
+ succeeded in 350ms:
+"""Adapter selection. 'auto' stays honest: every fallback is labelled."""
+
+from __future__ import annotations
+
+import os
+
+from .adapters.base import DataAdapter
+from .adapters.fixture import FixtureAdapter
+from .adapters.multi import MultiSourceAdapter
+from .adapters.tencent_adapter import TencentAdapter
+
+
+def get_adapter(name: str | None = None) -> DataAdapter:
+    choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+
+    if choice == "fixture":
+        return FixtureAdapter()
+
+    if choice == "tencent":
+        return TencentAdapter()
+
+    if choice == "sina":
+        from .adapters.sina_adapter import SinaAdapter
+
+        return SinaAdapter()
+
+    if choice == "akshare":
+        from .adapters.akshare_adapter import AkshareAdapter
+
+        return AkshareAdapter()
+
+    if choice == "tushare":
+        from .adapters.tushare_adapter import TushareAdapter
+
+        return TushareAdapter()
+
+    if choice != "auto":
+        raise ValueError(
+            f"unknown adapter: {choice!r} (use auto|akshare|tencent|tushare|fixture)"
+        )
+
+    from .adapters.akshare_adapter import AkshareAdapter
+
+    try:
+        AkshareAdapter()._ak()
+    except Exception as exc:
+        fallback = FixtureAdapter()
+        fallback.degraded = True
+        fallback.degraded_reason = (
+            f"akshare unavailable ({exc}). Serving fixture data for demo/tests; "
+            "numbers are NOT live market data."
+        )
+        return fallback
+
+    from .adapters.cninfo_adapter import CninfoAdapter
+    from .adapters.sina_adapter import SinaAdapter
+
+    secondaries: list[DataAdapter] = [
+        TencentAdapter(),
+        SinaAdapter(),
+        CninfoAdapter(),
+    ]
+    if os.environ.get("YANZHI_TUSHARE_TOKEN"):
+        from .adapters.tushare_adapter import TushareAdapter
+
+        secondaries.append(TushareAdapter())
+
+    return MultiSourceAdapter(AkshareAdapter(), secondaries)
+"""Local TTL cache backed by SQLite. Keeps repeat runs cheap and fast."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import time
+from pathlib import Path
+from typing import Any
+
+
+def default_cache_path() -> Path:
+    env = os.environ.get("YANZHI_CACHE")
+    if env:
+        return Path(env)
+    return Path.home() / ".yanzhi" / "cache.db"
+
+
+class SqliteCache:
+    def __init__(self, path: str | Path | None = None) -> None:
+        self.path = str(path or default_cache_path())
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        with self._conn() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS cache (
+                    key        TEXT PRIMARY KEY,
+                    payload    TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    ttl        REAL NOT NULL,
+                    source     TEXT NOT NULL
+                )
+                """
+            )
+
+    def _conn(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.path, timeout=5)
+
+    def get(self, key: str, now: float | None = None) -> dict[str, Any] | None:
+        now = time.time() if now is None else now
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT payload, created_at, ttl FROM cache WHERE key = ?", (key,)
+            ).fetchone()
+        if row is None:
+            return None
+        payload, created_at, ttl = row
+        if ttl >= 0 and now - created_at > ttl:
+            return None
+        return _decode(payload)
+
+    def get_stale(self, key: str) -> tuple[dict[str, Any], float] | None:
+        """Return an expired entry and its age in seconds, for labelled fallback."""
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT payload, created_at FROM cache WHERE key = ?", (key,)
+            ).fetchone()
+        if row is None:
+            return None
+        payload, created_at = row
+        decoded = _decode(payload)
+        if decoded is None:
+            return None
+        return decoded, max(0.0, time.time() - created_at)
+
+    def put(self, key: str, payload: dict[str, Any], ttl: float, source: str) -> None:
+        # Never let an older observation overwrite a newer one for the same key.
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO cache (key, payload, created_at, ttl, source) "
+                "VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET "
+                "payload = excluded.payload, created_at = excluded.created_at, "
+                "ttl = excluded.ttl, source = excluded.source "
+                "WHERE excluded.created_at >= cache.created_at",
+                (
+                    key,
+                    json.dumps(payload, ensure_ascii=False),
+                    time.time(),
+                    ttl,
+                    source,
+                ),
+            )
+
+    def clear(self) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM cache")
+
+
+def _decode(raw: str) -> dict[str, Any] | None:
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    if not isinstance(value.get("data"), dict) or not value.get("as_of"):
+        return None
+    return value
+65-
+66-
+67-class SinaAdapter(DataAdapter):
+68-    name = "sina"
+69-
+70:    def _fetch(self, symbol: str) -> str:
+71-        sec = resolve_symbol(symbol)
+72-        url = URL.format(market=sec.prefix, symbol=sec.code)
+73-        try:
+74-            req = urllib.request.Request(url, headers=HEADERS)
+75-            with _OPENER.open(req, timeout=10) as resp:
+--
+146-        )
+147-
+148-    def get_profile(self, symbol: str) -> AdapterResult:
+149-        raise AdapterError("sina adapter does not provide company profiles")
+150-
+151:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+152-        sec = resolve_symbol(symbol)
+153-        try:
+154-            import akshare as ak  # noqa: PLC0415 - optional dependency
+155-        except Exception as exc:
+156-            raise AdapterError("akshare is not installed") from exc
+--
+232-            as_of=period_list[0] if period_list else "",
+233-            unit="CNY",
+234-            fields={
+235-                "period_type": "累计（年初至报告期末）",
+236-                "reporting_scope": "以源站为准",
+237:                "identity_verified": False,
+238-            },
+239:            identity_verified=False,  # the Sina table carries no security code
+240-        )
+241-
+242-
+243-def _has_data(rows, column: str) -> bool:
+244-    return any(to_number(row.get(column)) is not None for _, row in rows)
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$i=0; Get-Content -LiteralPath '"'gateway/yanzhi_gateway/adapters/sina_adapter.py' | ForEach-Object { "'$i++; if ($i -ge 151 -and $i -le 241) { '"'{0,3} {1}' -f "'$i, $_ } }; Get-Content -LiteralPath '"'gateway/yanzhi_gateway/adapters/base.py' -TotalCount 100; rg -n 'def build_snapshot|def render_report|def _collect_disclaimers' gateway/yanzhi_gateway/report.py" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n 'YANZHI|class RunManifest|Path.home' gateway/yanzhi_gateway/provenance.py gateway/tests; Get-Content -LiteralPath '.venv/pyvenv.cfg' -TotalCount 8; Test-Path -LiteralPath 'AGENTS.md'; Test-Path -LiteralPath 'reviews/AGENTS.md'" in D:\workplace\金融助手插件
+ succeeded in 174ms:
+151     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+152         sec = resolve_symbol(symbol)
+153         try:
+154             import akshare as ak  # noqa: PLC0415 - optional dependency
+155         except Exception as exc:
+156             raise AdapterError("akshare is not installed") from exc
+157 
+158         start_year = str(datetime.now().year - 3)
+159         try:
+160             df = ak.stock_financial_analysis_indicator(
+161                 symbol=sec.code, start_year=start_year
+162             )
+163         except Exception as exc:
+164             raise AdapterError(f"sina financial indicator failed: {exc}") from exc
+165         if df is None or df.empty:
+166             raise AdapterError(f"sina returned no financial indicators for {sec.canonical}")
+167 
+168         valid: list[tuple[object, str]] = []
+169         for index, value in df["日期"].items():
+170             try:
+171                 text = (
+172                     value.strftime("%Y%m%d")
+173                     if hasattr(value, "strftime")
+174                     else str(value)[:10].replace("-", "")
+175                 )
+176             except (AttributeError, ValueError):
+177                 continue
+178             if len(text) == 8 and text.isdigit():
+179                 valid.append((index, text))
+180         if not valid:
+181             raise AdapterError("sina financial indicators have no valid dates")
+182 
+183         df = df.loc[[index for index, _ in valid]].copy()
+184         df["_period"] = [period for _, period in valid]
+185         df = df.drop_duplicates("_period", keep="first")
+186         df = df.sort_values("_period", ascending=False).head(periods)
+187         period_list = df["_period"].tolist()
+188         rows = list(df.iterrows())
+189 
+190         indicators: dict[str, dict] = {}
+191         for key, config in FIN_COLUMNS.items():
+192             meta = FIN_INDICATORS[key]
+193             primary = config["primary"]
+194             if _has_data(rows, primary):
+195                 indicators[key] = {
+196                     "label": meta["label"],
+197                     "unit": meta["unit"],
+198                     "definition": meta["definition"],
+199                     "source_column": primary,
+200                     "values": {
+201                         period: to_number(row.get(primary))
+202                         for period, (_, row) in zip(period_list, rows)
+203                     },
+204                 }
+205                 continue
+206 
+207             fallback = config.get("fallback")
+208             if fallback:
+209                 fallback_id, column, label, unit, definition = fallback
+210                 if _has_data(rows, column):
+211                     indicators[fallback_id] = {
+212                         "label": label,
+213                         "unit": unit,
+214                         "definition": definition,
+215                         "source_column": column,
+216                         "values": {
+217                             period: to_number(row.get(column))
+218                             for period, (_, row) in zip(period_list, rows)
+219                         },
+220                     }
+221 
+222         data = {
+223             "symbol": sec.code,
+224             "periods": period_list,
+225             "period_type": "cumulative",
+226             "indicators": indicators,
+227         }
+228         return AdapterResult(
+229             data=data,
+230             source="sina",
+231             endpoint="akshare:stock_financial_analysis_indicator",
+232             as_of=period_list[0] if period_list else "",
+233             unit="CNY",
+234             fields={
+235                 "period_type": "累计（年初至报告期末）",
+236                 "reporting_scope": "以源站为准",
+237                 "identity_verified": False,
+238             },
+239             identity_verified=False,  # the Sina table carries no security code
+240         )
+241 
+"""Adapter contract. Every source must declare where each number came from."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+class AdapterError(RuntimeError):
+    """Raised when a source is unavailable or returns an unusable shape."""
+
+
+@dataclass
+class AdapterResult:
+    data: dict[str, Any]
+    source: str
+    endpoint: str
+    as_of: str
+    unit: str = ""
+    fields: dict[str, Any] = field(default_factory=dict)
+    cross_check: dict[str, Any] | None = None
+    degraded: bool = False
+    degraded_reason: str = ""
+    identity_verified: bool = True
+
+
+class DataAdapter:
+    name = "base"
+    degraded = False
+    degraded_reason = ""
+
+    def get_quote(self, symbol: str) -> AdapterResult:
+        raise NotImplementedError
+
+    def get_profile(self, symbol: str) -> AdapterResult:
+        raise NotImplementedError
+
+    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+        raise NotImplementedError
+218:def build_snapshot(symbol: str) -> dict[str, Any]:
+282:def render_report(snapshot: dict[str, Any]) -> str:
+
+ succeeded in 148ms:
+gateway/yanzhi_gateway/provenance.py:129:class RunManifest:
+home = D:\code_language\python\python3.13
+implementation = CPython
+uv = 0.11.15
+version_info = 3.13.7
+include-system-site-packages = false
+False
+False
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n -C 2 'eps_basic|摊薄每股收益' gateway/yanzhi_gateway/adapters/sina_adapter.py; rg -n -C 3 'def build_snapshot|def render_report|技术详情' gateway/yanzhi_gateway/report.py; rg -n '"'^(def test_|@pytest.mark.parametrize)'"' gateway/tests | Measure-Object | Select-Object -ExpandProperty Count" in D:\workplace\金融助手插件
+ succeeded in 228ms:
+38-# A diluted-EPS fallback must never be published as "基本每股收益".
+39-FIN_COLUMNS = {
+40:    "eps_basic": {
+41-        "primary": "加权每股收益(元)",
+42-        "fallback": (
+43-            "eps_diluted",
+44:            "摊薄每股收益(元)",
+45:            "摊薄每股收益",
+46-            "元/股",
+47:            "摊薄每股收益（期末股本口径，与加权口径不同，不参与跨源比对）",
+48-        ),
+49-    },
+215-    return esc(str(cross.get("reason") or "未配置第二源"))
+216-
+217-
+218:def build_snapshot(symbol: str) -> dict[str, Any]:
+219-    """Call the gateway exactly like the assistant would, then package the run."""
+220-    from . import server  # imported late so --adapter can set env first
+221-
+--
+279-    return result
+280-
+281-
+282:def render_report(snapshot: dict[str, Any]) -> str:
+283-    state = report_state(snapshot)
+284-    if state == "failed":
+285-        return _failure_page(snapshot)
+--
+320-        if prov.get("degraded"):
+321-            warn_banners.append(
+322-                f'<div class="banner warn"><strong>{esc(label)}：</strong>{esc(short_reason(prov))}'
+323:                f'<details><summary>技术详情</summary>{esc(prov.get("degraded_reason"))}</details></div>'
+324-            )
+325-
+326-    quote_html = _quote_table(qd, qp, price_label, qp.get("cross_check") or {}) if q_ok else ""
+52
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n 'def test_|setenv\\(|delenv\\(' tests; rg -n -A 24 '"'^def report_state|''^def short_reason'"' yanzhi_gateway/report.py; Test-Path -LiteralPath '../.venv/Lib/site-packages/pandas'" in D:\workplace\金融助手插件\gateway
+ succeeded in 219ms:
+tests\test_sources.py:39:def test_tencent_parses_and_converts_units(monkeypatch):
+tests\test_sources.py:69:def test_sina_parses_units(monkeypatch):
+tests\test_sources.py:82:def test_compare_ok():
+tests\test_sources.py:95:def test_compare_conflict():
+tests\test_sources.py:104:def test_compare_refuses_cross_day():
+tests\test_sources.py:139:def test_multi_fails_over_and_labels_degraded():
+tests\test_sources.py:148:def test_multi_cross_checks_sources():
+tests\test_sources.py:157:def test_multi_reports_conflict():
+tests\test_sources.py:176:def test_compare_financials_ok_and_partial():
+tests\test_sources.py:202:def test_compare_financials_conflict():
+tests\test_sources.py:212:def test_compare_financials_skips_different_definitions():
+tests\test_sources.py:231:def test_multi_financials_uses_second_source():
+tests\test_sources.py:260:def test_to_ts_code():
+tests\test_round1_fixes.py:29:def test_resolve_symbol_preserves_and_validates_exchange():
+tests\test_round1_fixes.py:46:def test_tencent_rejects_payload_for_another_security(monkeypatch):
+tests\test_round1_fixes.py:55:def test_sina_rejects_payload_for_another_security(monkeypatch):
+tests\test_round1_fixes.py:66:def test_data_digest_ignores_call_order_but_evidence_digest_sees_validation():
+tests\test_round1_fixes.py:95:def test_manifest_records_failures():
+tests\test_round1_fixes.py:105:def test_compare_date_only_vs_aware_does_not_raise():
+tests\test_round1_fixes.py:118:def test_index_codes_are_rejected():
+tests\test_round1_fixes.py:127:def test_evidence_digest_tracks_checked_coverage():
+tests\test_round1_fixes.py:141:def test_sanitize_error_redacts_common_credential_shapes():
+tests\test_round1_fixes.py:151:def test_cross_note_reason_is_escaped():
+tests\test_round1_fixes.py:177:def test_cached_unverified_payload_is_flagged_on_read(monkeypatch, tmp_path):
+tests\test_round1_fixes.py:216:def test_gateway_flags_unverified_identity(monkeypatch, tmp_path):
+tests\test_round1_fixes.py:240:def test_unverified_financial_source_is_not_counted_as_evidence():
+tests\test_round1_fixes.py:278:def test_cache_key_includes_schema_version():
+tests\test_round1_fixes.py:288:def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
+tests\test_report.py:14:def test_report_renders_fixture(monkeypatch, tmp_path):
+tests\test_report.py:27:def test_report_escapes_company_name():
+tests\test_report.py:43:def test_report_shows_conflict_table():
+tests\test_report.py:75:def test_report_error_page_does_not_invent_data():
+tests\test_report.py:89:def test_financials_cache_key_separates_period_counts(monkeypatch, tmp_path):
+tests\test_report.py:96:def test_report_financials_table(monkeypatch, tmp_path):
+tests\test_edge.py:27:def test_all_sources_fail_raises():
+tests\test_edge.py:33:def test_server_returns_structured_error(monkeypatch, tmp_path):
+tests\test_edge.py:42:def test_server_rejects_bad_symbol(monkeypatch, tmp_path):
+tests\test_edge.py:50:def test_symbol_normalization_rejects_short_codes():
+tests\test_edge.py:57:def test_multisource_reuses_last_error_reason():
+tests\test_edge.py:64:def test_report_survives_profile_and_financial_errors():
+tests\test_edge.py:81:def test_quote_payload_missing_price_is_rejected(monkeypatch):
+tests\test_core.py:26:def test_hash_is_key_order_independent():
+tests\test_core.py:30:def test_envelope_hash_ignores_fetch_time():
+tests\test_core.py:37:def test_manifest_digest_is_reproducible():
+tests\test_core.py:47:def test_manifest_digest_ignores_cache_state():
+tests\test_core.py:58:def test_cache_respects_ttl(tmp_path):
+tests\test_core.py:66:def test_cache_stale_fallback(tmp_path):
+tests\test_core.py:76:def test_server_serves_labelled_stale_data(monkeypatch, tmp_path):
+tests\test_core.py:103:def test_fixture_adapter_end_to_end():
+tests\test_core.py:117:def test_fixture_envelope_is_json_serializable():
+tests\test_core.py:123:def test_normalize_symbol():
+tests\test_core.py:129:def test_to_number_handles_nan_and_none():
+256:def report_state(snapshot: dict[str, Any]) -> str:
+257-    states = [
+258-        section_state(name, snapshot.get(name, {}))
+259-        for name in ("quote", "profile", "financials")
+260-    ]
+261-    if all(state == "ok" for state in states):
+262-        degraded = any(
+263-            (snapshot.get(name, {}).get("provenance") or {}).get("degraded")
+264-            or (snapshot.get(name, {}).get("provenance") or {}).get("cache_state") == "stale"
+265-            for name in ("quote", "profile", "financials")
+266-        )
+267-        return "partial" if degraded else "complete"
+268-    if all(state != "ok" for state in states):
+269-        return "failed"
+270-    return "partial"
+271-
+272-
+273-def sources_of(snapshot: dict[str, Any]) -> list[str]:
+274-    result = []
+275-    for name in ("quote", "profile", "financials"):
+276-        section = snapshot.get(name, {})
+277-        if "error" not in section:
+278-            result.append(section.get("provenance", {}).get("source", ""))
+279-    return result
+280-
+--
+412:def short_reason(prov: dict[str, Any]) -> str:
+413-    reason = str(prov.get("degraded_reason") or "")
+414-    if "primary source failed" in reason:
+415-        return f"主源不可用，本页采用 {prov.get('source')} 数据"
+416-    if "实时源失败" in reason:
+417-        return "实时源失败，使用过期缓存"
+418-    return reason if len(reason) <= 80 else reason[:80] + "…"
+419-
+420-
+421-def _price_badge(prov: dict[str, Any], demo: bool) -> str:
+422-    if demo:
+423-        return '<span class="pill muted">演示</span>'
+424-    cross = prov.get("cross_check") or {}
+425-    conflicts = [item.get("field") for item in cross.get("conflicts") or []]
+426-    if "price" in conflicts:
+427-        return '<span class="pill conflict">价格有差异</span>'
+428-    if "price" in (cross.get("checked") or []):
+429-        if cross.get("time_note"):
+430-            return '<span class="pill muted">价格已核对（时点未知）</span>'
+431-        return '<span class="pill ok">价格已核对</span>'
+432-    return '<span class="pill muted">价格未核对</span>'
+433-
+434-
+435-def _section_message(state: str, error: str | None) -> str:
+436-    if state == "failed":
+True
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '
+$env:PYTHONUTF8 = '"'1'
+"'$env:YANZHI_ADAPTER = '"'fixture'
+@'
+import os
+import socket
+import tempfile
+from pathlib import Path
+
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"Network disabled for offline review\")
+
+socket.socket.connect = deny_network
+socket.socket.connect_ex = deny_network
+socket.getaddrinfo = deny_network
+
+import pytest
+
+with tempfile.TemporaryDirectory(prefix=\"yanzhi-round7-pytest-\") as tmp:
+    os.environ[\"YANZHI_CACHE\"] = str(Path(tmp) / \"cache.db\")
+    raise SystemExit(pytest.main([\"-q\", \"-p\", \"no:cacheprovider\"]))
+'@ | & '../.venv/Scripts/python.exe' -B -
+exit "'$LASTEXITCODE' in D:\workplace\金融助手插件\gateway
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '
+$env:PYTHONUTF8 = '"'1'
+"'$env:YANZHI_ADAPTER = '"'sina'
+@'
+import os
+import socket
+import sqlite3
+import sys
+import tempfile
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"Network disabled for offline review\")
+
+socket.socket.connect = deny_network
+socket.socket.connect_ex = deny_network
+socket.getaddrinfo = deny_network
+
+import pandas as pd
+
+calls = []
+
+def upstream(symbol, start_year):
+    calls.append(symbol)
+    if len(calls) > 1:
+        raise OSError(\"offline upstream failure\")
+    return pd.DataFrame({\"日期\": [\"2025-09-30\"], \"加权每股收益(元)\": [99.0]})
+
+sys.modules[\"akshare\"] = SimpleNamespace(stock_financial_analysis_indicator=upstream)
+with tempfile.TemporaryDirectory(prefix=\"yanzhi-round7-probe-\") as tmp:
+    db = Path(tmp) / \"cache.db\"
+    os.environ[\"YANZHI_CACHE\"] = str(db)
+    from yanzhi_gateway import server
+    from yanzhi_gateway.adapters.sina_adapter import SinaAdapter
+    from yanzhi_gateway.report import render_report
+
+    assert type(server._adapter) is SinaAdapter
+    note = \"无法验证证券身份\"
+
+    def check(envelope, state):
+        prov = envelope[\"provenance\"]
+        assert prov[\"source\"] == \"sina\", prov
+        assert prov[\"cache_state\"] == state, prov
+        assert prov[\"fields\"][\"identity_verified\"] is False, prov
+        assert prov[\"degraded\"] is True, prov
+        assert prov[\"degraded_reason\"].count(note) == 1, prov
+        assert envelope[\"data\"][\"indicators\"][\"eps_basic\"][\"values\"][\"20250930\"] == 99
+        html = render_report({\"symbol\": \"600519.SH\", \"financials\": envelope})
+        assert note in html and \"99.00\" in html
+
+    check(server.get_financials(\"600519.SH\", 1), \"miss\")
+    key = server._cache_key(\"financials\", \"600519.SH\", \"p1\")
+    stored = server._cache.get(key)
+    assert stored[\"fields\"][\"identity_verified\"] is False
+    assert stored[\"degraded\"] is True and note in stored[\"degraded_reason\"]
+    check(server.get_financials(\"600519.SH\", 1), \"hit\")
+    assert calls == [\"600519\"]
+
+    with sqlite3.connect(db) as conn:
+        conn.execute(\"UPDATE cache SET created_at = ? WHERE key = ?\",
+                     (time.time() - server.TTL[\"financials\"] - 60, key))
+    assert server._cache.get(key) is None
+    stale = server.get_financials(\"600519.SH\", 1)
+    check(stale, \"stale\")
+    assert \"实时源失败\" in stale[\"provenance\"][\"degraded_reason\"]
+    assert \"已过期\" in stale[\"provenance\"][\"degraded_reason\"]
+    assert calls == [\"600519\", \"600519\"]
+
+    stored.update(degraded=False, degraded_reason=\"\")
+    server._cache.put(key, stored, server.TTL[\"financials\"], \"sina\")
+    check(server.get_financials(\"600519.SH\", 1), \"hit\")
+    assert calls == [\"600519\", \"600519\"]
+
+print(\"显式 sina 离线复测通过：miss、hit、stale 及旧 v2 热命中。\")
+'@ | & '../.venv/Scripts/python.exe' -B -
+exit "'$LASTEXITCODE' in D:\workplace\金融助手插件\gateway
+ exited 1 in 1604ms:
+Traceback (most recent call last):
+  File "D:\workplace\金融助手插件\.venv\Lib\site-packages\pandas\core\indexes\base.py", line 3816, in get_loc
+    return self._engine.get_loc(casted_key)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 172, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 201, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7726, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7734, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: '日期'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<stdin>", line 49, in <module>
+  File "D:\workplace\金融助手插件\gateway\yanzhi_gateway\server.py", line 210, in get_financials
+    return _serve(
+        "get_financials",
+    ...<4 lines>...
+        variant=f"p{n}",
+    )
+  File "D:\workplace\金融助手插件\gateway\yanzhi_gateway\server.py", line 84, in _serve
+    result = loader()
+  File "D:\workplace\金融助手插件\gateway\yanzhi_gateway\server.py", line 214, in <lambda>
+    lambda: _adapter.get_financials(sec.canonical, n),
+            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\workplace\金融助手插件\gateway\yanzhi_gateway\adapters\sina_adapter.py", line 169, in get_financials
+    for index, value in df["日期"].items():
+                        ~~^^^^^^^^
+  File "D:\workplace\金融助手插件\.venv\Lib\site-packages\pandas\core\frame.py", line 4330, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "D:\workplace\金融助手插件\.venv\Lib\site-packages\pandas\core\indexes\base.py", line 3823, in get_loc
+    raise KeyError(key) from err
+KeyError: '日期'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\yanzhi-round7-probe-jexswryu\\cache.db'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 28, in <module>
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\yanzhi-round7-probe-jexswryu\\cache.db'
+
+ exited 1 in 3007ms:
+....EEE.....EE....E...EE..........EE..E.............                     [100%]
+=================================== ERRORS ====================================
+__________________ ERROR at setup of test_cache_respects_ttl __________________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8F3BF60>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+_________________ ERROR at setup of test_cache_stale_fallback _________________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8F3AC00>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+__________ ERROR at setup of test_server_serves_labelled_stale_data ___________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8EF9260>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+___________ ERROR at setup of test_server_returns_structured_error ____________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA6E8DA80>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+______________ ERROR at setup of test_server_rejects_bad_symbol _______________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8EF8FE0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+________________ ERROR at setup of test_report_renders_fixture ________________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8F39940>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+_____ ERROR at setup of test_financials_cache_key_separates_period_counts _____
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8EDF4C0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+_______________ ERROR at setup of test_report_financials_table ________________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8F3B560>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+_____ ERROR at setup of test_cached_unverified_payload_is_flagged_on_read _____
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8F3A980>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+__________ ERROR at setup of test_gateway_flags_unverified_identity ___________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8F977E0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+__________ ERROR at setup of test_fixture_report_is_labelled_as_demo __________
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x0000013FA8F97A60>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+..\.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\.venv\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+..\.venv\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+..\.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+..\.venv\Lib\site-packages\_pytest\python.py:1801: in setup
+    self._request._fillfixtures()
+..\.venv\Lib\site-packages\_pytest\fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+..\.venv\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+..\.venv\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pluggy\_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+..\.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:138: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:118: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\tmpdir.py:253: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+..\.venv\Lib\site-packages\_pytest\pathlib.py:464: in make_numbered_dir_with_cleanup
+    raise e
+..\.venv\Lib\site-packages\_pytest\pathlib.py:445: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:272: in make_numbered_dir
+    max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\_pytest\pathlib.py:231: in extract_suffixes
+    for entry in iter:
+                 ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/huang/AppData/Local/Temp/pytest-of-huang')
+prefix = 'pytest-'
+
+    def find_prefixed(root: Path, prefix: str) -> Iterator[os.DirEntry[str]]:
+        """Find all elements in root that begin with the prefix, case-insensitive."""
+        l_prefix = prefix.lower()
+>       for x in os.scandir(root):
+                 ^^^^^^^^^^^^^^^^
+E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+
+..\.venv\Lib\site-packages\_pytest\pathlib.py:219: PermissionError
+=========================== short test summary info ===========================
+ERROR tests/test_core.py::test_cache_respects_ttl - PermissionError: [WinErro...
+ERROR tests/test_core.py::test_cache_stale_fallback - PermissionError: [WinEr...
+ERROR tests/test_core.py::test_server_serves_labelled_stale_data - Permission...
+ERROR tests/test_edge.py::test_server_returns_structured_error - PermissionEr...
+ERROR tests/test_edge.py::test_server_rejects_bad_symbol - PermissionError: [...
+ERROR tests/test_report.py::test_report_renders_fixture - PermissionError: [W...
+ERROR tests/test_report.py::test_financials_cache_key_separates_period_counts
+ERROR tests/test_report.py::test_report_financials_table - PermissionError: [...
+ERROR tests/test_round1_fixes.py::test_cached_unverified_payload_is_flagged_on_read
+ERROR tests/test_round1_fixes.py::test_gateway_flags_unverified_identity - Pe...
+ERROR tests/test_round1_fixes.py::test_fixture_report_is_labelled_as_demo - P...
+41 passed, 11 errors in 2.01s
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$i=0; Get-Content -LiteralPath '"'yanzhi_gateway/report.py' | ForEach-Object { "'$i++; if ($i -ge 282 -and $i -le 321) { '"'{0,3} {1}' -f "'$i, $_ } }' in D:\workplace\金融助手插件\gateway
+ succeeded in 152ms:
+282 def render_report(snapshot: dict[str, Any]) -> str:
+283     state = report_state(snapshot)
+284     if state == "failed":
+285         return _failure_page(snapshot)
+286 
+287     quote = snapshot["quote"]
+288     profile = snapshot["profile"]
+289     financials = snapshot["financials"]
+290     manifest = snapshot.get("manifest", {})
+291     demo = "fixture" in sources_of(snapshot)
+292 
+293     q_state = section_state("quote", quote)
+294     p_state = section_state("profile", profile)
+295     f_state = section_state("financials", financials)
+296     q_ok, p_ok, f_ok = q_state == "ok", p_state == "ok", f_state == "ok"
+297 
+298     qd = quote.get("data", {}) if q_ok else {}
+299     qp = quote.get("provenance", {}) if q_ok else {}
+300     pd = profile.get("data", {}) if p_ok else {}
+301     pp = profile.get("provenance", {}) if p_ok else {}
+302     fd = financials.get("data", {}) if f_ok else {}
+303     fp = financials.get("provenance", {}) if f_ok else {}
+304 
+305     name = qd.get("name") or pd.get("name") or snapshot["symbol"]
+306     change = qd.get("change_pct")
+307     change_cls = "up" if isinstance(change, (int, float)) and change > 0 else (
+308         "down" if isinstance(change, (int, float)) and change < 0 else "flat"
+309     )
+310     price_kind = qd.get("price_kind")
+311     price_label = "演示参考价" if demo else ("收盘价" if price_kind == "close" else "最新价")
+312 
+313     demo_banner = (
+314         '<div class="banner demo">演示数据 · 非真实行情 · 仅用于功能展示，请勿据此交易或转发为市场报价。</div>'
+315         if demo
+316         else ""
+317     )
+318     warn_banners = []
+319     for label, prov in (("行情", qp), ("公司信息", pp), ("财报", fp)):
+320         if prov.get("degraded"):
+321             warn_banners.append(
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '
+$env:PYTHONUTF8 = '"'1'
+"'$env:YANZHI_ADAPTER = '"'sina'
+"'$probe = @'"'
+import gc
+import os
+import socket
+import sqlite3
+import sys
+import tempfile
+import time
+from contextlib import closing
+from pathlib import Path
+from types import SimpleNamespace
+
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"Network disabled for offline review\")
+
+socket.socket.connect = deny_network
+socket.socket.connect_ex = deny_network
+socket.getaddrinfo = deny_network
+
+import pandas as pd
+from yanzhi_gateway.adapters.sina_adapter import FIN_COLUMNS, SinaAdapter
+
+calls = []
+
+def upstream(symbol, start_year):
+    calls.append(symbol)
+    if len(calls) > 1:
+        raise OSError(\"offline upstream failure\")
+    return pd.DataFrame({
+        \"\\u65e5\\u671f\": [\"2025-09-30\"],
+        FIN_COLUMNS[\"eps_basic\"][\"primary\"]: [99.0],
+    })
+
+sys.modules[\"akshare\"] = SimpleNamespace(stock_financial_analysis_indicator=upstream)
+with tempfile.TemporaryDirectory(prefix=\"yanzhi-round7-probe-\", ignore_cleanup_errors=True) as tmp:
+    db = Path(tmp) / \"cache.db\"
+    os.environ[\"YANZHI_CACHE\"] = str(db)
+    from yanzhi_gateway import server
+    from yanzhi_gateway.report import render_report
+
+    assert type(server._adapter) is SinaAdapter
+    note = \"\\u65e0\\u6cd5\\u9a8c\\u8bc1\\u8bc1\\u5238\\u8eab\\u4efd\"
+
+    def check(envelope, state):
+        prov = envelope[\"provenance\"]
+        assert prov[\"source\"] == \"sina\", prov
+        assert prov[\"cache_state\"] == state, prov
+        assert prov[\"fields\"][\"identity_verified\"] is False, prov
+        assert prov[\"degraded\"] is True, prov
+        assert prov[\"degraded_reason\"].count(note) == 1, prov
+        assert envelope[\"data\"][\"indicators\"][\"eps_basic\"][\"values\"][\"20250930\"] == 99
+        html = render_report({\"symbol\": \"600519.SH\", \"quote\": {}, \"profile\": {}, \"financials\": envelope})
+        assert note in html and \"99.00\" in html
+
+    check(server.get_financials(\"600519.SH\", 1), \"miss\")
+    key = server._cache_key(\"financials\", \"600519.SH\", \"p1\")
+    stored = server._cache.get(key)
+    assert stored[\"fields\"][\"identity_verified\"] is False
+    assert stored[\"degraded\"] is True and note in stored[\"degraded_reason\"]
+    check(server.get_financials(\"600519.SH\", 1), \"hit\")
+    assert calls == [\"600519\"]
+
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute(\"UPDATE cache SET created_at = ? WHERE key = ?\",
+                     (time.time() - server.TTL[\"financials\"] - 60, key))
+    assert server._cache.get(key) is None
+    stale = server.get_financials(\"600519.SH\", 1)
+    check(stale, \"stale\")
+    assert \"offline upstream failure\" in stale[\"provenance\"][\"degraded_reason\"]
+    assert \"\\u5df2\\u8fc7\\u671f\" in stale[\"provenance\"][\"degraded_reason\"]
+    assert calls == [\"600519\", \"600519\"]
+
+    stored.update(degraded=False, degraded_reason=\"\")
+    server._cache.put(key, stored, server.TTL[\"financials\"], \"sina\")
+    check(server.get_financials(\"600519.SH\", 1), \"hit\")
+    assert calls == [\"600519\", \"600519\"]
+    gc.collect()
+
+print(\"Explicit sina: miss, hit, stale and legacy v2 hit passed (MCP and HTML).\")
+'@
+"'$probeOutput = $probe | & '"'../.venv/Scripts/python.exe' -B - 2>&1
+"'$probeExit = $LASTEXITCODE
+$probeOutput | Select-Object -Last 5
+exit $probeExit' in D:\workplace\金融助手插件\gateway
+ succeeded in 1598ms:
+Explicit sina: miss, hit, stale and legacy v2 hit passed (MCP and HTML).
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$review = @'"'
+# 研值 YanZhi 工程复核 · 第七轮
+
+**还有 P0 吗？没有。** 本轮仅复核显式 "'`sina` 来源的身份未验证财报。三条路径均返回 `provenance.fields.identity_verified=false`、`provenance.degraded=true`，且 `degraded_reason` 包含「无法验证证券身份」。HTML 也包含该提示，过期回退时可在「技术详情」中看到。
+
+| 路径 | 离线实测 |
+| --- | --- |
+| 写入后热缓存 | `cache_state=hit`，未再次调用上游，降级和身份提示均保留。模拟第六轮缺少降级和提示的旧 `v2` 缓存，也在读取时补齐。 |
+| 过期回退 | `cache_state=stale`，上游失败后使用过期缓存，降级原因同时包含过期说明和身份提示。 |
+| 直连首次请求 | `cache_state=miss`，首次响应和新写入的 SQLite 缓存都已标记降级并带身份提示。 |
+
+显式选择 `sina`，请求 `600519.SH`，用没有证券标识、EPS 为 99 的上游替身回包和临时 SQLite 验证。三条路径在生成响应前统一检查身份标记。 [第六轮记录](round6-eng.md) · [新浪财报身份标记](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L228) · [统一读取检查](../gateway/yanzhi_gateway/server.py#L122) · [HTML 提示](../gateway/yanzhi_gateway/report.py#L318)
+
+使用项目虚拟环境离线运行一次 pytest，41 项通过，11 项因默认 pytest 临时目录访问被拒而在准备阶段报错。上述三条路径的独立离线复测全部通过。
+'"'@
+Set-Content -LiteralPath 'reviews/round7-eng.md' -Value "'$review -Encoding utf8
+if ((Get-Content -LiteralPath '"'reviews/round7-eng.md' -Raw).TrimEnd() -cne "'$review.TrimEnd()) { throw '"'Review content verification failed' }" in D:\workplace\金融助手插件
+ succeeded in 139ms:
+codex
+没有，本轮定点范围内无 P0。显式 `sina` 的身份未验证财报在写入后热缓存、过期回退、直连首次请求三条路径上均强制 `degraded=true`，并带「无法验证证券身份」提示。
+三条路径的独立离线复测全部通过。pytest 跑了一次，41 项通过，11 项因默认临时目录访问被拒而在准备阶段报错。
+已写入 [reviews/round7-eng.md](D:/workplace/金融助手插件/reviews/round7-eng.md)。
+tokens used
+48,676
+没有，本轮定点范围内无 P0。显式 `sina` 的身份未验证财报在写入后热缓存、过期回退、直连首次请求三条路径上均强制 `degraded=true`，并带「无法验证证券身份」提示。
+三条路径的独立离线复测全部通过。pytest 跑了一次，41 项通过，11 项因默认临时目录访问被拒而在准备阶段报错。
+已写入 [reviews/round7-eng.md](D:/workplace/金融助手插件/reviews/round7-eng.md)。

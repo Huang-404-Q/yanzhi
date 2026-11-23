@@ -1,0 +1,1635 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: D:\workplace\金融助手插件
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a20743-2ee7-7703-b4d3-29224fa461eb
+--------
+user
+第四轮确认。只回答：(1) 还有 P0 吗；(2) Codex mcpServers 绑定、${PLUGIN_ROOT}、fixture 入包、$ARGUMENTS、README 本地安装命令、uv --locked 是否成立。读 reviews/round3-packaging.md 与清单/README。不要实际安装。写入 reviews/round4-packaging.md，stdout ≤10 行。8 分钟，不联网。
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+codex
+我会读取第三轮评审和当前打包文件，逐项核对后写入第四轮结论，全程离线。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'git status --short' in D:\workplace\金融助手插件
+ exited 1 in 632ms:
+fatal: not a git repository (or any of the parent directories): .git
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg --files --hidden -g '"'!**/.git/**'"' -g '"'!**/.venv/**'"' -g '"'!.uv-cache/**'"' -g '"'!**/node_modules/**'"'" in D:\workplace\金融助手插件
+ exited 1 in 161ms:
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+金融助手插件-调研与规划-v1.md
+skills\stock-snapshot\SKILL.md
+reviews\round4-ux.log
+reviews\round4-sec.log
+reviews\round4-repro.log
+reviews\round4-product.log
+reviews\round4-packaging.log
+reviews\round4-eng.log
+reviews\round4-data.log
+reviews\round4-adversarial.log
+reviews\round3-ux.md
+reviews\round3-ux.log
+reviews\round3-sec.md
+reviews\round3-sec.log
+reviews\round3-repro.md
+reviews\round3-repro.log
+reviews\round3-product.md
+reviews\round3-product.log
+reviews\round3-packaging.md
+reviews\round3-packaging.log
+reviews\round3-eng.md
+reviews\round3-eng.log
+reviews\round3-data.md
+reviews\round3-data.log
+reviews\round3-adversarial.md
+reviews\round3-adversarial.log
+reviews\round2-ux.md
+reviews\round2-ux.log
+reviews\round2-sec.md
+reviews\round2-sec.log
+reviews\round2-repro.md
+reviews\round2-repro.log
+reviews\round2-product.md
+reviews\round2-product.log
+reviews\round2-packaging.md
+reviews\round2-packaging.log
+reviews\round2-eng.md
+reviews\round2-eng.log
+reviews\round2-data.md
+reviews\round2-data.log
+reviews\round2-adversarial.md
+reviews\round2-adversarial.log
+reviews\round1-ux.md
+reviews\round1-ux.log
+reviews\round1-sec.md
+reviews\round1-sec.log
+reviews\round1-repro.md
+reviews\round1-repro.log
+reviews\round1-product.md
+reviews\round1-product.log
+reviews\round1-packaging.md
+reviews\round1-packaging.log
+reviews\round1-eng.md
+reviews\round1-eng.log
+reviews\round1-data.md
+reviews\round1-data.log
+reviews\round1-adversarial.md
+reviews\round1-adversarial.log
+reviews\prompts\ux.md
+reviews\prompts\sec.md
+reviews\prompts\repro.md
+reviews\prompts\r4-ux.md
+reviews\prompts\r4-sec.md
+reviews\prompts\r4-repro.md
+reviews\prompts\r4-product.md
+reviews\prompts\r4-packaging.md
+reviews\prompts\r4-eng.md
+reviews\prompts\r4-data.md
+reviews\prompts\r4-adversarial.md
+reviews\prompts\r3-ux.md
+reviews\prompts\r3-sec.md
+reviews\prompts\r3-repro.md
+reviews\prompts\r3-product.md
+reviews\prompts\r3-packaging.md
+reviews\prompts\r3-eng.md
+reviews\prompts\r3-data.md
+reviews\prompts\r3-adversarial.md
+reviews\prompts\r2-ux.md
+reviews\prompts\r2-sec.md
+reviews\prompts\r2-repro.md
+reviews\prompts\r2-product.md
+reviews\prompts\r2-packaging.md
+reviews\prompts\r2-eng.md
+reviews\prompts\r2-data.md
+reviews\prompts\r2-data-lite.md
+reviews\prompts\r2-adversarial.md
+reviews\prompts\product.md
+reviews\prompts\packaging.md
+reviews\prompts\eng.md
+reviews\prompts\data.md
+reviews\prompts\adversarial.md
+reviews\FIXES.md
+reviews\.round3-uv-cache\wheel\.gitignore
+reviews\.round3-uv-cache\sdists-v9\.gitignore
+reviews\.round3-uv-cache\sdists-v9\.git
+reviews\.round3-uv-cache\mcp-stderr.txt
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\__init__.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\utils.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\server.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\report.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\registry.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\provenance.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\fixtures\600519.json
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\crosscheck.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\cache.py
+LICENSE
+reviews\.round3-uv-cache\fixture.db
+reviews\.round3-uv-cache\codex-stderr.txt
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\base.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\akshare_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\600519-demo-20261123-150843.html
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\fixture.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\cninfo_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\multi.py
+.mcp.json
+reviews\.round3-uv-cache\.gitignore
+.gitignore
+plugin.json
+README.md
+reviews\.round3-uv-cache\.lock
+reviews\.round3-uv-cache\600519-demo-20261123-150748.html
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\__init__.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\tushare_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\tencent_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\sina_adapter.py
+research\claude-plugins-official-marketplace.json
+research\05-official-players.md
+gateway\pyproject.toml
+commands\stock.md
+commands\report.md
+reviews\.round3-uv-cache\interpreter-v4\e9e5012c70b2fce1\7052453e28235d29.msgpack
+gateway\tests\test_edge.py
+gateway\tests\__init__.py
+gateway\tests\test_core.py
+gateway\tests\test_sources.py
+gateway\tests\test_report.py
+gateway\tests\test_round1_fixes.py
+gateway\yanzhi_gateway\registry.py
+gateway\yanzhi_gateway\provenance.py
+gateway\yanzhi_gateway\cache.py
+gateway\yanzhi_gateway\crosscheck.py
+gateway\yanzhi_gateway\server.py
+gateway\yanzhi_gateway\report.py
+gateway\yanzhi_gateway\utils.py
+gateway\yanzhi_gateway\__init__.py
+reviews\.round3-uv-cache\CACHEDIR.TAG
+.claude-plugin\plugin.json
+.claude-plugin\marketplace.json
+gateway\uv.lock
+gateway\yanzhi_gateway\fixtures\600519.json
+.codex-plugin\mcp.json
+gateway\yanzhi_gateway\__pycache__\cache.cpython-313.pyc
+.codex-plugin\plugin.json
+gateway\yanzhi_gateway\__pycache__\__init__.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\utils.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\server.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\report.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\registry.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\provenance.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\crosscheck.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\akshare_adapter.py
+gateway\yanzhi_gateway\adapters\base.py
+reports\600519-live.html
+reports\600519-demo.html
+.yanzhi\cache.db
+.yanzhi\dual.db
+reviews\.round3-uv-cache\codex-probe\.codex-plugin\mcp.json
+gateway\yanzhi_gateway\adapters\sina_adapter.py
+reviews\.round3-uv-cache\codex-probe\.codex-plugin\plugin.json
+gateway\yanzhi_gateway\adapters\multi.py
+gateway\yanzhi_gateway\adapters\fixture.py
+gateway\yanzhi_gateway\adapters\cninfo_adapter.py
+gateway\yanzhi_gateway\adapters\tushare_adapter.py
+gateway\yanzhi_gateway\adapters\tencent_adapter.py
+.yanzhi\dual2.db
+gateway\yanzhi_gateway\adapters\__init__.py
+reviews\.round3-uv-cache\codex-probe\.mcp.json
+reviews\.round3-uv-cache\codex-probe\skills\stock-snapshot\SKILL.md
+.yanzhi\final-live.db
+.yanzhi\final-fx3.db
+.yanzhi\final-fx2.db
+.yanzhi\final-fx.db
+.yanzhi\live.db
+.yanzhi\gen.db
+.yanzhi\final-live3.db
+.yanzhi\mcp.db
+.yanzhi\mcp2.db
+gateway\yanzhi_gateway\adapters\__pycache__\__init__.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\tushare_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\tencent_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\sina_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\multi.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\fixture.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\cninfo_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\base.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\akshare_adapter.cpython-313.pyc
+.yanzhi\r3-live.db
+.yanzhi\r3-demo3.db
+.yanzhi\r3-demo2.db
+.yanzhi\r3-demo.db
+.yanzhi\mcp5.db
+.yanzhi\mcp4.db
+.yanzhi\mcp3.db
+.yanzhi\rep-f2.db
+.yanzhi\r4-live.db
+.yanzhi\r4-demo.db
+.yanzhi\r3-live2.db
+.yanzhi\rep-fixture.db
+.yanzhi\rep-final.db
+.yanzhi\rep-live.db
+.yanzhi\rep-live2.db
+.yanzhi\tmpq50l19ws\timestamp0.db
+reviews\.round3-uv-cache\codex-probe\.claude-plugin\plugin.json
+reviews\.round3-uv-cache\codex-probe\.claude-plugin\marketplace.json
+.yanzhi\smoke.db
+.yanzhi\round3-pytest.db
+.yanzhi\smoke2.db
+reviews\.round3-uv-cache\codex-schema\ClientRequest.json
+reviews\.round3-uv-cache\codex-schema\ClientNotification.json
+reviews\.round3-uv-cache\codex-schema\ChatgptAuthTokensRefreshResponse.json
+reviews\.round3-uv-cache\codex-schema\ChatgptAuthTokensRefreshParams.json
+reviews\.round3-uv-cache\codex-schema\AttestationGenerateResponse.json
+reviews\.round3-uv-cache\codex-schema\AttestationGenerateParams.json
+reviews\.round3-uv-cache\codex-schema\ApplyPatchApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\ApplyPatchApprovalParams.json
+reviews\.round3-uv-cache\codex-schema\CommandExecutionRequestApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\CommandExecutionRequestApprovalParams.json
+reviews\.round3-uv-cache\codex-schema\codex_app_server_protocol.v2.schemas.json
+reviews\.round3-uv-cache\codex-schema\codex_app_server_protocol.schemas.json
+reviews\.round3-uv-cache\codex-schema\DynamicToolCallParams.json
+reviews\.round3-uv-cache\codex-schema\CurrentTimeReadResponse.json
+reviews\.round3-uv-cache\codex-schema\CurrentTimeReadParams.json
+reviews\.round3-uv-cache\codex-schema\DynamicToolCallResponse.json
+reviews\.round3-uv-cache\codex-schema\ExecCommandApprovalParams.json
+.yanzhi\round3-pytest\test_server_serves_labelled_st0\cache.db
+.yanzhi\tmpnroy8qxd\tushare.db
+reviews\.round3-uv-cache\codex-schema\ExecCommandApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\FileChangeRequestApprovalParams.json
+.yanzhi\round3-pytest\test_server_returns_structured0\cache.db
+.yanzhi\round3-pytest\test_report_renders_fixture0\cache.db
+.yanzhi\round3-pytest\test_report_financials_table0\cache.db
+reviews\.round3-uv-cache\codex-schema\JSONRPCError.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStopResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStopParams.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStartResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStartParams.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchParams.json
+reviews\.round3-uv-cache\codex-schema\FileChangeRequestApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\McpServerElicitationRequestParams.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCResponse.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCRequest.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCNotification.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCMessage.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCErrorError.json
+reviews\.round3-uv-cache\codex-schema\PermissionsRequestApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\PermissionsRequestApprovalParams.json
+reviews\.round3-uv-cache\codex-schema\McpServerElicitationRequestResponse.json
+reviews\.round3-uv-cache\codex-schema\ServerNotification.json
+reviews\.round3-uv-cache\codex-schema\RequestId.json
+reviews\.round3-uv-cache\codex-schema\ServerRequest.json
+reviews\.round3-uv-cache\codex-schema\ToolRequestUserInputParams.json
+.yanzhi\round3-pytest\test_fixture_report_is_labelle0\cache.db
+.yanzhi\round3-pytest\test_cache_stale_fallback0\cache.db
+reviews\.round3-uv-cache\codex-schema\ToolRequestUserInputResponse.json
+.yanzhi\round3-pytest\test_cache_respects_ttl0\cache.db
+.yanzhi\round3-pytest\test_financials_cache_key_sepa0\cache.db
+.yanzhi\round3-pytest\test_server_rejects_bad_symbol0\cache.db
+reviews\.round3-uv-cache\codex-schema\v1\InitializeResponse.json
+reviews\.round3-uv-cache\codex-schema\v1\InitializeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsSwitchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsInstalledParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountRateLimitsUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AppListUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountLoginCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AgentMessageDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsSwitchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsInstalledResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ContextCompactedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockCheckGovCloudRequirementsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockCheckGovCloudRequirementsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConsumeAccountRateLimitResetCreditResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AuthRecoveryNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\DeprecationNoticeNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConsumeAccountRateLimitResetCreditParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigWarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureEnablementSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecResizeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigValueWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ErrorNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentInfoResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentInfoParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigRequirementsReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecutionOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecTerminateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CancelLoginAccountParams.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecTerminateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockSetupResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CollaborationModeListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentConnectionNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\CollaborationModeListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockSetupParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CancelLoginAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecResizeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockDiscoverResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigBatchWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockDiscoverParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackUploadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackUploadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureEnablementSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackSaveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackSaveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportProgressNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportHistoryRecordResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportHistoryRecordParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportHistoriesReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCopyParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigDetectResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\FileChangePatchUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigDetectParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FileChangeOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountParams.json
+reviews\.round3-uv-cache\codex-schema\v2\GcpSetupResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GcpSetupParams.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthLoginResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthCancelResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWriteFileResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWriteFileParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWatchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWatchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsUnwatchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsUnwatchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsRemoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsRemoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadFileResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadFileParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadDirectoryResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadDirectoryParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsGetMetadataResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStopResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsGetMetadataParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStopParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\McpResourceReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpResourceReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceUpgradeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceUpgradeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceRemoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceRemoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\LogoutAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PermissionProfileListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\LoginAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ListMcpServerStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCreateDirectoryResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableRemoteControlEnableParams.json
+reviews\.round3-uv-cache\codex-schema\v2\LoginAccountParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCreateDirectoryParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ListMcpServerStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCopyResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemGuardianApprovalReviewStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableRemoteControlDisableParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemGuardianApprovalReviewCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\HookStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\HooksListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGetAccountTokenUsageParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MockExperimentalMethodResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MockExperimentalMethodParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MemoryStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MemoryStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MemoryResetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpToolCallProgressNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerToolCallResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerToolCallParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerStatusUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerRefreshResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerOauthLoginResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerOauthLoginParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerOauthLoginCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\HooksListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountTokenUsageResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\HookCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountSecuritySetupResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGetAccountRateLimitsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountRateLimitsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GuardianWarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\GetWorkspaceMessagesResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGatewayOAuthReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGatewayOAuthLoginParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelVerificationNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelSafetyBufferingUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelReroutedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderError.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderConfigWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessKillParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderCapabilitiesReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderConfigWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessExitedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderCapabilitiesReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginUninstallResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginUninstallParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSkillReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PlanDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSkillReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PermissionProfileListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareUpdateTargetsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSearchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareUpdateTargetsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSearchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareSaveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReconcileResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareSaveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReconcileParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectImportResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstallResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareCheckoutResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareCheckoutParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessWriteStdinParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessSpawnResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessSpawnParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstallParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessResizePtyResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectImportParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessResizePtyParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RawResponseItemCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstalledResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RawResponseCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstalledParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessKillResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectCreateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectCreateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectMoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessWriteStdinResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectMoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ReasoningSummaryPartAddedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlEnableResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ReasoningTextDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlDisableResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ReasoningSummaryTextDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsRevokeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsRevokeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsWorldWritableWarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxSetupStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxSetupStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxSetupCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxReadinessResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\WarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationVerifyResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationVerifyParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationRpcError.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationEnrollResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationEnrollParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationCancelResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationCancelParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSteerResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSteerParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSettingsUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSettingsUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnPlanUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnModerationMetadataNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnInterruptResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnInterruptParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnDiffUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnsubscribeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnsubscribeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnarchiveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnarchiveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnarchivedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTurnsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTurnsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTokenUsageUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTimelineListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTimelineListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStatusChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadShellCommandResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadShellCommandParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSettingsUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSettingsUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSettingsUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSetNameResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSetNameParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionMoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionMoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionCreateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionCreateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchOccurrencesResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchOccurrencesParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleCancelResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleCancelParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRevertResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRevertParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRevertedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadResumeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadResumeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeTranscriptDoneNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeTranscriptDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStopResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStopParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeSdpNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeOutputAudioDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeListVoicesResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeListVoicesParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemTranscriptDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemAddedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeErrorNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeClosedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendTextResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendTextParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendSpeechResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendSpeechParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendAudioResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendAudioParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadStateUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadStateUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadStateChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueReorderResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueReorderParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadProjectUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPrepareApprovedPlanResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPrepareApprovedPlanParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPredictionUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPredictionRequestResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPredictionRequestParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadNameUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMetadataUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMetadataUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryModeSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryModeSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadLoadedListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadLoadedListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadInjectItemsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadInjectItemsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadIncrementElicitationResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadIncrementElicitationParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGuardianReviewResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGuardianReviewParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalGetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalGetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalClearResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalClearParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalClearedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadForkResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadForkParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDeletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDecrementElicitationResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDecrementElicitationParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadCompactStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadCompactStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadClosedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsTerminateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsTerminateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsCleanResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsCleanParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentRemoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentRemoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentOwnerListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentOwnerListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadArchiveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadArchiveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadArchivedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadApproveGuardianDeniedActionResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadApproveGuardianDeniedActionParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TerminalInteractionNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\StrictReviewRequiredNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsExtraRootsSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsExtraRootsSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsConfigWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsConfigWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ServerRequestResolvedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ServerDiagnosticsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ServerDiagnosticsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\SendAddCreditsNudgeEmailResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SendAddCreditsNudgeEmailParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RolloutCompressResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ReviewStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ReviewStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlStatusReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlStatusChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStatusParams.json
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-Location
+Get-Command pwsh | Select-Object -ExpandProperty Source' in D:\workplace\金融助手插件
+ exited 1 in 294ms:
+
+Path               
+----               
+D:\workplace\金融助手插件
+Get-Command : The term 'pwsh' is not recognized as the name of a cmdlet, function, script file, or operable program. Ch
+eck the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:3 char:1
++ Get-Command pwsh | Select-Object -ExpandProperty Source
++ ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (pwsh:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Write-Output $env:LOCALAPPDATA
+Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA '"'Microsoft\\WindowsApps\\pwsh.exe')
+Test-Path -LiteralPath 'C:\\Program Files\\PowerShell\\7\\pwsh.exe'
+"'$PSVersionTable.PSVersion.ToString()' in D:\workplace\金融助手插件
+ succeeded in 237ms:
+C:\Users\huang\AppData\Local
+Test-Path : Access is denied
+At line:3 char:1
++ Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Window ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\huang\...wsApps\pwsh.exe:String) [Test-Path], UnauthorizedAc 
+   cessException
+    + FullyQualifiedErrorId : ItemExistsUnauthorizedAccessError,Microsoft.PowerShell.Commands.TestPathCommand
+ 
+False
+False
+5.1.26100.9818
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$PSVersionTable.PSVersion.ToString()' in D:\workplace\金融助手插件
+ succeeded in 70ms:
+5.1.26100.9818
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '& (Join-Path $env:LOCALAPPDATA '"'Microsoft\\WindowsApps\\pwsh.exe') -NoProfile -Command '"'$PSVersionTable.PSVersion.ToString()'"'
+where.exe python
+where.exe uv
+where.exe codex" in D:\workplace\金融助手插件
+ succeeded in 336ms:
+& : The term 'C:\Users\huang\AppData\Local\Microsoft\WindowsApps\pwsh.exe' is not recognized as the name of a cmdlet, f
+unction, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the p
+ath is correct and try again.
+At line:2 char:3
++ & (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\pwsh.exe') -NoP ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\huang\...wsApps\pwsh.exe:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+D:\code_language\python\python3.13\python.exe
+C:\Users\huang\.local\bin\uv.exe
+D:\tool\nodejs\node_global\codex
+D:\tool\nodejs\node_global\codex.cmd
+C:\Users\huang\.npm-global\codex
+C:\Users\huang\.npm-global\codex.cmd
+
+codex
+我会用 openai-docs 技能定位本地 Codex 证据，核对清单和 README 里的安装语法。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "python -X utf8 -c \"import sys; from pathlib import Path; [(print(p),[print(f'{i}: {s}') for i,s in enumerate(Path(p).read_text(encoding='utf-8-sig').splitlines(),1)]) for p in sys.argv[1:]]\" '.codex-plugin/plugin.json' '.codex-plugin/mcp.json' '.claude-plugin/plugin.json' '.claude-plugin/marketplace.json' '.mcp.json' 'plugin.json' 'gateway/pyproject.toml' 'commands/stock.md' 'commands/report.md'" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "python -X utf8 -c \"import sys; from pathlib import Path; [(print(p),[print(f'{i}: {s}') for i,s in enumerate(Path(p).read_text(encoding='utf-8-sig').splitlines(),1)]) for p in sys.argv[1:]]\" 'C:/Users/huang/.codex/skills/.system/openai-docs/SKILL.md' 'reviews/prompts/r4-packaging.md'" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "python -X utf8 -c \"import sys; from pathlib import Path; [(print(p),[print(f'{i}: {s}') for i,s in enumerate(Path(p).read_text(encoding='utf-8-sig').splitlines(),1)]) for p in sys.argv[1:]]\" 'reviews/round3-packaging.md' 'README.md'" in D:\workplace\金融助手插件
+ succeeded in 189ms:
+.codex-plugin/plugin.json
+1: {
+2:   "name": "yanzhi",
+3:   "version": "0.1.0",
+4:   "description": "Traceable, reproducible A-share research assistant",
+5:   "author": {
+6:     "name": "YanZhi contributors"
+7:   },
+8:   "license": "Apache-2.0",
+9:   "keywords": [
+10:     "finance",
+11:     "a-share",
+12:     "investment-research",
+13:     "provenance",
+14:     "reproducible"
+15:   ],
+16:   "skills": "./skills/",
+17:   "mcpServers": "./.codex-plugin/mcp.json",
+18:   "interface": {
+19:     "displayName": "研值 YanZhi",
+20:     "shortDescription": "可信、可复现的 A 股研究助手",
+21:     "longDescription": "YanZhi turns Claude Code and Codex into an A-share research assistant where every number is traceable to its source and every analysis can be re-run to the same result.",
+22:     "developerName": "YanZhi contributors",
+23:     "category": "Finance",
+24:     "capabilities": [
+25:       "Read",
+26:       "Write"
+27:     ],
+28:     "defaultPrompt": [
+29:       "帮我看一下 600519 的公司速览",
+30:       "分析一下这只票最新的财报变化"
+31:     ],
+32:     "brandColor": "#0F766E"
+33:   }
+34: }
+.codex-plugin/mcp.json
+1: {
+2:   "mcpServers": {
+3:     "yanzhi-data": {
+4:       "command": "uv",
+5:       "args": [
+6:         "run",
+7:         "--locked",
+8:         "--project",
+9:         "${PLUGIN_ROOT}/gateway",
+10:         "--extra",
+11:         "akshare",
+12:         "yanzhi-gateway"
+13:       ],
+14:       "env": {
+15:         "YANZHI_ADAPTER": "auto"
+16:       }
+17:     }
+18:   }
+19: }
+.claude-plugin/plugin.json
+1: {
+2:   "name": "yanzhi",
+3:   "version": "0.1.0",
+4:   "description": "Traceable, reproducible A-share research assistant. Every number has a source; every analysis can be re-run.",
+5:   "author": {
+6:     "name": "YanZhi contributors"
+7:   },
+8:   "license": "Apache-2.0",
+9:   "keywords": [
+10:     "finance",
+11:     "a-share",
+12:     "investment-research",
+13:     "provenance",
+14:     "reproducible"
+15:   ]
+16: }
+.claude-plugin/marketplace.json
+1: {
+2:   "name": "yanzhi",
+3:   "owner": {
+4:     "name": "YanZhi contributors"
+5:   },
+6:   "metadata": {
+7:     "description": "Trustworthy A-share research plugins for Claude Code and Codex",
+8:     "version": "0.1.0"
+9:   },
+10:   "plugins": [
+11:     {
+12:       "name": "yanzhi",
+13:       "source": "./",
+14:       "description": "Traceable, reproducible A-share research assistant. Every number has a source; every analysis can be re-run.",
+15:       "tags": [
+16:         "finance",
+17:         "a-share",
+18:         "equity-research",
+19:         "provenance",
+20:         "reproducible"
+21:       ]
+22:     }
+23:   ]
+24: }
+.mcp.json
+1: {
+2:   "mcpServers": {
+3:     "yanzhi-data": {
+4:       "command": "uv",
+5:       "args": [
+6:         "run",
+7:         "--locked",
+8:         "--project",
+9:         "${CLAUDE_PLUGIN_ROOT}/gateway",
+10:         "--extra",
+11:         "akshare",
+12:         "yanzhi-gateway"
+13:       ],
+14:       "env": {
+15:         "YANZHI_ADAPTER": "auto"
+16:       }
+17:     }
+18:   }
+19: }
+plugin.json
+1: {
+2:   "name": "yanzhi",
+3:   "version": "0.1.0",
+4:   "description": "Traceable, reproducible A-share research assistant for Claude Code and Codex",
+5:   "author": {
+6:     "name": "YanZhi contributors"
+7:   },
+8:   "license": "Apache-2.0",
+9:   "keywords": [
+10:     "finance",
+11:     "a-share",
+12:     "investment-research",
+13:     "mcp",
+14:     "agent-skills"
+15:   ]
+16: }
+gateway/pyproject.toml
+1: [project]
+2: name = "yanzhi-gateway"
+3: version = "0.1.0"
+4: description = "Single data gateway for the YanZhi A-share research plugin"
+5: license = { text = "Apache-2.0" }
+6: requires-python = ">=3.10"
+7: dependencies = [
+8:   "mcp>=2.0,<3"
+9: ]
+10: 
+11: [project.optional-dependencies]
+12: akshare = ["akshare>=1.16,<2"]
+13: tushare = ["tushare>=1.4,<2"]
+14: dev = ["pytest>=8,<10"]
+15: 
+16: [project.scripts]
+17: yanzhi-gateway = "yanzhi_gateway.server:main"
+18: yanzhi-report = "yanzhi_gateway.report:main"
+19: 
+20: [build-system]
+21: requires = ["hatchling"]
+22: build-backend = "hatchling.build"
+23: 
+24: [tool.hatch.build.targets.wheel]
+25: packages = ["yanzhi_gateway"]
+commands/stock.md
+1: ---
+2: description: 生成一只 A 股的可信速览（行情 + 公司信息 + 最近财报）
+3: argument-hint: <6 位 A 股代码，如 600519>
+4: ---
+5: 
+6: 用户输入：`$ARGUMENTS`
+7: 
+8: 先取其中第一个证券代码 token，**保留用户写的交易所后缀**（例如 `600519`、`600519.SH`、`SZ000001`）。不要自行补后缀或改市场；若没有合法代码，直接询问用户，不要猜测。
+9: 
+10: 拿到代码后，使用 `stock-snapshot` skill 的完整流程：
+11: 
+12: 1. `reset_run_manifest`
+13: 2. 并行调用 `get_profile(代码)`、`get_quote(代码)`、`get_financials(代码, 4)`
+14: 3. 按 skill 模板输出，每个数字带来源与数据时间，并写明交叉校验覆盖范围
+15: 4. 末尾输出 `data_digest`、`evidence_digest` 与免责声明
+16: 
+17: 不要使用记忆中的任何市场数字。
+commands/report.md
+1: ---
+2: description: 生成一只 A 股的 HTML 研究简报（带溯源、交叉校验与双摘要）
+3: argument-hint: <6 位 A 股代码，如 600519>
+4: ---
+5: 
+6: 用户输入：`$ARGUMENTS`
+7: 
+8: **先校验参数**：取第一个证券代码 token，**保留用户显式写的交易所后缀**（`600519` / `600519.SH` / `SZ000001`），不要自行改写市场。若不符合，停止并让用户重新提供。
+9: 
+10: 优先调用 MCP 工具：
+11: 
+12: ```text
+13: generate_report(symbol="<代码>")
+14: ```
+15: 
+16: 它会返回 `status`、`path`、`data_digest`、`evidence_digest`，Claude Code 与 Codex 通用，不需要拼 shell 路径。
+17: 
+18: 只有 MCP 工具不可用时，才退回 CLI（把 `<插件根绝对路径>` 换成实际路径）：
+19: 
+20: ```bash
+21: uv run --project "<插件根绝对路径>/gateway" --extra akshare yanzhi-report --symbol "<代码>"
+22: ```
+23: 
+24: 执行后：
+25: 
+26: 1. 先看 `status`：`complete`（三项齐全）、`partial`（部分模块失败）或 `failed`（诊断页）。
+27: 2. 把报告绝对路径、`data_digest`、`evidence_digest` 告诉用户。
+28: 3. 若出现「演示数据」「降级提示」「存在分歧」，用一句话说明影响范围，**不要删改报告内容**。
+29: 4. 不要手工改写 HTML；报告必须由网关数据直接生成。
+30: 
+31: `failed` 时把文件当作诊断页而不是研报交付。不要用记忆中的数据补报告。
+
+ succeeded in 174ms:
+C:/Users/huang/.codex/skills/.system/openai-docs/SKILL.md
+1: ---
+2: name: openai-docs
+3: description: API first-timers, Codex/Work Q&A. If the user already has an OpenAI API integration, skip this skill for API questions and use the developer docs. Read this skill before answering how Codex or ChatGPT Work behaves, where to find a feature, or how to configure or troubleshoot this app or coding agent. This includes conversation history, model and cache behavior, instruction precedence, permissions, and tool availability. Use for API onboarding only when the user is connecting to the OpenAI API for the first time. Skip action requests, such as scheduling an automation, and tasks fully answered by supplied text or data.
+4: ---
+5: 
+6: # Codex and ChatGPT Work
+7: 
+8: Use this skill for Codex and ChatGPT Work capabilities and behavior, first OpenAI API integrations, and OpenAI API model migrations when the user explicitly invokes `$openai-docs`. For other requests, continue with the user's task and consult the relevant official documentation when needed.
+9: 
+10: Identify the product and surface the user means. If they ask what you can do in this chat, check the tools and settings available here before making a claim about their access.
+11: 
+12: For broad questions about Codex setup or team customization, first read [Codex self-knowledge](references/codex-self-knowledge.md) for guidance on choosing and combining configuration options.
+13: 
+14: For other questions about product behavior, look up the current Codex guide at developers.openai.com/codex or the ChatGPT Work guide at learn.chatgpt.com. Open the page for the surface the user is asking about.
+15: 
+16: For a recent change, or when a source explains only the underlying mechanism, find the feature by name in the [ChatGPT and Codex changelog](https://learn.chatgpt.com/docs/changelog). Use the entry for the relevant surface and version. For Codex client behavior, follow the linked change or tests to verify what the client actually does. Cite what establishes the answer and say which details remain uncertain.
+17: 
+18: For a first OpenAI API integration, start with the [developer quickstart](https://developers.openai.com/api/docs/quickstart) and follow the guide for the user’s task. Suggest the OpenAI Developers plugin for deeper implementation help.
+19: 
+20: When the user explicitly invokes `$openai-docs` for an OpenAI API model migration, use the official migration guide for the requested target. For GPT-6 models, start with the [migration quickstart](https://developers.openai.com/api/docs/guides/latest-model#migration-quickstart). Inspect the existing request and prompt, verify compatibility for changed parameters, and preserve supported behavior and the user's chosen target model.
+reviews/prompts/r4-packaging.md
+1: 第四轮确认。只回答：(1) 还有 P0 吗；(2) Codex mcpServers 绑定、${PLUGIN_ROOT}、fixture 入包、$ARGUMENTS、README 本地安装命令、uv --locked 是否成立。读 reviews/round3-packaging.md 与清单/README。不要实际安装。写入 reviews/round4-packaging.md，stdout ≤10 行。8 分钟，不联网。
+
+ succeeded in 166ms:
+reviews/round3-packaging.md
+1: # 研值 YanZhi v0.1.0 第三轮打包复核
+2: 
+3: 未发现仍有实际影响的 P0。剩余 3 项 P1，涉及安装说明、锁定启动及可选依赖、共享研报的 CLI 回退。
+4: 
+5: ## 第二轮 P0/P1 逐项复核
+6: 
+7: | 第二轮复核项 | 状态 | 本轮证据 |
+8: | --- | --- | --- |
+9: | P0.1 Codex MCP 绑定与根变量 | FIXED | `mcpServers` 显式指向 `./.codex-plugin/mcp.json`。Codex 用 `${PLUGIN_ROOT}`，Claude 用 `${CLAUDE_PLUGIN_ROOT}`，项目路径各自占一个 `args` 元素。Codex 本地读取原清单发现一个 `yanzhi-data`，用不同服务名复测时只发现显式绑定文件里的服务。[Codex 清单](../.codex-plugin/plugin.json#L17) · [Codex MCP](../.codex-plugin/mcp.json#L5) · [Claude MCP](../.mcp.json#L5) |
+10: | P1.1 marketplace 与本地、远程安装 | STILL BROKEN | Codex 0.170.0 可直接读取当前 `.claude-plugin/marketplace.json`，两端 CLI 都接受本地路径和 `owner/repo`。README 的两条命令仍解析失败，且缺实际远程坐标。见 P1-A。[marketplace](../.claude-plugin/marketplace.json#L10) · [README](../README.md#L28) |
+11: | P1.2 Claude 快捷命令首参、引用与命名空间 | FIXED | 两命令继续用 `$ARGUMENTS`，取首个证券代码并保留显式市场标识。报告优先调用 MCP，CLI 模板将插件路径和代码分别加引号，未把整段输入传入 shell。Bash 与 PowerShell 均能解析该模板，Claude 校验发现两个带 `yanzhi:` 前缀的命令。[速览命令](../commands/stock.md#L6) · [报告命令](../commands/report.md#L6) |
+12: | P1.3 首启依赖与握手自检 | PARTIAL | 默认仍只选 AKShare，README 已说明 CLI 成功后还要在宿主复验，`sina` 也已注册。MCP 启动仍缺 `--locked`，离线示例会尝试同步默认 extra。见 P1-B。[Codex MCP](../.codex-plugin/mcp.json#L5) · [首次自检](../README.md#L154) · [适配器注册](../gateway/yanzhi_gateway/registry.py#L22) |
+13: | P1.4 Python、锁文件与可选 extra | PARTIAL | `uv lock --check --offline` 通过，锁中含 Python 版本分支。README 手工安装绕过锁，也没有针对实际插件副本启用 Tushare 的完整步骤。Python 3.10 和依赖下限本轮未运行。见 P1-B。[项目约束](../gateway/pyproject.toml#L6) · [锁定分支](../gateway/uv.lock#L2552) · [依赖步骤](../README.md#L46) |
+14: | P1.5 HTML 入口跨宿主与 shell | PARTIAL | 共享 skill 与 Claude 命令都优先调用 `generate_report`。fixture stdio 调用生成了演示 HTML 和双摘要。共享 skill 的 CLI 回退仍有未引用的参数占位符，并依赖调用方当前目录可写。见 P1-C。[共享 skill](../skills/stock-snapshot/SKILL.md#L87) · [MCP 报告工具](../gateway/yanzhi_gateway/server.py#L201) |
+15: | P1.6 独立 wheel 缺 fixture | FIXED | `600519.json` 已移入 Hatchling wheel 选定的 `yanzhi_gateway` 包树，适配器从包内 `fixtures/` 读取。仅复制包树到带空格路径后，离线 `get_quote` 和研报调用均通过。实际 wheel 构建因所用环境缺少 Hatchling 中止，未检验归档内容。[wheel 范围](../gateway/pyproject.toml#L20) · [fixture 文件](../gateway/yanzhi_gateway/fixtures/600519.json) · [加载路径](../gateway/yanzhi_gateway/adapters/fixture.py#L11) |
+16: | Codex 实验性口径 | PARTIAL | 安装标题明确标为「实验性，尚未实机验证」，当前状态也列出实机验收缺口。首页仍声称「全端可用」「都能装」。见 P1-A。[首页](../README.md#L11) · [当前状态](../README.md#L26) · [Codex 安装](../README.md#L37) |
+17: 
+18: ## 剩余 P1
+19: 
+20: ### P1-A · README 的本地和远程安装入口仍不可直接执行
+21: 
+22: 两端 `marketplace add <本仓库路径或 owner/repo>` 原样送入 Bash 和 PowerShell 解析均失败。应给出从仓库根运行的已引用本地命令，例如 Bash 下的 `claude plugin marketplace add "$PWD"` 和 `codex plugin marketplace add "$PWD"`，随后分别安装 `yanzhi@yanzhi`。远程段应使用实际发布坐标，或说明当前文档只提供本地安装。Codex 当前清单已使用独立配置，README 的故障处理仍要求替换根 `.mcp.json`，会把 Claude 使用的变量换成 Codex 变量，也可能改不到已加载副本。应删除该操作，并把首页的安装承诺与实验性状态统一。[首页](../README.md#L11) · [安装与故障处理](../README.md#L28) · [清单绑定](../.codex-plugin/plugin.json#L17)
+23: 
+24: ### P1-B · 默认启动和依赖说明未落实锁定与离线条件
+25: 
+26: 两份 MCP 配置直接 `uv run --extra akshare`，元数据与锁漂移时允许重新求解。README 的 `uv pip install -e` 独立解析依赖，只作用于指定的源码虚拟环境，不能为宿主加载的其他插件副本启用 Tushare。现有「离线」示例的 `--adapter fixture` 只切换数据源，`uv run` 仍会同步 AKShare。Python 3.13.7 下 `uv sync --dry-run --locked --offline` 的空环境计划分别需要 30 个基础包、52 个含 AKShare 的包、56 个含两个 extra 的包。应给两端增加锁定启动，并说明用实际加载的 `gateway` 预热环境、宿主进程可见的 `uv` 和 token、可写缓存，以及已预热时以基础依赖运行离线 fixture。宿主 stdio 握手仍需在实际安装路径中验收。[Claude MCP](../.mcp.json#L5) · [Codex MCP](../.codex-plugin/mcp.json#L5) · [手工依赖步骤](../README.md#L46) · [离线示例](../README.md#L154) · [缓存路径](../gateway/yanzhi_gateway/cache.py#L13)
+27: 
+28: ### P1-C · 共享研报的 CLI 回退仍可能无法执行或写出文件
+29: 
+30: 共享模板的 `--symbol <代码>` 原样在 Bash 和 PowerShell 中均解析失败。若替换为合法代码，`--project` 只选择 uv 项目，CLI 仍默认写调用方目录下的 `reports/`，调用方不可写时会失败。应复用 Claude 命令里带引号的校验后代码，并为两个 CLI 回退指定可写的绝对 `--out` 路径。MCP 入口默认写入 `~/.yanzhi/reports`。[共享模板](../skills/stock-snapshot/SKILL.md#L89) · [Claude 回退模板](../commands/report.md#L18) · [CLI 输出](../gateway/yanzhi_gateway/report.py#L720) · [MCP 输出](../gateway/yanzhi_gateway/server.py#L222)
+31: 
+32: ## 验证范围
+33: 
+34: 全程离线，未注册 marketplace 或安装插件、依赖。Claude Code 2.1.328 本地校验通过。Codex 0.170.0 的 `plugin/read` 返回 `installed: false`，验证了清单发现和显式绑定优先级。宿主加载时的变量展开与握手仍未实测。uv 0.11.15 离线锁检通过，共解析 84 个包。已有 MCP SDK 2.3.0 环境完成 `initialize`（协议 `2025-11-25`）、`tools/list`（6 项）、fixture 行情及 `complete` 演示研报。wheel 使用 `--offline --no-build-isolation` 尝试构建，因缺少 Hatchling 未产出。PowerShell 语法检查使用工具回退的 5.1，另以本机 Git Bash 检查相同命令。
+README.md
+1: # 研值 YanZhi
+2: 
+3: **可信、可复现的 A 股研究助手，装进 Claude Code（Codex 为实验性）。**
+4: 
+5: > Every number traceable. Every data run reproducible. Built for A-shares.
+6: 
+7: 不是又一个"AI 炒股"项目。它重点解决三件在同类项目里最常被忽略的事：
+8: 
+9: - **数字可溯源**：每个数字都来自工具调用，带来源、接口、数据时间与字段口径；模型不许凭记忆写数字。
+10: - **数据可复现、校验可追溯**：每次运行给出两个摘要——`data_digest` 覆盖数据与参数，`evidence_digest` 额外覆盖交叉校验、降级与过期状态。模型自己的回答不在摘要范围内。
+11: - **一份插件全端可用**：同一套 `skills/`，Claude Code 与 Codex（实验性）都能装。
+12: 
+13: ## 当前状态
+14: 
+15: `v0.1.0` · POC。已验证：
+16: 
+17: - 多端插件骨架（根 `plugin.json` + `.claude-plugin/` + `.codex-plugin/`）
+18: - 单一数据网关：东财（akshare）+ 腾讯 + 新浪 + 巨潮 + tushare（可选）五个适配器 + 离线 fixture + SQLite 缓存
+19: - **双源校验**：行情逐字段比对；财报只比较口径完全一致的 5 个指标（EPS/加权 ROE/毛利率/净利率/资产负债率），口径不同会明确跳过而不是假装一致
+20: - **自动故障转移**：主源（东财）限流或失败时切到腾讯/新浪/巨潮，并强制标注 `degraded` 与原因
+21: - **证券身份校验**：保留显式交易所，拒绝 B 股与错配的指数代码，并核对返回报文里的代码市场
+22: - **HTML 研报**：自包含单文件，含分模块状态、数据出处、校验明细、演示/降级标识、双摘要
+23: - 降级策略：全部实时源失败时回退到 stale cache（按数据类型设上限），并标注过期秒数
+24: - 47 个单元/集成测试通过；MCP stdio 握手与 `tools/list` 已验证
+25: 
+26: **尚未实现**：回测、更多 skills（财报解读/估值/事件雷达）、Codex 端实际安装验证、分析级重放（保存模型回答与提示词）。
+27: 
+28: ## 安装
+29: 
+30: ### Claude Code
+31: 
+32: 在仓库根目录执行（Bash）：
+33: 
+34: ```bash
+35: claude plugin marketplace add "$PWD"
+36: claude plugin install yanzhi@yanzhi
+37: ```
+38: 
+39: PowerShell：
+40: 
+41: ```powershell
+42: claude plugin marketplace add (Get-Location).Path
+43: claude plugin install yanzhi@yanzhi
+44: ```
+45: 
+46: 只有仓库发布到 GitHub 后，才能用 `owner/repo` 形式；当前文档只保证本地安装。
+47: 
+48: ### Codex（实验性，尚未实机验证）
+49: 
+50: ```bash
+51: codex plugin marketplace add "$PWD"
+52: # 然后在 Codex 中执行 /plugins 选择 yanzhi
+53: ```
+54: 
+55: Codex 的 MCP 根变量是 `${PLUGIN_ROOT}`，与 Claude 的 `${CLAUDE_PLUGIN_ROOT}` 不同。仓库已在 `.codex-plugin/plugin.json` 中绑定 [.codex-plugin/mcp.json](.codex-plugin/mcp.json)；若仍未能挂载，把该文件 `--project` 后的路径改为**实际安装副本**里 `gateway` 的绝对路径，不要修改根 `.mcp.json`（那是 Claude 的）。Codex 端整体尚未实机验证，请把报错附到 issue。
+56: 
+57: ### 依赖
+58: 
+59: 网关首次启动时由 `uv` 自动安装（默认只装 akshare extra）。也可手动：
+60: 
+61: ```bash
+62: cd gateway
+63: uv venv .venv --python 3.13
+64: uv sync --locked --extra akshare
+65: 
+66: # 需要 tushare 作为第三源时再装：
+67: uv sync --locked --extra akshare --extra tushare
+68: ```
+69: 
+70: MCP 启动使用 `uv run --locked`，不会在运行时改写锁文件；首次启动仍需要能访问包源来准备环境。若在离线环境部署，请先在实际加载的 `gateway` 副本里执行上面的 `uv sync --locked` 预热，再启动宿主。
+71: 
+72: ## 使用
+73: 
+74: ```text
+75: /yanzhi:stock 600519
+76: /yanzhi:report 600519
+77: ```
+78: 
+79: （未安装为插件、只以项目方式打开仓库时，命令名可能不带命名空间。）
+80: 
+81: 或者直接说：「帮我看一下 600519 的公司速览」「生成一份可以分享的报告」。
+82: 
+83: ### 生成 HTML 研报
+84: 
+85: ```powershell
+86: uv run --project gateway --extra akshare yanzhi-report --symbol 600519
+87: ```
+88: 
+89: 输出是一个自包含 HTML（无外部 CSS/字体/JS），包含行情、公司信息、最近财报、每个数字的数据出处、双源校验明细、分模块降级/缓存状态，以及 `data_digest` / `evidence_digest`。可直接用浏览器打开或发给别人。
+90: 
+91: 离线演示（会生成醒目的「演示数据 · 非真实行情」标识）：
+92: 
+93: ```powershell
+94: uv run --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+95: ```
+96: 
+97: ## 数据与复现示例
+98: 
+99: ```json
+100: {
+101:   "data": { "symbol": "600519", "price": 1480.5, "...": "..." },
+102:   "provenance": {
+103:     "source": "eastmoney",
+104:     "endpoint": "akshare:stock_zh_a_spot_em",
+105:     "symbol": "600519",
+106:     "as_of": "2026-11-21",
+107:     "fetched_at": "2026-11-23T11:42:10+08:00",
+108:     "cache_state": "miss",
+109:     "degraded": false,
+110:     "cross_check": { "status": "partial", "checked": ["price", "..."], "missing": ["..."] },
+111:     "content_hash": "…"
+112:   }
+113: }
+114: ```
+115: 
+116: - `content_hash` 只覆盖数据、来源、代码、数据时间；抓取时间与缓存冷热不参与。
+117: - `get_run_manifest` 返回两个摘要：
+118:   - `data_digest`：同样的数据与参数、无论调用顺序或缓存状态，应得到同一值。
+119:   - `evidence_digest`：记录本次运行实际核对了什么（范围、冲突值、次源及时点、降级/过期）。它用于审计这一次结论，**不保证跨时间稳定**；跨运行比较数据请用 `data_digest`。
+120: - 两个摘要都不覆盖模型的自然语言回答；分析级重放仍在路线图上。
+121: 
+122: ## 架构
+123: 
+124: ```
+125: plugin.json / .claude-plugin/ / .codex-plugin/   多端 manifest
+126: skills/stock-snapshot/SKILL.md                    流程与硬规则
+127: commands/stock.md                                 /stock 快捷命令
+128: .mcp.json                                         只挂一个数据网关
+129: gateway/                                          Python 数据网关
+130:   adapters/akshare_adapter.py                     东财（主源：行情/公司/财报）
+131:   adapters/tencent_adapter.py                     腾讯（免费第二源：行情）
+132:   adapters/sina_adapter.py                        新浪（免费第三源：行情）
+133:   adapters/tushare_adapter.py                     tushare（可选，需 token）
+134:   adapters/cninfo_adapter.py                      巨潮（公司资料第二源）
+135:   adapters/multi.py                               故障转移 + 交叉校验
+136:   adapters/fixture.py                             离线测试与演示
+137:   crosscheck.py                                   行情/财报字段级一致性比对
+138:   report.py                                       自包含 HTML 研报生成器
+139:   provenance.py                                   溯源与 run manifest
+140:   cache.py                                        SQLite TTL 缓存
+141: ```
+142: 
+143: ### 数据源配置
+144: 
+145: | 环境变量 | 作用 |
+146: |---|---|
+147: | `YANZHI_ADAPTER` | `auto`（默认）/ `akshare` / `tencent` / `sina` / `tushare` / `fixture` |
+148: | `YANZHI_TUSHARE_TOKEN` | 设置后把 tushare 加入第二源列表（需先安装 `.[tushare]`，免费账号可用） |
+149: | `YANZHI_CACHE` | 缓存文件路径，默认 `~/.yanzhi/cache.db` |
+150: 
+151: 设计取舍：**一个数据网关，而不是 N 个 MCP**。适配器可替换、失败可降级、降级必标注。
+152: 
+153: ## 开发
+154: 
+155: ```bash
+156: cd gateway
+157: uv pip install --python ../.venv/Scripts/python.exe -e ".[dev]"
+158: ../.venv/Scripts/python.exe -m pytest -q
+159: ```
+160: 
+161: 离线模式：
+162: 
+163: ```bash
+164: YANZHI_ADAPTER=fixture yanzhi-gateway
+165: ```
+166: 
+167: ## 首次使用自检
+168: 
+169: ```powershell
+170: # 1. 离线：确认安装、MCP、HTML、演示标识
+171: uv run --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+172: 
+173: # 2. 单源真实行情（不依赖东财）
+174: uv run --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter tencent
+175: 
+176: # 3. 自动多源（东财失败会切到腾讯/新浪）
+177: uv run --project gateway --extra akshare yanzhi-report --symbol 600519
+178: ```
+179: 
+180: 命令行会打印 `status: complete / partial / failed`；`failed` 时生成的是诊断页，不是研报。这一步只验证网关与报告，**不代表宿主（Claude Code / Codex）里的插件已安装成功**；宿主侧请用 `/yanzhi:stock` 或 `generate_report` 工具再验一次。
+181: 
+182: ## 已知限制
+183: 
+184: - **东方财富接口会限流**。实测 `stock_zh_a_spot_em` 在本机返回 "push2 行情服务器断开了连接…IP 被临时限流"，首次约 5 分钟恢复。网关会自动切到腾讯/新浪并标注 `degraded`；全部失败时才用 stale cache。**不要连续重试**。
+185: - 腾讯、新浪行情是非官方公开接口，字段与可用性可能变化；它们只作为第二意见与故障转移，不作为唯一数据来源。
+186: - 财报只比较口径完全一致的指标；「口径不同」会进入 `skipped`，不会被算作一致。
+187: - tushare 是日频数据，`as_of` 为交易日期；跨日比较会被拒绝（`as_of_mismatch`）。tushare SDK 当前使用 HTTP 端点并把 token 放在请求体，若网络环境不可信，请谨慎启用；本网关不会调用 `ts.set_token()` 写 `~/tk.csv`。
+188: - `fixture` 适配器的数字是演示数据；报告、聊天回答和文件名都会带「演示」标识。
+189: - **覆盖范围是 A 股股票**：B 股、指数（如 `SH000001`）、港股/美股会被明确拒绝，不会悄悄换成另一只证券。
+190: - `.mcp.json` 使用 `${CLAUDE_PLUGIN_ROOT}`，Claude Code 可用；Codex 的插件根变量尚未实测。
+191: - 「单次深度分析 < ¥1」是目标值，尚未做成本实测；当前只实现了缓存与按需取数。
+192: - **运行清单是进程级的**：同一网关进程里并发发起多次分析，`run_id` 仍可能交错；MCP stdio 通常串行执行，但不做硬保证。需要严格隔离时，请每次分析使用独立的网关进程。
+193: - 本地 SQLite 缓存未做内容签名；拿到本机文件的人可以篡改缓存。报告会展示来源与内容哈希，但无法证明本机缓存未被改动。
+194: 
+195: ## 边界
+196: 
+197: - 不构成投资建议，不荐股，不自动交易。
+198: - 数据来自公开接口（东财、腾讯、新浪、巨潮、tushare），**对外分发前请逐源确认自动访问、缓存、衍生与再分发的授权**；代码许可证不覆盖数据许可。
+199: - 分享报告前请确认受众与用途；报告中的降级、演示与分歧标识不得删除。
+200: - 发现数字对不上，请提 issue，并附上 `run_id`、`data_digest` 与 `evidence_digest`。
+201: 
+202: ## License
+203: 
+204: Apache-2.0
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg --line-number -m 3 --max-columns 360 --max-columns-preview 'PLUGIN_ROOT|plugin/read|marketplace add|hatchling' reviews/round3-packaging.log reviews/FIXES.md" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Command codex,claude,bash -ErrorAction SilentlyContinue | Select-Object Name,Source
+Test-Path -LiteralPath 'C:\\Program Files\\Git\\bin\\bash.exe'" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$env:UV_OFFLINE = '"'1'
+"'$env:UV_NO_MANAGED_PYTHON = '"'1'
+"'$env:UV_CACHE_DIR = (Join-Path (Get-Location).Path '"'reviews\\.round3-uv-cache')
+uv --version
+uv lock --project gateway --check --offline --no-python-downloads" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "python -X utf8 -c \"from importlib.util import find_spec; import pathlib; print('base Hatchling', find_spec('hatchling')); print('venv Hatchling',list(pathlib.Path('.').glob('*/Lib/site-packages/hatchling'))+list(pathlib.Path('.').glob('gateway/*/Lib/site-packages/hatchling'))); print('cached Hatchling',list(pathlib.Path('reviews/.round3-uv-cache/archive-v0').glob('*/hatchling'))); print('review exists',pathlib.Path('reviews/round4-packaging.md').exists())\"" in D:\workplace\金融助手插件
+ succeeded in 154ms:
+reviews/FIXES.md:41:| 代码插件 MCP 变量不兼容 | PARTIAL | 增加 `.codex-plugin/mcp.json`（`${PLUGIN_ROOT}`）并在清单绑定；Codex 实机未验 |
+reviews/round3-packaging.log:16:重点复核：.codex-plugin/plugin.json 是否绑定 mcpServers；Codex 变量 ${PLUGIN_ROOT} 与 Claude 变量是否分开；fixture 是否已进包；wheel 是否可含 fixture；命令 $ARGUMENTS 与引号；README 本地/远程安装命令是否可执行；uv.lock 与 extras；Codex 是否诚实标为实验性。不要实际安装。写入 reviews/round3-packaging.md，stdout ≤15 行。10 分钟，不联网。 [... omitted end of long line]
+reviews/round3-packaging.log:75:| P0.1 Codex 使用 Claude 专用 MCP 路径变量 | PARTIAL | 新的 Codex 配置使用 `${PLUGIN_ROOT}/gateway`，但 Codex 清单未引用它，根 `.mcp.json` 仍使用 `${CLAUDE_PLUGIN_ROOT}`。[Codex MCP](../.codex-plugin/mcp.json#L8) · [Codex 清单](../.codex-plugin/plugin.json#L16) · [根 MCP](../.mcp.json#L8) |
+reviews/round3-packaging.log:88:- **Claude Code。** 2.1.328 的 `plugin validate --json` 对插件清单、marketplace、仓库目录均返回成功。`source: "./"` 指到插件根，发现一个 `yanzhi-data`、一个 skill 和两个带 `yanzhi:` 前缀的命令。目录上架检查仅提示缺图标。发行包的插件 stdio 路径支持 `${CLAUDE_PLUGIN_ROOT}`，替换后项目路径仍是单个 `args` 元素，JSON 内无需额外嵌套引号。项目级 `.mcp.json` 直接加载时缺少插件根上下文。[Claude 清单](../.claude-plugin/plugin.json#L1) · [marketplace](../.claude-plugin/market [... omitted end of long line]
+
+ succeeded in 213ms:
+
+Name       Source                              
+----       ------                              
+codex.ps1  D:\tool\nodejs\node_global\codex.ps1
+claude.ps1 D:\tool\claude-code\claude.ps1      
+bash.exe   D:\tool\Git\usr\bin\bash.exe        
+False
+
+
+
+ succeeded in 151ms:
+base Hatchling None
+venv Hatchling []
+cached Hatchling []
+review exists False
+
+ succeeded in 266ms:
+uv 0.11.15 (3cffe97c2 2026-05-18 x86_64-pc-windows-msvc)
+Using CPython 3.13.7 interpreter at: D:\code_language\python\python3.13\python.exe
+Resolved 84 packages in 1ms
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command 'claude.cmd plugin marketplace add --help
+claude.cmd plugin install --help' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n --max-count 8 --glob '"'!*codex_app_server_protocol*'"' --glob '"'!*.jsonl'"' 'arg subst|PLUGIN_ROOT|wheel' reviews/round2-packaging.md reviews/round3-packaging.md reviews/FIXES.md
+rg --files --hidden -g '*.whl' -g '*.tar.gz' -g '"'!**/.pytest_cache/**'"' -g '"'!**/.git/**'"' -g '"'!**/node_modules/**'"' -g '*hatch*' -g '*yanzhi*'" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "uv run --help | Select-String -Pattern 'locked|no-sync|offline|exact'" in D:\workplace\金融助手插件
+ exited 1 in 184ms:
+reviews/FIXES.md:41:| 代码插件 MCP 变量不兼容 | PARTIAL | 增加 `.codex-plugin/mcp.json`（`${PLUGIN_ROOT}`）并在清单绑定；Codex 实机未验 |
+reviews/FIXES.md:42:| wheel 缺 fixture | FIXED | fixture 移入包内 `yanzhi_gateway/fixtures/` |
+reviews/round3-packaging.md:9:| P0.1 Codex MCP 绑定与根变量 | FIXED | `mcpServers` 显式指向 `./.codex-plugin/mcp.json`。Codex 用 `${PLUGIN_ROOT}`，Claude 用 `${CLAUDE_PLUGIN_ROOT}`，项目路径各自占一个 `args` 元素。Codex 本地读取原清单发现一个 `yanzhi-data`，用不同服务名复测时只发现显式绑定文件里的服务。[Codex 清单](../.codex-plugin/plugin.json#L17) · [Codex MCP](../.codex-plugin/mcp.json#L5) · [Claude MCP](../.mcp.json#L5) |
+reviews/round3-packaging.md:15:| P1.6 独立 wheel 缺 fixture | FIXED | `600519.json` 已移入 Hatchling wheel 选定的 `yanzhi_gateway` 包树，适配器从包内 `fixtures/` 读取。仅复制包树到带空格路径后，离线 `get_quote` 和研报调用均通过。实际 wheel 构建因所用环境缺少 Hatchling 中止，未检验归档内容。[wheel 范围](../gateway/pyproject.toml#L20) · [fixture 文件](../gateway/yanzhi_gateway/fixtures/600519.json) · [加载路径](../gateway/yanzhi_gateway/adapters/fixture.py#L11) |
+reviews/round3-packaging.md:34:全程离线，未注册 marketplace 或安装插件、依赖。Claude Code 2.1.328 本地校验通过。Codex 0.170.0 的 `plugin/read` 返回 `installed: false`，验证了清单发现和显式绑定优先级。宿主加载时的变量展开与握手仍未实测。uv 0.11.15 离线锁检通过，共解析 84 个包。已有 MCP SDK 2.3.0 环境完成 `initialize`（协议 `2025-11-25`）、`tools/list`（6 项）、fixture 行情及 `complete` 演示研报。wheel 使用 `--offline --no-build-isolation` 尝试构建，因缺少 Hatchling 未产出。PowerShell 语法检查使用工具回退的 5.1，另以本机 Git Bash 检查相同命令。
+reviews/round2-packaging.md:9:| P0.1 Codex 使用 Claude 专用 MCP 路径变量 | PARTIAL | 新的 Codex 配置使用 `${PLUGIN_ROOT}/gateway`，但 Codex 清单未引用它，根 `.mcp.json` 仍使用 `${CLAUDE_PLUGIN_ROOT}`。[Codex MCP](../.codex-plugin/mcp.json#L8) · [Codex 清单](../.codex-plugin/plugin.json#L16) · [根 MCP](../.mcp.json#L8) |
+reviews/round2-packaging.md:15:| P1.6 独立 wheel 缺 fixture | NOT FIXED | wheel 范围仍只有 `yanzhi_gateway`，fixture 仍在包外。随源码安装可用，独立 wheel 的演示功能仍缺数据。[wheel 配置](../gateway/pyproject.toml#L24) · [fixture 定位](../gateway/yanzhi_gateway/adapters/fixture.py#L11) |
+reviews/round2-packaging.md:17:| P2.2 wheel 许可正文 | NOT FIXED | `Apache-2.0` 声明一致。`gateway/` 构建配置仍用旧式 `license.text`，未指定打包许可正文。[项目元数据](../gateway/pyproject.toml#L1) · [LICENSE](../LICENSE) |
+reviews/round2-packaging.md:22:- **Claude Code。** 2.1.328 的 `plugin validate --json` 对插件清单、marketplace、仓库目录均返回成功。`source: "./"` 指到插件根，发现一个 `yanzhi-data`、一个 skill 和两个带 `yanzhi:` 前缀的命令。目录上架检查仅提示缺图标。发行包的插件 stdio 路径支持 `${CLAUDE_PLUGIN_ROOT}`，替换后项目路径仍是单个 `args` 元素，JSON 内无需额外嵌套引号。项目级 `.mcp.json` 直接加载时缺少插件根上下文。[Claude 清单](../.claude-plugin/plugin.json#L1) · [marketplace](../.claude-plugin/marketplace.json#L1) · [MCP 参数](../.mcp.json#L5)
+reviews/round2-packaging.md:24:- **Frontmatter 与参数。** `stock-snapshot` 与目录同名，14 字符，描述为 91 字符，说明用途和触发条件。两个命令的 `description`、`argument-hint` 都是字符串，提示字段本身不校验输入。Claude 2.1.328 的分发代码直接用数字索引参数数组，`$1` 取第二项，现有 `$ARGUMENTS` 规避了这个问题。报告模板的双引号用于 Bash，PowerShell 中直接复制 `${CLAUDE_PLUGIN_ROOT}` 会按 PowerShell 变量读取，独立脚本从进程环境读取时应使用 `$env:CLAUDE_PLUGIN_ROOT` 或传绝对路径。[skill](../skills/stock-snapshot/SKILL.md#L1) · [速览命令](../commands/stock.md#L1) · [报告命令](../commands/report.md#L1)
+reviews/round2-packaging.md:30:新文件 `.codex-plugin/mcp.json` 未由 `mcpServers` 绑定，本机发行包的发现证据指向根 `.mcp.json`。Codex 0.170.0 的 Agent Plugins MCP 路径识别 `${PLUGIN_ROOT}` 和 `${PLUGIN_DATA}`，`CLAUDE_PLUGIN_ROOT` 的可见引用属于 hook 环境。预计兼容加载若读取根 `.mcp.json`，网关会收到无效的项目路径或配置在启动前被拒绝。README 建议改仓库根文件，可能改不到安装副本，也会影响 Claude 之后从同一源码安装。建议在 Codex 清单显式绑定 `"mcpServers": "./.codex-plugin/mcp.json"`，实测兼容层的展开和优先级。仍需手工接入时，给出 Codex `[mcp_servers.yanzhi-data]` 的配置步骤和网关绝对路径，并验收同名服务只加载一次。[Codex 清单](../.codex-plugin/plugin.json#L16) · [Codex MCP](../.codex-plugin/mcp.json#L1) · [Claude MCP](../.mcp.json#L1) · [README 修复指引](../README.md#L44)
+reviews/round2-packaging.md:35:- `uv` 必须在客户端进程的 `PATH`，首启须能写项目环境和 SQLite 缓存。Python 选择、下载/代理、缺对应平台的 wheel、隔离构建依赖 `hatchling`、目录权限和启动超时都可能发生在 stdio 握手前。现有 MCP 启动缺 `--locked` 或 `--frozen`，遇到锁与元数据漂移时可改写锁或重解。建议从实际加载的插件根对 `gateway` 执行 `uv sync --locked --extra akshare --python 3.13` 预热，启动参数也按锁运行。区分解释器缺失、依赖下载失败、缓存打开失败与 MCP 超时。安装章节的 `.venv/Scripts/python.exe` 是 Windows 路径，开发段的 `../.venv` 也与前面创建的 `gateway/.venv` 不一致。[MCP 启动](../.mcp.json#L4) · [依赖步骤](../README.md#L46) · [开发步骤](../README.md#L140) · [导入时打开缓存](../gateway/yanzhi_gateway/server.py#L20)
+reviews/round2-packaging.md:46:### P1 · 独立 wheel 的 fixture 模式仍缺数据
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+
+ succeeded in 292ms:
+
+      --exact
+          Perform an exact sync, removing extraneous packages
+      --no-sync
+      --locked
+          Assert that the `uv.lock` will remain unchanged [env: UV_LOCKED=]
+      --offline
+          Disable network access [env: UV_OFFLINE=]
+
+
+
+ succeeded in 498ms:
+Usage: claude plugin marketplace add [options] <source>
+
+Add a marketplace from a URL, path, or GitHub repo
+
+Options:
+  --claudeai           Add the marketplace of this name that claude.ai hosts for
+                       you, by its listed name or its local name (see: claude
+                       plugin marketplace list)
+  -h, --help           Display help for command
+  --json               Print one machine-readable result line as the last line
+                       on stdout (same exit codes)
+  --scope <scope>      Where to declare the marketplace: user (default),
+                       project, or local
+  --sparse <paths...>  Limit checkout to specific directories via git
+                       sparse-checkout (for monorepos). Example: --sparse
+                       .claude-plugin plugins
+Usage: claude plugin install|i [options] <plugin>
+
+Install a plugin from available marketplaces (use plugin@marketplace for
+specific marketplace)
+
+Options:
+  --accept-command <sha256>  Accept the marketplace-declared command (a
+                             command-source install, or the headersHelper that
+                             fetches the archive) whose sha256 a previous --json
+                             run reported as shownCommand.sha256; counts as -y
+                             for exactly that command, for that plugin and
+                             marketplace catalog, and nothing else. If either
+                             changed (a refresh that moved the catalog counts),
+                             the run refuses and reports the command again, to
+                             be shown to a person again
+  --config <key=value>       Set a userConfig option declared in the plugin's
+                             manifest, or a bundled .mcpb server's own
+                             user_config field as <server>.<key>=<value> (a bare
+                             key works when only one bundled server declares
+                             it). Repeatable. Values are validated against the
+                             schema and stored via the same path as the
+                             interactive /plugin configure flow.
+  -h, --help                 Display help for command
+  --json                     Print one machine-readable result line on stdout
+                             instead of the human message (same exit codes; a
+                             marketplace-declared command is still shown and
+                             must be confirmed — pass -y when not interactive)
+  --marketplace <source>     Install <plugin> (its bare name) from the
+                             marketplace at this source: owner/repo, a git or
+                             https URL, or a path. A marketplace not added yet
+                             is added first, in user settings, under the same
+                             checks as 'plugin marketplace add'
+  -s, --scope <scope>        Installation scope: user, project, or local
+                             (default: "user")
+  -y, --yes                  Accept the displayed marketplace-declared command
+                             without the confirmation prompt — a plugin
+                             installed by running a command, or one whose
+                             archive is fetched through a headersHelper command
+                             (required when stdin or stdout is not a TTY)
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command 'codex.cmd plugin marketplace add --help' in D:\workplace\金融助手插件
+ succeeded in 219ms:
+Add a local or Git marketplace to the configured marketplace sources
+
+Usage: codex plugin marketplace add [OPTIONS] <SOURCE>
+
+Arguments:
+  <SOURCE>
+          Marketplace source: a local path, owner/repo[@ref], HTTPS Git URL, or SSH Git URL
+
+Options:
+  -c, --config <key=value>
+          Override a configuration value that would otherwise be loaded from `~/.codex/config.toml`.
+          Use a dotted path (`foo.bar.baz`) to override nested values. The `value` portion is parsed
+          as TOML. If it fails to parse as TOML, the raw string is used as a literal.
+          
+          Examples: - `-c model="o3"` - `-c 'sandbox_permissions=["disk-full-read-access"]'` - `-c
+          shell_environment_policy.inherit=all`
+
+      --ref <REF>
+          Git ref to fetch for Git marketplace sources
+
+      --enable <FEATURE>
+          Enable a feature (repeatable). Equivalent to `-c features.<name>=true`
+
+      --sparse <PATH>
+          Sparse checkout path for Git marketplace sources. Can be repeated
+
+      --disable <FEATURE>
+          Disable a feature (repeatable). Equivalent to `-c features.<name>=false`
+
+      --json
+          Output add result as JSON
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Examples:
+  codex plugin marketplace add ./path/to/marketplace
+  codex plugin marketplace add owner/repo --ref main
+  codex plugin marketplace add https://github.com/owner/repo --sparse plugins/foo
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -m 15 'fixture|\\.json|\\.lock|gateway|exclude|build' .gitignore gateway/yanzhi_gateway/adapters/fixture.py gateway/pyproject.toml
+rg --files --hidden -g AGENTS.md -g '"'!reviews/.round3-uv-cache/**'"' -g '"'!**/.pytest_cache/**'"' -g '"'!**/.git/**'"' README.md reviews .codex-plugin .claude-plugin gateway commands" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "@'
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+
+root = Path.cwd()
+readme = (root / \"README.md\").read_text(encoding=\"utf-8\")
+manifest = json.loads((root / \".codex-plugin/plugin.json\").read_text(encoding=\"utf-8\"))
+market = json.loads((root / \".claude-plugin/marketplace.json\").read_text(encoding=\"utf-8\"))
+assert manifest[\"mcpServers\"] == \"./.codex-plugin/mcp.json\"
+for config, variable in [(root / manifest[\"mcpServers\"], \"PLUGIN_ROOT\"), (root / \".mcp.json\", \"CLAUDE_PLUGIN_ROOT\")]:
+    service = json.loads(config.read_text(encoding=\"utf-8\"))[\"mcpServers\"]
+    assert list(service) == [\"yanzhi-data\"]
+    server = service[\"yanzhi-data\"]
+    assert server[\"command\"] == \"uv\"
+    assert server[\"args\"] == [\"run\", \"--locked\", \"--project\", f\""'${{{variable}}}/gateway", "--extra", "akshare", "yanzhi-gateway"]
+assert market["name"] == "yanzhi" and market["plugins"][0]["name"] == "yanzhi"
+assert (root / market["plugins"][0]["source"] / ".codex-plugin/plugin.json").is_file()
+for command in ["stock", "report"]:
+    assert "$ARGUMENTS" in (root / f"commands/{command}.md").read_text(encoding="utf-8")
+relative_fixture = Path("yanzhi_gateway/fixtures/600519.json")
+fixture = root / "gateway" / relative_fixture
+prior = root / "reviews/.round3-uv-cache/isolated site-packages" / relative_fixture
+assert hashlib.sha256(fixture.read_bytes()).digest() == hashlib.sha256(prior.read_bytes()).digest()
+assert json.loads(fixture.read_text(encoding="utf-8"))
+bash = r"D:'"\\tool\\Git\\usr\\bin\\bash.exe\"
+blocks = re.findall(r\""'^```bash'"\\n(.*?)"'^```", readme.split("### 依赖",1)[0], re.M | re.S)
+assert len(blocks) == 2
+mock = '"'PWD=\"/d/tmp/folder with spaces\"\\nclaude() { printf \"%s\\n\" \""'$#:$1|$2|$3|$4"; }'"\\ncodex() { printf \"%s\\n\" \""'$#:$1|$2|$3|$4"; }'"\\n'
+expected = [[\"4:plugin|marketplace|add|/d/tmp/folder with spaces\", \"3:plugin|install|yanzhi@yanzhi|\"], [\"4:plugin|marketplace|add|/d/tmp/folder with spaces\"]]
+for block, args in zip(blocks, expected, strict=True):
+    proc = subprocess.run([bash, \"--noprofile\", \"--norc\", \"-s\"], input=mock+block, text=True, encoding=\"utf-8\", capture_output=True, check=True)
+    assert proc.stdout.splitlines() == args, repr(proc.stdout)
+print(\"清单、命令模板、fixture 与第三轮副本、Bash 安装命令参数，均通过离线检查。\")
+'@ | python -X utf8 -B -" in D:\workplace\金融助手插件
+ exited 1 in 161ms:
+gateway/pyproject.toml:2:name = "yanzhi-gateway"
+gateway/pyproject.toml:4:description = "Single data gateway for the YanZhi A-share research plugin"
+gateway/pyproject.toml:17:yanzhi-gateway = "yanzhi_gateway.server:main"
+gateway/pyproject.toml:18:yanzhi-report = "yanzhi_gateway.report:main"
+gateway/pyproject.toml:20:[build-system]
+gateway/pyproject.toml:22:build-backend = "hatchling.build"
+gateway/pyproject.toml:24:[tool.hatch.build.targets.wheel]
+gateway/pyproject.toml:25:packages = ["yanzhi_gateway"]
+gateway/yanzhi_gateway/adapters/fixture.py:11:FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures"
+gateway/yanzhi_gateway/adapters/fixture.py:16:    name = "fixture"
+gateway/yanzhi_gateway/adapters/fixture.py:18:    def __init__(self, fixture_dir: str | Path | None = None) -> None:
+gateway/yanzhi_gateway/adapters/fixture.py:19:        self.dir = Path(fixture_dir) if fixture_dir else FIXTURE_DIR
+gateway/yanzhi_gateway/adapters/fixture.py:23:        path = self.dir / f"{code}.json"
+gateway/yanzhi_gateway/adapters/fixture.py:25:            raise AdapterError(f"no fixture for {code}: {path}")
+gateway/yanzhi_gateway/adapters/fixture.py:28:            raise AdapterError(f"fixture {symbol} has no '{kind}' section")
+gateway/yanzhi_gateway/adapters/fixture.py:35:            source="fixture",
+gateway/yanzhi_gateway/adapters/fixture.py:36:            endpoint="fixture/quote",
+gateway/yanzhi_gateway/adapters/fixture.py:45:            data=data, source="fixture", endpoint="fixture/profile", as_of=as_of
+gateway/yanzhi_gateway/adapters/fixture.py:67:            source="fixture",
+gateway/yanzhi_gateway/adapters/fixture.py:68:            endpoint="fixture/financials",
+rg: gateway\.pytest_cache: 拒绝访问。 (os error 5)
+README.md
+
+ exited 1 in 205ms:
+Traceback (most recent call last):
+  File "<stdin>", line 29, in <module>
+AssertionError
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "@'
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+
+root = Path.cwd()
+readme = (root / \"README.md\").read_text(encoding=\"utf-8\")
+manifest = json.loads((root / \".codex-plugin/plugin.json\").read_text(encoding=\"utf-8\"))
+market = json.loads((root / \".claude-plugin/marketplace.json\").read_text(encoding=\"utf-8\"))
+assert manifest[\"mcpServers\"] == \"./.codex-plugin/mcp.json\"
+for config, variable in [(root / manifest[\"mcpServers\"], \"PLUGIN_ROOT\"), (root / \".mcp.json\", \"CLAUDE_PLUGIN_ROOT\")]:
+    service = json.loads(config.read_text(encoding=\"utf-8\"))[\"mcpServers\"]
+    assert list(service) == [\"yanzhi-data\"]
+    server = service[\"yanzhi-data\"]
+    project_path = \""'${" + variable + "}/gateway"
+    assert server["command"] == "uv"
+    assert server["args"] == ["run", "--locked", "--project", project_path, "--extra", "akshare", "yanzhi-gateway"]
+assert market["name"] == "yanzhi" and market["plugins"][0]["name"] == "yanzhi"
+assert (root / market["plugins"][0]["source"] / ".codex-plugin/plugin.json").is_file()
+for command in ["stock", "report"]:
+    assert "$ARGUMENTS" in (root / f"commands/{command}.md").read_text(encoding="utf-8")
+relative_fixture = Path("yanzhi_gateway/fixtures/600519.json")
+fixture = root / "gateway" / relative_fixture
+prior = root / "reviews/.round3-uv-cache/isolated site-packages" / relative_fixture
+assert hashlib.sha256(fixture.read_bytes()).digest() == hashlib.sha256(prior.read_bytes()).digest()
+assert json.loads(fixture.read_text(encoding="utf-8"))
+bash = r"D:'"\\tool\\Git\\usr\\bin\\bash.exe\"
+fence = chr(96) * 3
+blocks = re.findall(r\""'^" + fence + r"bash'"\\n(.*?)"'^" + fence, readme, re.M | re.S)[:2]
+assert len(blocks) == 2
+assert "/plugins" in blocks[1]
+mock = r'"'''PWD=\"/d/tmp/folder with spaces\"
+claude() { printf '%s\\n' \""'$#:$1|$2|$3|$4"; }
+codex() { printf '"'%s\\n' \""'$#:$1|$2|$3|$4"; }
+'"'''
+expected = [[\"4:plugin|marketplace|add|/d/tmp/folder with spaces\", \"3:plugin|install|yanzhi@yanzhi|\"], [\"4:plugin|marketplace|add|/d/tmp/folder with spaces\"]]
+for block, args in zip(blocks, expected, strict=True):
+    proc = subprocess.run([bash, \"--noprofile\", \"--norc\", \"-s\"], input=mock+block, text=True, encoding=\"utf-8\", capture_output=True, check=True)
+    assert proc.stdout.splitlines() == args, repr(proc.stdout)
+print(\"PASS manifest bindings, command placeholders, fixture checksum, Bash command arguments\")
+'@ | python -X utf8 -B -" in D:\workplace\金融助手插件
+ succeeded in 215ms:
+PASS manifest bindings, command placeholders, fixture checksum, Bash command arguments
+
+apply patch
+patch: completed
+D:\workplace\金融助手插件\reviews\round4-packaging.md
+diff --git a/reviews/round4-packaging.md b/reviews/round4-packaging.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a63f1e15f9495afd24fdbce1e8186ac1c93b6690
+--- /dev/null
++++ b/reviews/round4-packaging.md
+@@ -0,0 +1,10 @@
++# 研值 YanZhi 第四轮打包复核
++
++**（1）未发现仍有证据支持的 P0。** 本轮离线核对，未安装插件或依赖。
++
++- **（2）Codex `mcpServers` 绑定成立。** 清单显式指向 `./.codex-plugin/mcp.json`，目标配置声明一个 `yanzhi-data`。第三轮 `plugin/read` 已验证显式绑定的优先级。[清单](../.codex-plugin/plugin.json#L17) · [第三轮证据](round3-packaging.md#L9)
++- **`${PLUGIN_ROOT}` 配置成立。** Codex 的 `${PLUGIN_ROOT}/gateway` 与 Claude 的 `${CLAUDE_PLUGIN_ROOT}/gateway` 各自作为单个 `--project` 参数。Codex 安装后的变量展开与 MCP 握手未实测。[Codex MCP](../.codex-plugin/mcp.json#L8) · [Claude MCP](../.mcp.json#L8)
++- **fixture 入包配置成立。** `600519.json` 位于 Hatchling 选定的 `yanzhi_gateway` 包内，适配器按包内路径读取。本轮核对样本与第三轮通过验证的独立包副本一致，未检验实际 wheel 归档。[构建配置](../gateway/pyproject.toml#L24) · [样本](../gateway/yanzhi_gateway/fixtures/600519.json) · [加载路径](../gateway/yanzhi_gateway/adapters/fixture.py#L11)
++- **`$ARGUMENTS` 成立。** Claude 两条快捷命令都读取 `$ARGUMENTS`，取首个证券代码并保留用户显式提供的市场标识。[速览命令](../commands/stock.md#L6) · [报告命令](../commands/report.md#L6)
++- **README 本地安装命令的语法成立。** 两端 CLI 帮助均接受本地路径。Bash 通过带空格路径的参数检查，Claude PowerShell 写法也传入单个路径，`yanzhi@yanzhi` 与清单匹配。Codex 的 `/plugins` 安装流程未实测。[安装说明](../README.md#L28) · [marketplace](../.claude-plugin/marketplace.json#L2)
++- **`uv --locked` 在两端 MCP 启动与 README 依赖同步中成立。** `uv lock --project gateway --check --offline --no-python-downloads` 通过。README 的离线演示和首次自检仍以未加 `--locked` 的 `uv run --extra akshare` 启动，环境未预热时可能尝试联网同步。[Codex MCP](../.codex-plugin/mcp.json#L6) · [Claude MCP](../.mcp.json#L6) · [锁定同步](../README.md#L64) · [离线演示](../README.md#L91) · [首次自检](../README.md#L167)
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "@'
+import re
+from pathlib import Path
+
+review = Path(\"reviews/round4-packaging.md\")
+content = review.read_text(encoding=\"utf-8\")
+assert len(content.splitlines()) == 10
+assert content.count(\"\\n- **\") == 6
+for target in re.findall(r\"\\]\\((["'^)]+)'"\\)\", content):
+    name, _, line = target.partition(\"#L\")
+    path = review.parent / name
+    assert path.is_file(), target
+    if line:
+        assert 1 <= int(line) <= len(path.read_text(encoding=\"utf-8\").splitlines()), target
+print(\"Verified 10 lines, six checks, and all local references.\")
+'@ | python -X utf8 -B -" in D:\workplace\金融助手插件
+ succeeded in 148ms:
+Verified 10 lines, six checks, and all local references.
+
+codex
+（1）本轮打包复核未发现 P0。
+
+（2）Codex `mcpServers` 绑定、`${PLUGIN_ROOT}` 配置、Claude `$ARGUMENTS` 和 README 本地安装语法均成立。Codex 安装、变量展开及 MCP 握手未实测。fixture 入包配置成立，实际 wheel 未检验。两端 MCP 启动和 README 依赖同步均使用 `--locked`，离线锁检通过。README 的演示和自检命令仍缺 `--locked`，未预热时可能联网同步。
+
+[第四轮复核记录](D:/workplace/金融助手插件/reviews/round4-packaging.md)
+tokens used
+101,783
+（1）本轮打包复核未发现 P0。
+
+（2）Codex `mcpServers` 绑定、`${PLUGIN_ROOT}` 配置、Claude `$ARGUMENTS` 和 README 本地安装语法均成立。Codex 安装、变量展开及 MCP 握手未实测。fixture 入包配置成立，实际 wheel 未检验。两端 MCP 启动和 README 依赖同步均使用 `--locked`，离线锁检通过。README 的演示和自检命令仍缺 `--locked`，未预热时可能联网同步。
+
+[第四轮复核记录](D:/workplace/金融助手插件/reviews/round4-packaging.md)

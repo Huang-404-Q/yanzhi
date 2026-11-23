@@ -1,0 +1,3 @@
+- **P1｜命令丢弃交易所后会换标的。** 输入 `/yanzhi:catalysts SH000001`，按命令的六位参数提取会传入 `000001`，取数与清单校验均解析为 `000001.SZ`。保留 `SH000001` 时解析器会拒绝市场不一致的请求。见 `commands/catalysts.md:3–12`、`gateway/yanzhi_gateway/utils.py:46–49,66–86`、`gateway/yanzhi_gateway/server.py:329–335,682–693`。
+- **P1｜无代码的公告被标为身份已验证。** 对 `600519` 合成两条有标题和日期的回包，代码分别为 `600519` 和空值，第二条来自另一发行人。校验时 `dropna()` 忽略第二条，输出时却收录两条，回包仍标记 `identity_verified=true`，Skill 的具名限制不会触发。见 `gateway/yanzhi_gateway/adapters/announcement_adapter.py:36–64`、`gateway/yanzhi_gateway/adapters/base.py:24`、`gateway/yanzhi_gateway/server.py:182–185`、`skills/catalyst-radar/SKILL.md:21`。
+- **P1｜限售股上市流通和现金分红被漏计。** 合成两条标题「关于首次公开发行部分限售股上市流通的公告」「关于年度现金股利派发的公告」。两条均未命中关键词，按模板会得到「事件 0、资本 0、未分类 2」，漏计用户要查的解禁和分红公告。见 `skills/catalyst-radar/SKILL.md:14–19,41–49`。

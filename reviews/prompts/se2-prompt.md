@@ -1,0 +1,1 @@
+财报解读第二轮确认（prompt）。读 reviews/skill-earnings-r1-prompt.md 与当前 skills/earnings-review/SKILL.md、commands/earnings.md、README、stock-snapshot description。逐条判断首轮 P1 是否修复（FIXED/PARTIAL/STILL），只报仍有实际影响的 P0/P1。写入 reviews/skill-earnings-r2-prompt.md，stdout ≤8 行。10 分钟，不联网。

@@ -1,0 +1,16 @@
+# 第三轮金融数据复核
+
+以[第二轮报告](round2-data.md)为基线逐条评定。47 个现有测试离线通过，另用受控回包复现下列问题，并只读检查了已有的 `.yanzhi/r3-live2.db`。全程未做联网探测。正文只列仍有实际影响的 P0/P1。
+
+## P0
+
+- **P0-1 · PARTIAL｜财报仍可把身份未验证的行归给请求标的。** 东财要求 `SECUCODE` 列存在，但检查前用 `dropna()` 排除了缺身份的行，提取指标时又保留这些行。离线将正确代码的半年报和 `SECUCODE=None` 的三季报混合，后者 EPS 99 被发布为 `600519` 的最新 EPS。新浪 SDK 只返回日期和指标表，网关直接填入请求代码，既能用作财报回退，也能为主源生成双源证据。Tushare `fina_indicator` 同样忽略空代码，`income` 和 `daily_basic` 在整列代码缺失时仍接受数据。 [东财适配器](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L145) · [新浪适配器](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L146) · [本机新浪解析器](../.venv/Lib/site-packages/akshare/stock/issue/stock_finance_sina.py#L282) · [Tushare 行情](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L71) · [Tushare 财报](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L165)
+
+## P1
+
+- **P1-4 · PARTIAL｜财报同口径门槛仍不完整，新浪回退分支丢值。** 比较器已要求两侧 `definition` 非空且逐字相等，但相同定义下，元与分、累计与单季仍可把相同数字判为 `ok`。新浪 `eps_diluted` 和 `roe_simple` 虽有独立 ID 与标签，代码却用 ID 找 DataFrame 列、用展示标签取值。离线传入 `摊薄每股收益(元)=4` 和 `净资产收益率(%)=19`，两个指标均未输出。 [财报比较器](../gateway/yanzhi_gateway/crosscheck.py#L208) · [新浪字段映射](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L39) · [新浪回退分支](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L202)
+- **P1-5 · PARTIAL｜报告期可被非法日期或旧版本占用。** 三源已按期去重、倒序截取，报告已区分累计和期末。东财仍仅验日期形状，`2026-13-30` 进入最近期并排第一。离线把同一期较早披露的 EPS 2.1 放在数值为 2.5 的较晚版本之前，保留下来的仍是 2.1。Tushare 直接按原始 `end_date` 排序并给出累计标记，`20261330` 同样排第一。新浪 SDK 的全列 `dropna()` 会在网关筛选指标前丢弃含任意空列的整期记录。 [东财报告期](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L153) · [Tushare 报告期](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L173) · [新浪 SDK 缺值处理](../.venv/Lib/site-packages/akshare/stock/issue/stock_finance_sina.py#L324) · [报告累计说明](../gateway/yanzhi_gateway/report.py#L558)
+- **P1-6 · PARTIAL｜行情时点未知仍计入已核对。** 东财把抓取日填为行情 `as_of`。用同日纯日期与盘中时间比较相同现价，结果为 `partial`、`checked=["price"]`，HTML 显示绿色「价格已核对」。两侧时点均为空时，相同现价可直接得 `ok`。多源遇到带有这种结果的副源会停止尝试，收盘与盘中混用时仍可把成交量、成交额计入核对。 [东财时间](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L77) · [行情比较器](../gateway/yanzhi_gateway/crosscheck.py#L140) · [多源筛选](../gateway/yanzhi_gateway/adapters/multi.py#L14) · [报告价格标记](../gateway/yanzhi_gateway/report.py#L421)
+- **P1-7 · STILL BROKEN｜五分钟窗口内正常成交可触发供应商冲突。** 两份有效盘中报价相隔 30 秒、成交量从 1,000 股增至 1,020 股，离线复现 `conflict`。窗口内成交量、成交额等累计字段共用固定相对阈值，时差内的新成交会被计为两源分歧。 [行情字段阈值](../gateway/yanzhi_gateway/crosscheck.py#L14) · [时差和冲突判定](../gateway/yanzhi_gateway/crosscheck.py#L140)
+- **P1-8 · PARTIAL｜停牌状态与 Tushare 无效价仍可漏过。** 东财、腾讯、新浪已拒绝非正现价和高低倒置。新浪忽略末尾状态字段，离线将状态设为 `03`、成交量和成交额设为零、现价保留为旧的正数 1450，适配器仍返回 `intraday`。Tushare 的可选行情路径直接返回日线数值，离线输入 `close=-1, high=1, low=2` 仍输出 `close` 报价。 [东财行情](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L48) · [腾讯行情](../gateway/yanzhi_gateway/adapters/tencent_adapter.py#L79) · [新浪行情](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L91) · [Tushare 行情](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L64)
+- **P1-10 · PARTIAL｜腾讯 MCP 字段仍把未知口径命名为动态 PE。** HTML 已显示「口径待确认」，双源也排除了该字段。腾讯实盘落盘记录仍同时输出 `pe_dynamic` 和 `pe_kind="unknown"`，MCP 客户端按字段名读取时会把这项数值直接当作动态市盈率。 [腾讯字段](../gateway/yanzhi_gateway/adapters/tencent_adapter.py#L97) · [MCP 数据透传](../gateway/yanzhi_gateway/server.py#L100) · [报告 PE 标签](../gateway/yanzhi_gateway/report.py#L472)

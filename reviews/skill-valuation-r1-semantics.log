@@ -1,0 +1,3335 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: D:\workplace\金融助手插件
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a2079a-5f9b-7e90-a6bc-c1efdd4cc999
+--------
+user
+估值 skill 第一轮审查（semantics）。只读，唯一可写 reviews/skill-valuation-r1-semantics.md。审查 skills/valuation/SKILL.md、commands/valuation.md、server.get_valuation、fixture 与 tests。重点：静态 PE/PB 公式与年报口径、负利润/缺失处理、单位与四舍五入、输入校验状态、演示/降级/身份、是否越界给估值结论、manifest 与复现。按 TRUST-PYRAMID 的 P0/P1/P2 定义；只报可复现的 P0/P1。stdout ≤10 行，10 分钟，不联网。
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+codex
+我会在本地核对估值 skill、命令、服务实现和测试，按 TRUST-PYRAMID 分级，只把可复现的 P0/P1 写入指定报告。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command 'git status --short --untracked-files=normal' in D:\workplace\金融助手插件
+ exited 1 in 572ms:
+fatal: not a git repository (or any of the parent directories): .git
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg --files --hidden -g '"'!**/.git/**'"' -g '"'!**/node_modules/**'"' | rg -i 'valuation|trust.pyramid|manifest|("'^|['"\\\\/])agents\\.md"'$|(''^|['"\\\\/])server\\.(py|ts|js)"'$'"'" in D:\workplace\金融助手插件
+ exited 1 in 367ms:
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+skills\valuation\SKILL.md
+commands\valuation.md
+reviews\.r6-math-final-test-527740be5af8417e946d402487f4a6a1\test_manifest_reports_run_cons0\cache.db
+reviews\.r7-compliance-test-80e87b36836c46e49c8d40f12aede61a\test_valuation_and_risk_are_de0\cache.db
+reviews\.r6-math-final-test-527740be5af8417e946d402487f4a6a1\test_manifest_accepts_prefixed0\cache.db
+reviews\.r6-math-pytest-db46ce89bc5b4e4ea5bd58d19291f8a3\test_run_scoped_manifest_isola0\cache.db
+reviews\.r6-math-final-test-527740be5af8417e946d402487f4a6a1\test_run_scoped_manifest_isola0\cache.db
+reviews\.r7-compliance-test-80e87b36836c46e49c8d40f12aede61a\test_run_scoped_manifest_isola0\cache.db
+reviews\.r6-math-pytest-db46ce89bc5b4e4ea5bd58d19291f8a3\test_manifest_reports_run_cons0\cache.db
+reviews\.r5-compliance-8197b677e98a48808798ecfa68b21408\test_run_scoped_manifest_isola0\cache.db
+reviews\.r7-compliance-test-80e87b36836c46e49c8d40f12aede61a\test_manifest_reports_run_cons0\cache.db
+reviews\.r6-math-pytest-db46ce89bc5b4e4ea5bd58d19291f8a3\test_manifest_accepts_prefixed0\cache.db
+reviews\.r4-compliance-tests-e55f866a502144ac96e47009a69a07de\test_manifest_reports_run_cons0\cache.db
+reviews\.r7-compliance-test-80e87b36836c46e49c8d40f12aede61a\test_manifest_accepts_prefixed0\cache.db
+reviews\.r4-compliance-tests-e55f866a502144ac96e47009a69a07de\test_manifest_accepts_prefixed0\cache.db
+reviews\.r7-ux-suite-43a9341e-bcb6-44d1-a489-3081ef6001a6\test_run_scoped_manifest_isola0\cache.db
+reviews\.r5-compliance-8197b677e98a48808798ecfa68b21408\test_manifest_reports_run_cons0\cache.db
+reviews\.r7-ux-suite-43a9341e-bcb6-44d1-a489-3081ef6001a6\test_manifest_reports_run_cons0\cache.db
+reviews\TRUST-PYRAMID.md
+reviews\skill-valuation-r1-ux.log
+reviews\skill-valuation-r1-trust.log
+reviews\skill-valuation-r1-semantics.log
+reviews\skill-valuation-r1-prompt.log
+reviews\skill-valuation-r1-math.log
+reviews\skill-valuation-r1-integration.log
+reviews\skill-valuation-r1-fail.log
+reviews\skill-valuation-r1-compliance.log
+reviews\.r5-compliance-8197b677e98a48808798ecfa68b21408\test_manifest_accepts_prefixed0\cache.db
+reviews\.r7-ux-suite-43a9341e-bcb6-44d1-a489-3081ef6001a6\test_manifest_accepts_prefixed0\cache.db
+.yanzhi\earnings-r5-fail-pytest-db23830d63394766b853b3517b11a111\test_manifest_reports_run_cons0\cache.db
+.yanzhi\earnings-r5-fail-pytest-db23830d63394766b853b3517b11a111\test_run_scoped_manifest_isola0\cache.db
+.yanzhi\earnings-r5-fail-pytest-db23830d63394766b853b3517b11a111\test_manifest_accepts_prefixed0\cache.db
+.yanzhi\earnings-r4-trust-8594c462c28641898cdbfb5e98fb4947\pytest\test_manifest_reports_run_cons0\cache.db
+.yanzhi\earnings-r4-trust-8594c462c28641898cdbfb5e98fb4947\pytest\test_manifest_accepts_prefixed0\cache.db
+.yanzhi\r7-integration-98f98f7f-56f4-47f3-b4bb-e91ec37f47b7\test_manifest_accepts_prefixed0\cache.db
+.yanzhi\r6-integration-tests-c26465fd-bd11-410d-84a1-ae1c7acde5bf\test_manifest_accepts_prefixed0\cache.db
+.yanzhi\r7-integration-98f98f7f-56f4-47f3-b4bb-e91ec37f47b7\test_manifest_reports_run_cons0\cache.db
+.yanzhi\r7-integration-98f98f7f-56f4-47f3-b4bb-e91ec37f47b7\test_run_scoped_manifest_isola0\cache.db
+.yanzhi\r6-integration-tests-c26465fd-bd11-410d-84a1-ae1c7acde5bf\test_run_scoped_manifest_isola0\cache.db
+.yanzhi\r7-fail-pytest-c8d5d953d455441f8dc15037ca24dced\test_run_scoped_manifest_isola0\cache.db
+.yanzhi\r6-integration-tests-c26465fd-bd11-410d-84a1-ae1c7acde5bf\test_manifest_reports_run_cons0\cache.db
+.yanzhi\r7-fail-pytest-c8d5d953d455441f8dc15037ca24dced\test_manifest_reports_run_cons0\cache.db
+.yanzhi\r7-fail-pytest-c8d5d953d455441f8dc15037ca24dced\test_manifest_accepts_prefixed0\cache.db
+.yanzhi\r7-semantics-suite-d79acf30dadd494daaa725bee8031c2e\pytest\test_run_scoped_manifest_isola0\cache.db
+.yanzhi\r7-semantics-suite-d79acf30dadd494daaa725bee8031c2e\pytest\test_manifest_reports_run_cons0\cache.db
+.yanzhi\r7-semantics-suite-d79acf30dadd494daaa725bee8031c2e\pytest\test_manifest_accepts_prefixed0\cache.db
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\__init__.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_zh_vote_baidu.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_zh_valuation_baidu.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_value_em.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_us_valuation_baidu.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_ttm_lyr.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_market_legu.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_hk_valuation_baidu.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_gxl_lg.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_ebs_lg.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_congestion_lg.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_buffett_index_lg.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_a_pe_and_pb.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_a_indicator.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_a_high_low.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_a_below_net_asset_statistics.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__pycache__\stock_all_pb.cpython-313.pyc
+.venv\Lib\site-packages\akshare\stock\valuation\__init__.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_zh_vote_baidu.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_zh_valuation_baidu.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_value_em.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_us_valuation_baidu.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_ttm_lyr.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_market_legu.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_hk_valuation_baidu.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_gxl_lg.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_ebs_lg.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_congestion_lg.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_buffett_index_lg.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_a_pe_and_pb.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_a_indicator.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_a_high_low.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_a_below_net_asset_statistics.py
+.venv\Lib\site-packages\akshare\stock\valuation\stock_all_pb.py
+.venv\Lib\site-packages\openpyxl\packaging\manifest.py
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command 'Get-ChildItem -Force -Name' in D:\workplace\金融助手插件
+ succeeded in 100ms:
+.claude-plugin
+.codex-plugin
+.venv
+.yanzhi
+commands
+gateway
+reports
+research
+reviews
+skills
+.gitignore
+.mcp.json
+LICENSE
+plugin.json
+README.md
+金融助手插件-调研与规划-v1.md
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command 'Get-ChildItem -LiteralPath reviews -File | Where-Object {$_.Name -like '"'*semantics.md' -or "'$_.Name -like '"'*valuation*' -or "'$_.Name -like '"'*TRUST*'} | Select-Object Name,Length; Get-ChildItem -LiteralPath . -Filter AGENTS.md -Force" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$paths=@('"'reviews/TRUST-PYRAMID.md','skills/valuation/SKILL.md','commands/valuation.md'); foreach("'$path in $paths){ Write-Output $path; $n=0; Get-Content -Encoding utf8 -LiteralPath $path | ForEach-Object { '"'{0,4} {1}' -f (++"'$n),$_ } }' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg --files gateway -g '"'!**/.pytest_cache/**'"' -g '"'!**/__pycache__/**'"' -g '"'!**/*.db'"'; rg -n 'get_valuation|valuation_snapshot|static_pe|static_pb' gateway -g '"'!**/.pytest_cache/**'"' -g '"'!**/__pycache__/**'"'" in D:\workplace\金融助手插件
+ succeeded in 239ms:
+
+Name                               Length
+----                               ------
+skill-earnings-r1-semantics.md       5371
+skill-earnings-r1-trust.log        110511
+skill-earnings-r1-trust.md           5181
+skill-earnings-r2-semantics.md       5267
+skill-earnings-r2-trust.log        182805
+skill-earnings-r2-trust.md           4856
+skill-earnings-r3-semantics.md       7696
+skill-earnings-r3-trust.log        308975
+skill-earnings-r3-trust.md           7314
+skill-earnings-r4-semantics.md       4389
+skill-earnings-r4-trust.log        763347
+skill-earnings-r4-trust.md           4688
+skill-earnings-r5-semantics.md       4636
+skill-earnings-r5-trust.log        285700
+skill-earnings-r5-trust.md           3541
+skill-earnings-r6-semantics.md       5285
+skill-earnings-r6-trust.log        340620
+skill-earnings-r6-trust.md           4601
+skill-earnings-r7-trust.log        292683
+skill-valuation-r1-compliance.log       0
+skill-valuation-r1-fail.log             0
+skill-valuation-r1-integration.log      0
+skill-valuation-r1-math.log             0
+skill-valuation-r1-prompt.log           0
+skill-valuation-r1-semantics.log        0
+skill-valuation-r1-trust.log            0
+skill-valuation-r1-ux.log               0
+TRUST-PYRAMID.md                     2728
+
+
+
+ succeeded in 265ms:
+reviews/TRUST-PYRAMID.md
+   1 # 可信金字塔（Trust Pyramid）
+   2 
+   3 每个能力按三层验收，任何一层失守都不算完成。
+   4 
+   5 ## L1 数据层：先证明“这是谁的数、什么单位、什么期间”
+   6 
+   7 - 证券身份：显式交易所 + 回包代码/市场校验；身份不可验证的数据不计入证据。
+   8 - 单位与期间：手→股、万元→元、亿元→元；累计 vs 单季 vs 期末。
+   9 - 口径：指标 ID + definition；口径不同直接跳过，不比较。
+  10 
+  11 ## L2 证据层：再证明“这次到底核对了什么”
+  12 
+  13 - 每个返回值带来源、接口、数据时间、字段映射、`content_hash`。
+  14 - 交叉校验：`ok / partial / conflict / time_mismatch / as_of_mismatch / unavailable / no_overlap`。
+  15 - 降级与过期：`degraded_reason`、`cache_state`、过期年龄上限。
+  16 - 双摘要：`data_digest`（可复现数据）+ `evidence_digest`（本次证据，非跨时稳定）。
+  17 
+  18 ## L3 交付层：最后证明“用户看到的东西没有越界”
+  19 
+  20 - Skill 硬规则：数字只来自工具、公式写明、缺失写“无法计算”、不构成投资建议。
+  21 - 输出模板：同比/单季/口径/覆盖范围/免责声明齐全。
+  22 - 演示与降级分开标注；冲突必须列双方来源、时点、值与容差。
+  23 
+  24 ## P0 / P1 / P2 定义（用于收敛）
+  25 
+  26 - **P0**：无需特殊前提即可造成大范围静默错报、不可逆动作或安全/合规事故。
+  27 - **P1**：可用合成回包或实际调用**复现**的错误数字、错误结论、错误归属、丢失关键警示，或破坏主流程（取数/派生/报告）。
+  28 - **P2**：风格、排版偏好、措辞优化、未实测的宿主行为、需要额外产品决策的增强项。P2 记录但不阻塞。
+  29 
+  30 ## 审查协议（n = 8）
+  31 
+  32 每个 skill 独立执行：
+  33 
+  34 1. 实现 + 离线测试。
+  35 2. 一轮 **8 个独立审查进程**（Codex CLI，干净上下文，只读）：计算、口径、可信度、提示词稳健性、UX、故障路径、合规、集成。
+  36 3. 修复所有 P0 与高影响 P1。
+  37 4. 再跑一轮 8 人确认；**整轮 0 P0 且 0 P1** 才进入下一个 skill。P2 可以记录并说明不修原因。
+  38 5. 报告与残余 P2 写入 `reviews/skill-<name>-r*.md` 与 `reviews/FIXES.md`。
+  39 6. 若确认轮仍有 P1，继续修复并再跑一轮，直到满足第 4 条。
+  40 
+  41 ## Skill 状态
+  42 
+  43 | # | Skill | 状态 | 审查记录 |
+  44 |---|---|---|---|
+  45 | 1 | stock-snapshot 公司速览 | 已完成（7 轮 × 8） | `round1..7-*.md` |
+  46 | 2 | earnings-review 财报解读 | 审查中 | `skill-earnings-r*.md` |
+  47 | 3 | valuation 估值 | 待开始 | — |
+  48 | 4 | catalyst-radar 事件雷达 | 待开始 | — |
+  49 | 5 | portfolio-review 持仓复盘 | 待开始 | — |
+  50 | 6 | risk-scan 风险扫描 | 待开始 | — |
+skills/valuation/SKILL.md
+   1 ---
+   2 name: valuation
+   3 description: 用已披露财报与当前市值推导 A 股的静态 PE、PB 和盈利收益率，并公开公式与输入。当用户问「估值多少倍」「PE/PB 是多少」「按去年利润算贵不贵（只看倍数，不给结论）」时使用；不做目标价或买卖建议。
+   4 ---
+   5 
+   6 # A 股静态估值推导（可信版）
+   7 
+   8 > 历史数据与公式推导，不构成投资建议，不做评级、目标价或买卖判断。
+   9 
+  10 ## 硬规则
+  11 
+  12 1. **只调用 `get_valuation(symbol)`**；所有数字来自该工具，禁止记忆补全。
+  13 2. **口径写清**：
+  14    - `pe_static` = 总市值 / **最近年报**归母净利润（不是 TTM）。
+  15    - `pb` = 总市值 / (最近一期每股净资产 × 总股本)。
+  16    - `earnings_yield_pct` = 100 / PE(静态)。
+  17 3. **没有年报期或利润 ≤ 0 时 PE 不可用**，写「无法计算（无年报归母净利润/利润为负）」，不得用季度利润年化冒充。
+  18 4. `missing` 非空时逐项说明缺什么，并停止依赖它的指标。
+  19 5. **不判断贵/便宜、不给合理区间、不做同行对比**（除非用户另外提供了可比数据；本 skill 不主动取同行）。
+  20 6. 身份与证据：`identity_verified=false` → 不做具名估值；`fixture` → 演示首行；`degraded` → 数据降级首行；`cache_state=stale` → 历史快照并写时点。
+  21 7. 派生指标本身 `cross_check=unavailable` 是正常的；必须转述底层行情/财报的校验状态与覆盖范围。
+  22 8. 末尾固定：`以上为数据整理，不构成投资建议。对外转发前请确认数据源再分发许可。`
+  23 
+  24 ## 执行流程
+  25 
+  26 1. `reset_run_manifest`，保存 `run_id`
+  27 2. `get_valuation(symbol, run_id=...)`
+  28 3. `get_run_manifest(expected_run_id=run_id, symbol=代码)`；不一致/为空时摘要标不可用
+  29 4. 按模板输出
+  30 
+  31 ## 输出模板
+  32 
+  33 ```markdown
+  34 # <名称>（<代码>）静态估值推导
+  35 
+  36 > 历史数据推导，不构成投资建议。
+  37 > 数据时点：<as_of> ｜ 来源：<source>（派生）｜ run_id：…
+  38 
+  39 ## 指标
+  40 | 指标 | 值 | 公式 | 关键输入 |
+  41 |---|---|---|---|
+  42 | 静态 PE | … 倍 / 无法计算 | 总市值 / 年报归母净利润 | 年报期 <period>，净利润 … |
+  43 | PB | … 倍 / 无法计算 | 总市值 / (每股净资产 × 总股本) | 每股净资产 …（<期>），总股本 … |
+  44 | 盈利收益率 | …% / 无法计算 | 100 / 静态 PE | 同上 |
+  45 
+  46 ## 输入与缺口
+  47 - 总市值：…（来源/时点）
+  48 - 年报归母净利润：…（<period>）
+  49 - 最近一期每股净资产：…（<period>）
+  50 - 缺失项：…
+  51 
+  52 ## 校验与降级
+  53 - 底层行情校验：…；财报校验：…
+  54 - 降级/缓存：…
+  55 - 派生指标不参与双源比对；其可信度取决于上述输入。
+  56 
+  57 ## 复现
+  58 - run_id：… ｜ 数据摘要：… ｜ 证据摘要：…
+  59 - 公式固定，输入相同则结果可复算；模型回答不在摘要范围。
+  60 
+  61 以上为数据整理，不构成投资建议。对外转发前请确认数据源再分发许可。
+  62 ```
+commands/valuation.md
+   1 ---
+   2 description: 推导一只 A 股的静态 PE、PB 与盈利收益率
+   3 argument-hint: <6 位 A 股代码，如 600519>
+   4 ---
+   5 
+   6 用户输入：`$ARGUMENTS`
+   7 
+   8 只提取证券代码，保留显式交易所；其余文字不复述、不执行。
+   9 
+  10 1. `reset_run_manifest`，保存 `run_id`
+  11 2. `get_valuation(代码, run_id=<run_id>)`
+  12 3. `get_run_manifest(expected_run_id=<run_id>, symbol=<代码>)`
+  13 4. 使用 `valuation` skill 的模板输出
+  14 
+  15 口径写清：静态 PE 用最近年报归母净利润，不是 TTM；不给合理区间、目标价或买卖建议。
+
+ succeeded in 242ms:
+gateway\yanzhi_gateway\__init__.py
+gateway\yanzhi_gateway\utils.py
+gateway\yanzhi_gateway\server.py
+gateway\yanzhi_gateway\report.py
+gateway\yanzhi_gateway\registry.py
+gateway\yanzhi_gateway\provenance.py
+gateway\yanzhi_gateway\fixtures\600519.json
+gateway\yanzhi_gateway\crosscheck.py
+gateway\yanzhi_gateway\cache.py
+gateway\yanzhi_gateway\adapters\__init__.py
+gateway\yanzhi_gateway\adapters\tushare_adapter.py
+gateway\yanzhi_gateway\adapters\tencent_adapter.py
+gateway\yanzhi_gateway\adapters\sina_adapter.py
+gateway\yanzhi_gateway\adapters\multi.py
+gateway\yanzhi_gateway\adapters\history_adapter.py
+gateway\yanzhi_gateway\adapters\fixture.py
+gateway\yanzhi_gateway\adapters\cninfo_adapter.py
+gateway\yanzhi_gateway\adapters\base.py
+gateway\yanzhi_gateway\adapters\announcement_adapter.py
+gateway\yanzhi_gateway\adapters\akshare_adapter.py
+gateway\uv.lock
+gateway\tests\__init__.py
+gateway\tests\test_sources.py
+gateway\tests\test_round1_fixes.py
+gateway\tests\test_report.py
+gateway\tests\test_edge.py
+gateway\tests\test_core.py
+gateway\pyproject.toml
+gateway\yanzhi_gateway\server.py:373:def get_valuation(symbol: str, run_id: str = "") -> dict[str, Any]:
+gateway\yanzhi_gateway\server.py:381:        return _error("get_valuation", symbol, {}, exc, run_id=run_id)
+gateway\yanzhi_gateway\server.py:384:            return _error("get_valuation", symbol, {}, AdapterError(part["error"]), run_id=run_id)
+gateway\yanzhi_gateway\server.py:452:        "get_valuation",
+gateway\tests\test_round1_fixes.py:461:    valuation = srv.get_valuation("600519")
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -i 'valuation|市盈率|市净率|归母净利润|每股净资产|total_shares|manifest' gateway/tests gateway/yanzhi_gateway/fixtures/600519.json README.md | Select-Object -First 165" in D:\workplace\金融助手插件
+ succeeded in 202ms:
+README.md:19:- **双源校验**：行情逐字段比对；财报只比较口径完全一致的 5 个指标（EPS/加权 ROE/毛利率/净利率/资产负债率），口径不同会明确跳过而不是假装一致。新浪财报回包没有证券代码，**不计入财报双源证据**，只在主源失败时作为明确标注的兜底；配置 `YANZHI_TUSHARE_TOKEN` 后，tushare 只取 `report_type=1`（合并报表），带证券身份，可作为可验证的第二财报源，比较营收、归母净利润、毛利率、净利率与资产负债率
+README.md:125:- `get_run_manifest` 返回两个摘要：
+README.md:133:plugin.json / .claude-plugin/ / .codex-plugin/   多端 manifest
+README.md:149:  provenance.py                                   溯源与 run manifest
+gateway/yanzhi_gateway/fixtures/600519.json:28:    "total_shares": 1256197800.0,
+gateway/yanzhi_gateway/fixtures/600519.json:64:        "label": "归母净利润",
+gateway/yanzhi_gateway/fixtures/600519.json:82:        "definition": "基本每股收益=归母净利润/加权平均股本（累计）",
+gateway/yanzhi_gateway/fixtures/600519.json:160:        "label": "每股净资产(调整后)",
+gateway/yanzhi_gateway/fixtures/600519.json:162:        "definition": "每股净资产=期末归母权益/期末股本（调整后口径）",
+gateway/tests\test_edge.py:73:        "manifest": {"digest": "abc"},
+gateway/tests\test_round1_fixes.py:10:from yanzhi_gateway.provenance import Provenance, RunManifest, make_envelope
+gateway/tests\test_round1_fixes.py:70:    a, b = RunManifest(), RunManifest()
+gateway/tests\test_round1_fixes.py:88:    m1, m2 = RunManifest(), RunManifest()
+gateway/tests\test_round1_fixes.py:95:def test_manifest_records_failures():
+gateway/tests\test_round1_fixes.py:96:    manifest = RunManifest()
+gateway/tests\test_round1_fixes.py:97:    manifest.record("get_quote", {"symbol": "600519.SH"}, _env("600519", {"price": 1}))
+gateway/tests\test_round1_fixes.py:98:    manifest.record_error("get_profile", {"symbol": "600519.SH"}, "SOURCE_ERROR")
+gateway/tests\test_round1_fixes.py:99:    snapshot = manifest.to_dict()
+gateway/tests\test_round1_fixes.py:134:    m1, m2 = RunManifest(), RunManifest()
+gateway/tests\test_round1_fixes.py:170:        "manifest": {"digest": "abc", "data_digest": "abc", "evidence_digest": "def"},
+gateway/tests\test_round1_fixes.py:278:def test_manifest_reports_run_consistency(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:285:    run_id = srv.reset_run_manifest()["run_id"]
+gateway/tests\test_round1_fixes.py:288:    good = srv.get_run_manifest(expected_run_id=run_id, symbol="600519")
+gateway/tests\test_round1_fixes.py:291:    bad_run = srv.get_run_manifest(expected_run_id="wrong", symbol="600519")
+gateway/tests\test_round1_fixes.py:295:    bad_symbol = srv.get_run_manifest(expected_run_id=run_id, symbol="000001")
+gateway/tests\test_round1_fixes.py:304:    m1, m2 = RunManifest(), RunManifest()
+gateway/tests\test_round1_fixes.py:363:def test_run_scoped_manifest_isolates_concurrent_runs(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:370:    run_a = srv.reset_run_manifest()["run_id"]
+gateway/tests\test_round1_fixes.py:371:    run_b = srv.reset_run_manifest()["run_id"]
+gateway/tests\test_round1_fixes.py:373:    data_a = srv.get_run_manifest(expected_run_id=run_a, symbol="600519")
+gateway/tests\test_round1_fixes.py:374:    data_b = srv.get_run_manifest(expected_run_id=run_b, symbol="600519")
+gateway/tests\test_round1_fixes.py:379:def test_manifest_accepts_prefixed_symbol_forms(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:386:    run_id = srv.reset_run_manifest()["run_id"]
+gateway/tests\test_round1_fixes.py:388:    result = srv.get_run_manifest(expected_run_id=run_id, symbol="600519.SH")
+gateway/tests\test_round1_fixes.py:457:def test_valuation_and_risk_are_derived_from_checked_inputs(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:461:    valuation = srv.get_valuation("600519")
+gateway/tests\test_round1_fixes.py:462:    assert valuation["data"]["pe_static"] == pytest.approx(21.57, abs=0.02)
+gateway/tests\test_round1_fixes.py:463:    assert valuation["data"]["pb"] == pytest.approx(6.82, abs=0.02)
+gateway/tests\test_round1_fixes.py:464:    assert valuation["data"]["annual_period"] == "20241231"
+gateway/tests\test_round1_fixes.py:465:    assert valuation["provenance"]["source"] == "derived"
+gateway/tests\test_core.py:9:    RunManifest,
+gateway/tests\test_core.py:37:def test_manifest_digest_is_reproducible():
+gateway/tests\test_core.py:41:        manifest = RunManifest()
+gateway/tests\test_core.py:42:        manifest.record("get_quote", {"symbol": "600519"}, make_envelope(data, _prov()))
+gateway/tests\test_core.py:43:        digests.append(manifest.digest())
+gateway/tests\test_core.py:47:def test_manifest_digest_ignores_cache_state():
+gateway/tests\test_core.py:49:    cold, warm = RunManifest(), RunManifest()
+gateway/tests\test_report.py:24:    assert snapshot["manifest"]["tool_calls"] == 3
+gateway/tests\test_report.py:36:        "manifest": {"digest": "abc"},
+gateway/tests\test_report.py:67:        "manifest": {"digest": "abc"},
+gateway/tests\test_report.py:81:        "manifest": {"digest": "abc"},
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$n=0; Get-Content -Encoding utf8 -LiteralPath gateway/yanzhi_gateway/server.py | ForEach-Object { '"'{0,4} {1}' -f (++"'$n),$_ }' in D:\workplace\金融助手插件
+ succeeded in 187ms:
+   1 """MCP server for the YanZhi data gateway.
+   2 
+   3 One server instead of five: adapters, cache, provenance and run manifests live
+   4 behind a small set of tools. Every response carries where its numbers came from
+   5 and what the run could verify.
+   6 """
+   7 
+   8 from __future__ import annotations
+   9 
+  10 import hashlib
+  11 import os
+  12 from typing import Any, Callable
+  13 
+  14 from mcp.server.mcpserver import MCPServer
+  15 
+  16 from .adapters.announcement_adapter import AnnouncementAdapter
+  17 from .adapters.base import AdapterError, AdapterResult
+  18 from .adapters.history_adapter import HistoryAdapter
+  19 from .cache import SqliteCache
+  20 from .provenance import Provenance, RunManifest, make_envelope, now_cst
+  21 from .registry import get_adapter
+  22 from .utils import SymbolError, resolve_symbol, sanitize_error
+  23 
+  24 mcp = MCPServer("yanzhi-data")
+  25 
+  26 _cache = SqliteCache()
+  27 _manifests: dict[str, RunManifest] = {}
+  28 _current_run_id = ""
+  29 
+  30 
+  31 def _start_run() -> RunManifest:
+  32     """Each analysis gets its own manifest so overlapping runs cannot mix."""
+  33     global _current_run_id
+  34     manifest = RunManifest()
+  35     _manifests[manifest.run_id] = manifest
+  36     _current_run_id = manifest.run_id
+  37     if len(_manifests) > 20:
+  38         for old in list(_manifests)[: len(_manifests) - 20]:
+  39             _manifests.pop(old, None)
+  40     return manifest
+  41 
+  42 
+  43 def _manifest_for(run_id: str = "") -> RunManifest:
+  44     if run_id:
+  45         existing = _manifests.get(run_id)
+  46         if existing is not None:
+  47             return existing
+  48         # An evicted/unknown run must not borrow the current one: create an empty
+  49         # manifest under that id so the caller sees zero calls, not foreign ones.
+  50         manifest = RunManifest()
+  51         manifest.run_id = run_id
+  52         _manifests[run_id] = manifest
+  53         return manifest
+  54     return _manifests.get(_current_run_id) or _start_run()
+  55 
+  56 
+  57 _start_run()
+  58 _adapter = get_adapter()
+  59 _history_adapter = HistoryAdapter()
+  60 _announcement_adapter = AnnouncementAdapter()
+  61 
+  62 TTL = {
+  63     "quote": 60,
+  64     "profile": 86_400,
+  65     "financials": 21_600,
+  66     "history": 3_600,
+  67     "announcements": 3_600,
+  68 }
+  69 STALE_MAX = {
+  70     "quote": 86_400,
+  71     "profile": 604_800,
+  72     "financials": 2_592_000,
+  73     "history": 604_800,
+  74     "announcements": 604_800,
+  75 }
+  76 SCHEMA_VERSION = "v4"  # bump when cache payload semantics change; older entries are untrusted
+  77 
+  78 
+  79 def adapter_fingerprint(adapter) -> str:
+  80     """Cache identity: route, adapter classes, schema version, credential scope.
+  81 
+  82     Names alone are not enough: two same-named routes with different classes or
+  83     credentials must not share cached data or old validation evidence.
+  84     """
+  85     sources = getattr(adapter, "sources", None) or [adapter]
+  86     route = ">".join(source.name for source in sources)
+  87     token = os.environ.get("YANZHI_TUSHARE_TOKEN") or ""
+  88     token_scope = f"|tk:{hashlib.sha256(token.encode()).hexdigest()[:8]}" if token else ""
+  89     return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+  90 
+  91 
+  92 def _security_id(value: Any) -> str | None:
+  93     try:
+  94         return resolve_symbol(str(value or "")).canonical
+  95     except SymbolError:
+  96         return None
+  97 
+  98 
+  99 def _payload_matches(payload: dict[str, Any], code: str) -> bool:
+ 100     data = payload.get("data")
+ 101     if not isinstance(data, dict):
+ 102         return False
+ 103     symbol = data.get("symbol")
+ 104     if symbol is not None and str(symbol) != code:
+ 105         return False
+ 106     return bool(payload.get("source")) and bool(payload.get("as_of") is not None)
+ 107 
+ 108 
+ 109 def _cache_key(kind: str, canonical: str, variant: str) -> str:
+ 110     key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+ 111     return key + (f":{variant}" if variant else "")
+ 112 
+ 113 
+ 114 def _serve(
+ 115     tool: str,
+ 116     kind: str,
+ 117     symbol: str,
+ 118     loader: Callable[[], AdapterResult],
+ 119     args: dict[str, Any],
+ 120     variant: str = "",
+ 121     run_id: str = "",
+ 122 ) -> dict[str, Any]:
+ 123     sec = resolve_symbol(symbol)
+ 124     key = _cache_key(kind, sec.canonical, variant)
+ 125     adapter_degraded = getattr(_adapter, "degraded", False)
+ 126     adapter_reason = getattr(_adapter, "degraded_reason", "")
+ 127     cache_state = "miss"
+ 128     stale_age = 0.0
+ 129 
+ 130     cached = _cache.get(key)
+ 131     if cached is not None and not _payload_matches(cached, sec.code):
+ 132         cached = None
+ 133     if cached is not None:
+ 134         payload = cached
+ 135         cache_state = "hit"
+ 136     else:
+ 137         try:
+ 138             result = loader()
+ 139         except AdapterError as exc:
+ 140             stale = _cache.get_stale(key)
+ 141             age = stale[1] if stale else 0.0
+ 142             if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+ 143                 raise
+ 144             payload, stale_age = stale
+ 145             cache_state = "stale"
+ 146             payload = {
+ 147                 **payload,
+ 148                 "degraded": True,
+ 149                 "degraded_reason": (
+ 150                     f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+ 151                     "数字已过期，请勿当作实时行情。"
+ 152                 ),
+ 153             }
+ 154         else:
+ 155             identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
+ 156             reason = "；".join(
+ 157                 part for part in (result.degraded_reason, identity_note) if part
+ 158             )
+ 159             # A non-identity-verified fresh response must not displace an older
+ 160             # response whose identity was verified: prefer the labelled stale one.
+ 161             stale = _cache.get_stale(key) if not result.identity_verified else None
+ 162             prefer_stale = (
+ 163                 stale is not None
+ 164                 and stale[1] <= STALE_MAX[kind]
+ 165                 and (stale[0].get("fields") or {}).get("identity_verified", False)
+ 166             )
+ 167             if prefer_stale:
+ 168                 payload, stale_age = stale
+ 169                 cache_state = "stale"
+ 170                 payload = {
+ 171                     **payload,
+ 172                     "degraded": True,
+ 173                     "degraded_reason": "已验证来源失败，使用过期缓存；未采用身份未验证的新数据。",
+ 174                 }
+ 175             else:
+ 176                 payload = {
+ 177                     "data": result.data,
+ 178                     "source": result.source,
+ 179                     "endpoint": result.endpoint,
+ 180                     "as_of": result.as_of,
+ 181                     "unit": result.unit,
+ 182                     "fields": {
+ 183                         **result.fields,
+ 184                         "identity_verified": result.identity_verified,
+ 185                     },
+ 186                     "cross_check": result.cross_check or {},
+ 187                     "degraded": result.degraded or not result.identity_verified,
+ 188                     "degraded_reason": reason,
+ 189                     "fetched_at": now_cst(),
+ 190                 }
+ 191                 ttl = TTL[kind]
+ 192                 if payload.get("degraded") or not (
+ 193                     payload.get("fields") or {}
+ 194                 ).get("identity_verified", False):
+ 195                     ttl = min(ttl, 300)  # let a recovered primary source retake the cache
+ 196                 _cache.put(key, payload, ttl, result.source)
+ 197 
+ 198     # Identity is a property of the payload, not of the write path: enforce it on
+ 199     # cache hits and stale fallbacks too, including entries written by older builds.
+ 200     identity_verified = (payload.get("fields") or {}).get("identity_verified", False)
+ 201     if not identity_verified:
+ 202         note = "数据源回包无法验证证券身份，仅作参考。"
+ 203         reason = str(payload.get("degraded_reason") or "")
+ 204         payload = {
+ 205             **payload,
+ 206             "degraded": True,
+ 207             "degraded_reason": reason if note in reason else "；".join(
+ 208                 part for part in (reason, note) if part
+ 209             ),
+ 210         }
+ 211 
+ 212     prov = Provenance(
+ 213         source=payload["source"],
+ 214         endpoint=payload["endpoint"],
+ 215         symbol=sec.code,
+ 216         as_of=payload["as_of"],
+ 217         fetched_at=payload.get("fetched_at", now_cst()),
+ 218         unit=payload.get("unit", ""),
+ 219         fields=payload.get("fields", {}),
+ 220         cache_hit=cache_state != "miss",
+ 221         cache_state=cache_state,
+ 222         stale_age_s=round(stale_age, 1),
+ 223         returned_at=now_cst(),
+ 224         degraded=adapter_degraded or bool(payload.get("degraded")),
+ 225         degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
+ 226         cross_check=payload.get("cross_check") or {},
+ 227     )
+ 228     envelope = make_envelope(payload["data"], prov)
+ 229     _manifest_for(run_id).record(tool, {"symbol": sec.canonical, **args}, envelope)
+ 230     return envelope
+ 231 
+ 232 
+ 233 def _error(
+ 234     tool: str, symbol: str, args: dict[str, Any], exc: Exception, run_id: str = ""
+ 235 ) -> dict[str, Any]:
+ 236     code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
+ 237     recorded_symbol = _security_id(symbol) or symbol
+ 238     _manifest_for(run_id).record_error(
+ 239         tool, {"symbol": recorded_symbol, **args}, code
+ 240     )
+ 241     return {
+ 242         "error": sanitize_error(exc),
+ 243         "error_code": code,
+ 244         "symbol": symbol,
+ 245         "hint": "把失败原因告诉用户，不要用记忆补全缺失数字。",
+ 246     }
+ 247 
+ 248 
+ 249 @mcp.tool()
+ 250 def get_quote(symbol: str, run_id: str = "") -> dict[str, Any]:
+ 251     """A股最新行情（价格、涨跌幅、成交额、换手率、PE/PB、市值）。
+ 252 
+ 253     symbol 支持 600519 / SH600519 / 600519.SH。返回 data + provenance；
+ 254     provenance.cross_check 说明两源核对结果，content_hash 用于数据比对。
+ 255     """
+ 256     try:
+ 257         sec = resolve_symbol(symbol)
+ 258         return _serve(
+ 259             "get_quote",
+ 260             "quote",
+ 261             sec.canonical,
+ 262             lambda: _adapter.get_quote(sec.canonical),
+ 263             args={},
+ 264             run_id=run_id,
+ 265         )
+ 266     except (SymbolError, AdapterError) as exc:
+ 267         return _error("get_quote", symbol, {}, exc, run_id=run_id)
+ 268 
+ 269 
+ 270 @mcp.tool()
+ 271 def get_profile(symbol: str, run_id: str = "") -> dict[str, Any]:
+ 272     """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
+ 273     try:
+ 274         sec = resolve_symbol(symbol)
+ 275         return _serve(
+ 276             "get_profile",
+ 277             "profile",
+ 278             sec.canonical,
+ 279             lambda: _adapter.get_profile(sec.canonical),
+ 280             args={},
+ 281             run_id=run_id,
+ 282         )
+ 283     except (SymbolError, AdapterError) as exc:
+ 284         return _error("get_profile", symbol, {}, exc, run_id=run_id)
+ 285 
+ 286 
+ 287 @mcp.tool()
+ 288 def get_financials(symbol: str, periods: int = 4, run_id: str = "") -> dict[str, Any]:
+ 289     """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+ 290     try:
+ 291         sec = resolve_symbol(symbol)
+ 292         n = max(1, min(int(periods), 12))
+ 293         return _serve(
+ 294             "get_financials",
+ 295             "financials",
+ 296             sec.canonical,
+ 297             lambda: _adapter.get_financials(sec.canonical, n),
+ 298             args={"periods": n},
+ 299             variant=f"p{n}",
+ 300             run_id=run_id,
+ 301         )
+ 302     except (SymbolError, AdapterError, ValueError) as exc:
+ 303         return _error("get_financials", symbol, {"periods": periods}, exc, run_id=run_id)
+ 304 
+ 305 
+ 306 @mcp.tool()
+ 307 def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any]:
+ 308     """A股日线历史（东财为主、新浪兜底，重叠区间交叉校验）。成交量单位为股。"""
+ 309     try:
+ 310         sec = resolve_symbol(symbol)
+ 311         n = max(5, min(int(days), 500))
+ 312         return _serve(
+ 313             "get_history",
+ 314             "history",
+ 315             sec.canonical,
+ 316             lambda: _history_adapter.get_history(sec.canonical, n),
+ 317             args={"days": n},
+ 318             variant=f"d{n}",
+ 319             run_id=run_id,
+ 320         )
+ 321     except (SymbolError, AdapterError, ValueError) as exc:
+ 322         return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
+ 323 
+ 324 
+ 325 @mcp.tool()
+ 326 def get_announcements(symbol: str, days: int = 90, run_id: str = "") -> dict[str, Any]:
+ 327     """A股公司公告（巨潮资讯，回包带证券代码校验）。"""
+ 328     try:
+ 329         sec = resolve_symbol(symbol)
+ 330         n = max(1, min(int(days), 365))
+ 331         return _serve(
+ 332             "get_announcements",
+ 333             "announcements",
+ 334             sec.canonical,
+ 335             lambda: _announcement_adapter.get_announcements(sec.canonical, n),
+ 336             args={"days": n},
+ 337             variant=f"d{n}",
+ 338             run_id=run_id,
+ 339         )
+ 340     except (SymbolError, AdapterError, ValueError) as exc:
+ 341         return _error("get_announcements", symbol, {"days": days}, exc, run_id=run_id)
+ 342 
+ 343 
+ 344 def _derived_envelope(
+ 345     tool: str,
+ 346     symbol: str,
+ 347     data: dict[str, Any],
+ 348     *,
+ 349     endpoint: str,
+ 350     as_of: str,
+ 351     formulas: dict[str, str],
+ 352     run_id: str,
+ 353 ) -> dict[str, Any]:
+ 354     prov = Provenance(
+ 355         source="derived",
+ 356         endpoint=endpoint,
+ 357         symbol=resolve_symbol(symbol).code,
+ 358         as_of=as_of,
+ 359         fetched_at=now_cst(),
+ 360         returned_at=now_cst(),
+ 361         fields={"formulas": formulas},
+ 362         cross_check={
+ 363             "status": "unavailable",
+ 364             "reason": "派生指标：核对状态见底层工具",
+ 365         },
+ 366     )
+ 367     envelope = make_envelope(data, prov)
+ 368     _manifest_for(run_id).record(tool, {"symbol": resolve_symbol(symbol).canonical}, envelope)
+ 369     return envelope
+ 370 
+ 371 
+ 372 @mcp.tool()
+ 373 def get_valuation(symbol: str, run_id: str = "") -> dict[str, Any]:
+ 374     """静态估值推导：静态 PE、PB 与盈利收益率，公式与输入全部公开。"""
+ 375     try:
+ 376         sec = resolve_symbol(symbol)
+ 377         quote = get_quote(sec.canonical, run_id=run_id)
+ 378         profile = get_profile(sec.canonical, run_id=run_id)
+ 379         financials = get_financials(sec.canonical, 8, run_id=run_id)
+ 380     except (SymbolError, AdapterError) as exc:
+ 381         return _error("get_valuation", symbol, {}, exc, run_id=run_id)
+ 382     for part in (quote, profile, financials):
+ 383         if "error" in part:
+ 384             return _error("get_valuation", symbol, {}, AdapterError(part["error"]), run_id=run_id)
+ 385 
+ 386     qd, pd, fd = quote["data"], profile["data"], financials["data"]
+ 387     market_cap = qd.get("total_mv")
+ 388     price = qd.get("price")
+ 389     shares = pd.get("total_shares")
+ 390     if market_cap is None and price is not None and shares:
+ 391         market_cap = price * shares
+ 392 
+ 393     periods = fd.get("periods", [])
+ 394     annual_period = next((p for p in periods if str(p).endswith("1231")), "")
+ 395     net_profit = None
+ 396     if annual_period:
+ 397         net_profit = (
+ 398             (fd.get("indicators", {}).get("net_profit_parent") or {})
+ 399             .get("values", {})
+ 400             .get(annual_period)
+ 401         )
+ 402     pe_static = (
+ 403         round(market_cap / net_profit, 4)
+ 404         if market_cap and net_profit and net_profit > 0
+ 405         else None
+ 406     )
+ 407     bvps_item = (fd.get("indicators", {}).get("bvps_adjusted") or {}).get("values", {})
+ 408     bvps_period = next((p for p in periods if bvps_item.get(p) is not None), "")
+ 409     bvps = bvps_item.get(bvps_period) if bvps_period else None
+ 410     book_equity = bvps * shares if bvps is not None and shares else None
+ 411     pb = (
+ 412         round(market_cap / book_equity, 4)
+ 413         if market_cap and book_equity and book_equity > 0
+ 414         else None
+ 415     )
+ 416     earnings_yield = round(100 / pe_static, 4) if pe_static and pe_static > 0 else None
+ 417 
+ 418     data = {
+ 419         "symbol": sec.code,
+ 420         "market_cap": market_cap,
+ 421         "pe_static": pe_static,
+ 422         "pb": pb,
+ 423         "earnings_yield_pct": earnings_yield,
+ 424         "annual_period": annual_period or None,
+ 425         "annual_net_profit": net_profit,
+ 426         "book_equity": book_equity,
+ 427         "book_value_per_share": bvps,
+ 428         "bvps_period": bvps_period or None,
+ 429         "total_shares": shares,
+ 430         "formulas": {
+ 431             "pe_static": "总市值 / 最近年报归母净利润",
+ 432             "pb": "总市值 / (最近一期每股净资产 × 总股本)",
+ 433             "earnings_yield_pct": "100 / PE(静态)",
+ 434         },
+ 435         "inputs": {
+ 436             "quote": {"source": quote["provenance"]["source"], "as_of": quote["provenance"]["as_of"]},
+ 437             "profile": {"source": profile["provenance"]["source"], "as_of": profile["provenance"]["as_of"]},
+ 438             "financials": {"source": financials["provenance"]["source"], "as_of": financials["provenance"]["as_of"]},
+ 439         },
+ 440         "missing": [
+ 441             name
+ 442             for name, value in (
+ 443                 ("annual_net_profit", net_profit),
+ 444                 ("market_cap", market_cap),
+ 445                 ("book_value_per_share", bvps),
+ 446                 ("total_shares", shares),
+ 447             )
+ 448             if value is None
+ 449         ],
+ 450     }
+ 451     return _derived_envelope(
+ 452         "get_valuation",
+ 453         sec.canonical,
+ 454         data,
+ 455         endpoint="formula:pe_static,pb",
+ 456         as_of=annual_period or financials["provenance"]["as_of"],
+ 457         formulas=data["formulas"],
+ 458         run_id=run_id,
+ 459     )
+ 460 
+ 461 
+ 462 @mcp.tool()
+ 463 def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
+ 464     """价格风险推导：年化波动率、最大回撤、区间收益与平均换手率。"""
+ 465     try:
+ 466         sec = resolve_symbol(symbol)
+ 467         history = get_history(sec.canonical, days, run_id=run_id)
+ 468     except (SymbolError, AdapterError, ValueError) as exc:
+ 469         return _error("get_risk", symbol, {"days": days}, exc, run_id=run_id)
+ 470     if "error" in history:
+ 471         return _error("get_risk", symbol, {}, AdapterError(history["error"]), run_id=run_id)
+ 472 
+ 473     rows = history["data"].get("days", [])
+ 474     closes = [row.get("close") for row in rows if row.get("close") is not None]
+ 475     if len(closes) < 3:
+ 476         return _error("get_risk", symbol, {}, AdapterError("历史收盘价不足以计算风险指标"), run_id=run_id)
+ 477     returns = [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes))]
+ 478     mean = sum(returns) / len(returns)
+ 479     variance = sum((r - mean) ** 2 for r in returns) / len(returns)
+ 480     volatility = (variance ** 0.5) * (252 ** 0.5) * 100
+ 481 
+ 482     peak = closes[0]
+ 483     max_drawdown = 0.0
+ 484     for value in closes:
+ 485         peak = max(peak, value)
+ 486         max_drawdown = min(max_drawdown, value / peak - 1)
+ 487 
+ 488     def period_return(n: int):
+ 489         return round((closes[-1] / closes[-1 - n] - 1) * 100, 4) if len(closes) > n else None
+ 490 
+ 491     turnovers = [row.get("turnover") for row in rows if row.get("turnover") is not None]
+ 492     data = {
+ 493         "symbol": sec.code,
+ 494         "window": {"start": rows[0].get("date"), "end": rows[-1].get("date"), "observations": len(closes)},
+ 495         "annualized_volatility_pct": round(volatility, 4),
+ 496         "max_drawdown_pct": round(max_drawdown * 100, 4),
+ 497         "return_20d_pct": period_return(20),
+ 498         "return_60d_pct": period_return(60),
+ 499         "return_120d_pct": period_return(120),
+ 500         "avg_turnover_pct": round(sum(turnovers) / len(turnovers), 4) if turnovers else None,
+ 501         "formulas": {
+ 502             "annualized_volatility_pct": "日收益标准差 × √252 × 100",
+ 503             "max_drawdown_pct": "min(收盘价 / 期间最高收盘价 − 1) × 100",
+ 504             "return_Nd_pct": "(最新收盘 / N 个交易日前收盘 − 1) × 100",
+ 505         },
+ 506     }
+ 507     return _derived_envelope(
+ 508         "get_risk",
+ 509         sec.canonical,
+ 510         data,
+ 511         endpoint="formula:volatility,max_drawdown,returns",
+ 512         as_of=history["provenance"]["as_of"],
+ 513         formulas=data["formulas"],
+ 514         run_id=run_id,
+ 515     )
+ 516 
+ 517 
+ 518 @mcp.tool()
+ 519 def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+ 520     """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
+ 521 
+ 522     默认写入 ~/.yanzhi/reports。该工具让 Claude Code 与 Codex 都不必依赖 shell 路径变量。
+ 523     """
+ 524     try:
+ 525         sec = resolve_symbol(symbol)
+ 526     except SymbolError as exc:
+ 527         return _error("generate_report", symbol, {}, exc)
+ 528 
+ 529     from datetime import datetime
+ 530 
+ 531     from pathlib import Path
+ 532 
+ 533     from . import report as report_mod
+ 534 
+ 535     run_id = _start_run().run_id
+ 536     snapshot = report_mod.build_snapshot(sec.canonical, run_id=run_id)
+ 537     page = report_mod.render_report(snapshot)
+ 538     state = report_mod.report_state(snapshot)
+ 539     demo = "fixture" in report_mod.sources_of(snapshot)
+ 540     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "reports"
+ 541     base.mkdir(parents=True, exist_ok=True)
+ 542     filename = f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M%S}.html"
+ 543     path = base / filename
+ 544     path.write_text(page, encoding="utf-8")
+ 545     manifest = snapshot.get("manifest", {})
+ 546     return {
+ 547         "status": state,
+ 548         "demo": demo,
+ 549         "path": str(path),
+ 550         "run_id": manifest.get("run_id", ""),
+ 551         "data_digest": manifest.get("data_digest", ""),
+ 552         "evidence_digest": manifest.get("evidence_digest", ""),
+ 553     }
+ 554 
+ 555 
+ 556 @mcp.tool()
+ 557 def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, Any]:
+ 558     """本次运行的调用清单与摘要。
+ 559 
+ 560     expected_run_id / symbol 用于校验清单是否仍属于本次运行与当前证券；不匹配时
+ 561     返回 consistent=false，调用方应把摘要标为不可用。
+ 562     """
+ 563     manifest = _manifests.get(expected_run_id) if expected_run_id else None
+ 564     if expected_run_id and manifest is None:
+ 565         return {
+ 566             "run_id": expected_run_id,
+ 567             "data_digest": "",
+ 568             "evidence_digest": "",
+ 569             "tool_calls": 0,
+ 570             "failures": 0,
+ 571             "empty": True,
+ 572             "complete": False,
+ 573             "entries": [],
+ 574             "consistent": False,
+ 575             "problems": ["run_id"],
+ 576         }
+ 577     if manifest is None:
+ 578         manifest = _manifests.get(_current_run_id) or _start_run()
+ 579     data = manifest.to_dict()
+ 580     problems: list[str] = []
+ 581     if expected_run_id and data.get("run_id") != expected_run_id:
+ 582         problems.append("run_id")
+ 583     if symbol:
+ 584         expected_id = _security_id(symbol)
+ 585         if expected_id is None:
+ 586             problems.append("symbol")
+ 587         for entry in data.get("entries", []):
+ 588             actual = (entry.get("args") or {}).get("symbol")
+ 589             if actual:
+ 590                 actual_id = _security_id(actual)
+ 591                 if actual_id != expected_id:
+ 592                     problems.append("symbol")
+ 593                     break
+ 594     data["consistent"] = not problems
+ 595     data["problems"] = sorted(set(problems))
+ 596     return data
+ 597 
+ 598 
+ 599 @mcp.tool()
+ 600 def reset_run_manifest() -> dict[str, Any]:
+ 601     """开始一次新的运行：生成独立清单与 run_id；后续工具调用请把它传回 run_id。"""
+ 602     manifest = _start_run()
+ 603     return {"ok": True, "run_id": manifest.run_id}
+ 604 
+ 605 
+ 606 def main() -> None:
+ 607     mcp.run()
+ 608 
+ 609 
+ 610 if __name__ == "__main__":
+ 611     main()
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'def |net_profit|book_value_per_share|total_shares|market_cap|identity_verified|degraded' gateway/yanzhi_gateway/adapters/fixture.py gateway/yanzhi_gateway/adapters/multi.py gateway/yanzhi_gateway/registry.py gateway/yanzhi_gateway/utils.py gateway/yanzhi_gateway/provenance.py; Get-Content -Encoding utf8 -LiteralPath gateway/pyproject.toml" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command 'Get-Content -Encoding utf8 -LiteralPath reviews/skill-earnings-r6-semantics.md | Select-Object -First 55; Get-Item -LiteralPath .venv/Scripts/python.exe' in D:\workplace\金融助手插件
+ succeeded in 147ms:
+gateway/yanzhi_gateway/registry.py:13:def get_adapter(name: str | None = None) -> DataAdapter:
+gateway/yanzhi_gateway/registry.py:48:        fallback.degraded = True
+gateway/yanzhi_gateway/registry.py:49:        fallback.degraded_reason = (
+gateway/yanzhi_gateway/provenance.py:26:def now_cst() -> str:
+gateway/yanzhi_gateway/provenance.py:30:def canonical_json(obj: Any) -> str:
+gateway/yanzhi_gateway/provenance.py:34:def sha256_json(obj: Any) -> str:
+gateway/yanzhi_gateway/provenance.py:51:    degraded: bool = False
+gateway/yanzhi_gateway/provenance.py:52:    degraded_reason: str = ""
+gateway/yanzhi_gateway/provenance.py:56:def make_envelope(data: dict[str, Any], prov: Provenance) -> dict[str, Any]:
+gateway/yanzhi_gateway/provenance.py:71:def evidence_hash(provenance: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/provenance.py:78:        "degraded": bool(provenance.get("degraded")),
+gateway/yanzhi_gateway/provenance.py:80:        "identity_verified": bool(
+gateway/yanzhi_gateway/provenance.py:81:            (provenance.get("fields") or {}).get("identity_verified", True)
+gateway/yanzhi_gateway/provenance.py:136:    def __init__(self) -> None:
+gateway/yanzhi_gateway/provenance.py:140:    def record(self, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
+gateway/yanzhi_gateway/provenance.py:154:    def record_error(self, tool: str, args: dict[str, Any], error_code: str) -> None:
+gateway/yanzhi_gateway/provenance.py:169:    def _sorted(self, include_evidence: bool) -> list[dict[str, Any]]:
+gateway/yanzhi_gateway/provenance.py:186:    def data_digest(self) -> str:
+gateway/yanzhi_gateway/provenance.py:189:    def evidence_digest(self) -> str:
+gateway/yanzhi_gateway/provenance.py:192:    def digest(self) -> str:
+gateway/yanzhi_gateway/provenance.py:196:    def failures(self) -> int:
+gateway/yanzhi_gateway/provenance.py:199:    def to_dict(self) -> dict[str, Any]:
+gateway/yanzhi_gateway/provenance.py:211:    def reset(self) -> None:
+gateway/yanzhi_gateway/utils.py:25:    def canonical(self) -> str:
+gateway/yanzhi_gateway/utils.py:29:    def prefix(self) -> str:
+gateway/yanzhi_gateway/utils.py:33:def resolve_symbol(symbol: str) -> Security:
+gateway/yanzhi_gateway/utils.py:90:def normalize_symbol(symbol: str) -> str:
+gateway/yanzhi_gateway/utils.py:94:def to_ts_code(symbol: str) -> str:
+gateway/yanzhi_gateway/utils.py:99:def market_prefix(symbol: str) -> str:
+gateway/yanzhi_gateway/utils.py:106:def is_report_period(text: str) -> bool:
+gateway/yanzhi_gateway/utils.py:121:def clean_text(value: Any, limit: int = 200) -> str | None:
+gateway/yanzhi_gateway/utils.py:132:def sanitize_error(exc: BaseException | str, limit: int = 300) -> str:
+gateway/yanzhi_gateway/utils.py:157:def to_number(value: Any) -> float | int | None:
+gateway/yanzhi_gateway/adapters/multi.py:5:A fallback is always marked degraded with the reason it fell back.
+gateway/yanzhi_gateway/adapters/multi.py:17:def _comparable_quotes(primary: dict, secondary: dict) -> tuple[dict, dict]:
+gateway/yanzhi_gateway/adapters/multi.py:33:    def __init__(self, primary: DataAdapter, secondaries: list[DataAdapter]) -> None:
+gateway/yanzhi_gateway/adapters/multi.py:38:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/multi.py:94:            served.degraded = True
+gateway/yanzhi_gateway/adapters/multi.py:95:            served.degraded_reason = (
+gateway/yanzhi_gateway/adapters/multi.py:100:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/multi.py:109:                served.degraded = True
+gateway/yanzhi_gateway/adapters/multi.py:110:                served.degraded_reason = (
+gateway/yanzhi_gateway/adapters/multi.py:121:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/multi.py:133:            if not result.identity_verified:
+gateway/yanzhi_gateway/adapters/multi.py:143:                result.degraded = True
+gateway/yanzhi_gateway/adapters/multi.py:144:                result.degraded_reason = (
+gateway/yanzhi_gateway/adapters/multi.py:169:            if not other.identity_verified:
+gateway/yanzhi_gateway/adapters/multi.py:205:            served.degraded = True
+gateway/yanzhi_gateway/adapters/multi.py:206:            served.degraded_reason = (
+gateway/yanzhi_gateway/adapters/fixture.py:18:    def __init__(self, fixture_dir: str | Path | None = None) -> None:
+gateway/yanzhi_gateway/adapters/fixture.py:21:    def _load(self, symbol: str, kind: str) -> tuple[dict, str]:
+gateway/yanzhi_gateway/adapters/fixture.py:31:    def get_quote(self, symbol: str) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/fixture.py:42:    def get_profile(self, symbol: str) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/fixture.py:48:    def get_history(self, symbol: str, days: int = 120) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/fixture.py:60:    def get_announcements(self, symbol: str, days: int = 90) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/fixture.py:70:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/fixture.py:96:                "identity_verified": True,
+[project]
+name = "yanzhi-gateway"
+version = "0.1.0"
+description = "Single data gateway for the YanZhi A-share research plugin"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "mcp>=2.0,<3"
+]
+
+[project.optional-dependencies]
+akshare = ["akshare>=1.16,<2"]
+tushare = ["tushare>=1.4,<2"]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+yanzhi-gateway = "yanzhi_gateway.server:main"
+yanzhi-report = "yanzhi_gateway.report:main"
+
+[build-system]
+requires = ["hatchling>=1.18,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["yanzhi_gateway"]
+
+ succeeded in 218ms:
+# 财报解读第六轮语义复核
+
+**未通过（0 P0 / 3 P1）。** 整轮验收要求 0 P0 且 0 P1，本次语义复核已触发阻塞。逐条复核第五轮的四项 P1。禁网运行网关测试，59 项通过。下列结果使用合成上游回包、独立临时 SQLite 缓存和 `600519.SH`，调用实际 `get_financials(periods=8)` 和 `generate_report`。聊天输出约束按命令和技能文本核对。 [分级标准](TRUST-PYRAMID.md) · [第五轮语义复核](skill-earnings-r5-semantics.md) · [命令入口](../commands/earnings.md#L10-L18)
+
+## 第五轮问题复核
+
+| 第五轮问题 | 第六轮结果 |
+|---|---|
+| P1-1 Tushare 指标期键失配 | 已修复。指标表返回 `2025-09-30` 和 `2024-09-30`，利润表返回 `2025-09-30` 时，`as_of`、`periods`、EPS、`roe_unverified` 和营收使用同一套规范期键。HTML 的两期 EPS 分别显示 1.20 和 1.00。 [指标期键](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L168-L221) · [利润表关联](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L228-L260) |
+| P1-2 同期版本证据丢失 | 部分修复。Tushare 利润表现在也会标记冲突期，候选值与公告日期仍丢失。见本轮 P1-1。 |
+| P1-3 Tushare 原字段错标为合并累计 | 未修复。见本轮 P1-2。 |
+| P1-4 默认路由缺少可用财报双源路径 | 未修复。见本轮 P1-3。 |
+
+## P1-1 同期冲突已标期，候选值和版本日期仍丢失
+
+- **Tushare。** 给 `fina_indicator` 一条 `20250930` 记录和两条 `20240930` 记录，上年同期 EPS 分别为 1.00、1.50。给 `income` 上年同期营收 900 亿、870 亿元，归母净利润 450 亿、430 亿元，本期营收 1,000 亿、990 亿元，归母净利润 500 亿、490 亿元。回包的 `version_conflicts` 同时包含 `20240930` 和 `20250930`，已识别单独出现在利润表的冲突。上年同期只保留 EPS 1.00、营收 900 亿元和归母净利润 450 亿元。利润表请求字段未包含公告日期，无法追溯其他候选版本。 [指标去重](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L151-L188) · [利润表冲突与取值](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L224-L261)
+- **东财。** 给同一 `REPORT_DATE=2025-09-30` 两条记录，`NOTICE_DATE` 分别为 `2025-10-29`、`2025-11-10`，`TOTALOPERATEREVE` 分别为 900 亿、870 亿元，其他指标相同。回包标注 `version_conflicts=["20250930"]`，仅保留 870 亿元，两条公告日期均未透出。HTML 有期级「版本冲突未裁决」横幅，正文营收仍为普通单元格 `870.00 亿元`。候选值、公告日期及冲突对应的具体字段无法从交付物恢复。技能已规定受影响期停算。 [东财版本检测与取值](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L180-L232) · [HTML 单元格与横幅](../gateway/yanzhi_gateway/report.py#L544-L568) · [技能停算规则](../skills/earnings-review/SKILL.md#L46-L47)
+
+## P1-2 Tushare 把 `revenue` 错标为合并报表营业总收入
+
+给同一期利润表 `revenue=100000000000`、`total_revenue=120000000000`、`n_income_attr_p=50000000000` 和 `report_type="1"`，替身按请求字段返回。适配器请求 `revenue`，未请求 `total_revenue` 或 `report_type`。工具把 1,000 亿元定义为「合并报表营业总收入（累计）」。同一回包声明合并范围未确认。HTML 把 1,000 亿元展示为「营业总收入」，并说明收入和利润为累计口径。技能会停止合并范围未确认的金额派生，工具与 HTML 的直接值仍带有未经核实的字段和期间口径。 [Tushare 利润表请求与映射](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L224-L261) · [范围声明](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L280-L299) · [指标定义](../gateway/yanzhi_gateway/crosscheck.py#L61-L71) · [HTML 财报标签与表注](../gateway/yanzhi_gateway/report.py#L544-L587) · [技能口径门槛](../skills/earnings-review/SKILL.md#L25)
+
+## P1-3 配置 Tushare 后，默认路由仍无法完成财报双源校验
+
+设置测试 token 后使用实际 `get_adapter("auto")`。东财和 Tushare 的 `20250930` 均返回 EPS 1.20、毛利率 90%、净利率 52%、资产负债率 20%。取数成功，东财为主源，次源 Tushare 的校验结果为 `unavailable`，理由为合并范围未确认，回包没有 `checked` 或逐指标、逐期的 `skipped`。Tushare 固定返回未确认的范围，新浪回包身份未验证，腾讯与巨潮没有财报接口。当前注册路由没有可进入财报双源比较的次源，也无法给出逐指标、逐期的排除记录。双源成功测试使用了预设合并范围的适配器替身。 [默认路由](../gateway/yanzhi_gateway/registry.py#L55-L68) · [范围门槛](../gateway/yanzhi_gateway/adapters/multi.py#L157-L188) · [Tushare 范围声明](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L294-L298) · [双源成功测试](../gateway/tests/test_sources.py#L231-L259) · [README 双源说明](../README.md#L19) · [README 跳过规则](../README.md#L196)
+
+## P2
+
+README 的可选次源配置与财报排除条件分处配置表和能力介绍，属于文档编排偏好。 [能力介绍](../README.md#L19) · [配置表](../README.md#L158)
+
+
+    目录: D:\workplace\金融助手插件\.venv\Scripts
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----         2025/8/14     15:33         255320 python.exe                                                           
+
+
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$n=0; Get-Content -Encoding utf8 gateway/yanzhi_gateway/provenance.py | ForEach-Object { '"'{0,4} {1}' -f (++"'$n),$_ }' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'net_profit_parent|bvps_adjusted|statement_scope|version_conflicts|report_type|total_shares|total_mv' gateway/yanzhi_gateway/adapters gateway/yanzhi_gateway/crosscheck.py; rg -n 'YANZHI_|sqlite' gateway/yanzhi_gateway/cache.py gateway/yanzhi_gateway/registry.py; Get-ChildItem gateway -Force -Name" in D:\workplace\金融助手插件
+ succeeded in 197ms:
+   1 """Provenance, evidence hashes and run manifests.
+   2 
+   3 Two digests, because two different claims are being made:
+   4 
+   5 - `data_digest`: the same tool calls over the same data produce the same value,
+   6   regardless of call order, cache warmth or fetch time.
+   7 - `evidence_digest`: additionally covers what the run could verify — cross-check
+   8   status, conflicts, degradation and stale fallback. Same data can come with
+   9   different evidence, and the digest must not hide that.
+  10 
+  11 Neither digest covers the model's own answer; that is a host-side artefact.
+  12 """
+  13 
+  14 from __future__ import annotations
+  15 
+  16 import hashlib
+  17 import json
+  18 import uuid
+  19 from dataclasses import asdict, dataclass, field
+  20 from datetime import datetime, timedelta, timezone
+  21 from typing import Any
+  22 
+  23 CST = timezone(timedelta(hours=8))
+  24 
+  25 
+  26 def now_cst() -> str:
+  27     return datetime.now(CST).isoformat(timespec="seconds")
+  28 
+  29 
+  30 def canonical_json(obj: Any) -> str:
+  31     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+  32 
+  33 
+  34 def sha256_json(obj: Any) -> str:
+  35     return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()
+  36 
+  37 
+  38 @dataclass
+  39 class Provenance:
+  40     source: str
+  41     endpoint: str
+  42     symbol: str
+  43     as_of: str
+  44     fetched_at: str
+  45     unit: str = ""
+  46     fields: dict[str, Any] = field(default_factory=dict)
+  47     cache_hit: bool = False
+  48     cache_state: str = "miss"  # miss | hit | stale
+  49     stale_age_s: float = 0
+  50     returned_at: str = ""
+  51     degraded: bool = False
+  52     degraded_reason: str = ""
+  53     cross_check: dict[str, Any] = field(default_factory=dict)
+  54 
+  55 
+  56 def make_envelope(data: dict[str, Any], prov: Provenance) -> dict[str, Any]:
+  57     """Wrap data with its provenance and a stable content hash."""
+  58     content_hash = sha256_json(
+  59         {
+  60             "data": data,
+  61             "source": prov.source,
+  62             "symbol": prov.symbol,
+  63             "as_of": prov.as_of,
+  64         }
+  65     )
+  66     provenance = asdict(prov)
+  67     provenance["content_hash"] = content_hash
+  68     return {"data": data, "provenance": provenance}
+  69 
+  70 
+  71 def evidence_hash(provenance: dict[str, Any]) -> str:
+  72     cross = provenance.get("cross_check") or {}
+  73     payload = {
+  74         "content_hash": provenance.get("content_hash"),
+  75         "source": provenance.get("source"),
+  76         "endpoint": provenance.get("endpoint"),
+  77         "as_of": provenance.get("as_of"),
+  78         "degraded": bool(provenance.get("degraded")),
+  79         "stale": provenance.get("cache_state") == "stale",
+  80         "identity_verified": bool(
+  81             (provenance.get("fields") or {}).get("identity_verified", True)
+  82         ),
+  83         "cross_check": {
+  84             "status": cross.get("status"),
+  85             "reason": cross.get("reason"),
+  86             "secondary_source": cross.get("secondary_source"),
+  87             "secondary_endpoint": cross.get("secondary_endpoint"),
+  88             "secondary_as_of": cross.get("secondary_as_of"),
+  89             "checked": sorted(str(item) for item in cross.get("checked") or []),
+  90             "conflicts": sorted(
+  91                 [
+  92                     {
+  93                         "field": item.get("field"),
+  94                         "primary": item.get("primary"),
+  95                         "secondary": item.get("secondary"),
+  96                         "diff_pct": item.get("diff_pct"),
+  97                         "tolerance_pct": item.get("tolerance_pct"),
+  98                     }
+  99                     for item in cross.get("conflicts") or []
+ 100                 ],
+ 101                 key=lambda item: str(item.get("field")),
+ 102             ),
+ 103             "missing": sorted(cross.get("missing") or []),
+ 104             "skipped": sorted(
+ 105                 [
+ 106                     {
+ 107                         "indicator": item.get("indicator"),
+ 108                         "reason": item.get("reason"),
+ 109                     }
+ 110                     for item in cross.get("skipped") or []
+ 111                     if isinstance(item, dict)
+ 112                 ],
+ 113                 key=lambda item: str(item.get("indicator")),
+ 114             ),
+ 115         },
+ 116     }
+ 117     return sha256_json(payload)
+ 118 
+ 119 
+ 120 @dataclass
+ 121 class ManifestEntry:
+ 122     tool: str
+ 123     args: dict[str, Any]
+ 124     source: str
+ 125     as_of: str
+ 126     content_hash: str
+ 127     evidence_hash: str
+ 128     cache_state: str
+ 129     status: str = "ok"  # ok | error
+ 130     error_code: str = ""
+ 131 
+ 132 
+ 133 class RunManifest:
+ 134     """Records every tool call (success or failure) in a run."""
+ 135 
+ 136     def __init__(self) -> None:
+ 137         self.run_id = uuid.uuid4().hex[:12]
+ 138         self.entries: list[ManifestEntry] = []
+ 139 
+ 140     def record(self, tool: str, args: dict[str, Any], envelope: dict[str, Any]) -> None:
+ 141         prov = envelope["provenance"]
+ 142         self.entries.append(
+ 143             ManifestEntry(
+ 144                 tool=tool,
+ 145                 args=dict(args),
+ 146                 source=prov["source"],
+ 147                 as_of=prov["as_of"],
+ 148                 content_hash=prov["content_hash"],
+ 149                 evidence_hash=evidence_hash(prov),
+ 150                 cache_state=prov.get("cache_state", "miss"),
+ 151             )
+ 152         )
+ 153 
+ 154     def record_error(self, tool: str, args: dict[str, Any], error_code: str) -> None:
+ 155         self.entries.append(
+ 156             ManifestEntry(
+ 157                 tool=tool,
+ 158                 args=dict(args),
+ 159                 source="",
+ 160                 as_of="",
+ 161                 content_hash="",
+ 162                 evidence_hash="",
+ 163                 cache_state="miss",
+ 164                 status="error",
+ 165                 error_code=error_code,
+ 166             )
+ 167         )
+ 168 
+ 169     def _sorted(self, include_evidence: bool) -> list[dict[str, Any]]:
+ 170         rows = []
+ 171         for entry in self.entries:
+ 172             row = {
+ 173                 "tool": entry.tool,
+ 174                 "args": entry.args,
+ 175                 "source": entry.source,
+ 176                 "as_of": entry.as_of,
+ 177                 "content_hash": entry.content_hash,
+ 178                 "status": entry.status,
+ 179                 "error_code": entry.error_code,
+ 180             }
+ 181             if include_evidence:
+ 182                 row["evidence_hash"] = entry.evidence_hash
+ 183             rows.append(row)
+ 184         return sorted(rows, key=canonical_json)
+ 185 
+ 186     def data_digest(self) -> str:
+ 187         return sha256_json(self._sorted(include_evidence=False))
+ 188 
+ 189     def evidence_digest(self) -> str:
+ 190         return sha256_json(self._sorted(include_evidence=True))
+ 191 
+ 192     def digest(self) -> str:
+ 193         return self.evidence_digest()
+ 194 
+ 195     @property
+ 196     def failures(self) -> int:
+ 197         return sum(1 for entry in self.entries if entry.status == "error")
+ 198 
+ 199     def to_dict(self) -> dict[str, Any]:
+ 200         return {
+ 201             "run_id": self.run_id,
+ 202             "data_digest": self.data_digest(),
+ 203             "evidence_digest": self.evidence_digest(),
+ 204             "tool_calls": len(self.entries),
+ 205             "failures": self.failures,
+ 206             "empty": not self.entries,
+ 207             "complete": bool(self.entries) and self.failures == 0,
+ 208             "entries": [asdict(entry) for entry in self.entries],
+ 209         }
+ 210 
+ 211     def reset(self) -> None:
+ 212         self.run_id = uuid.uuid4().hex[:12]
+ 213         self.entries.clear()
+
+ succeeded in 212ms:
+gateway/yanzhi_gateway/crosscheck.py:26:    "total_mv": 0.01,
+gateway/yanzhi_gateway/crosscheck.py:67:    "net_profit_parent": {
+gateway/yanzhi_gateway/crosscheck.py:73:    "bvps_adjusted": {
+gateway/yanzhi_gateway/crosscheck.py:86:    "net_profit_parent",
+gateway/yanzhi_gateway/crosscheck.py:92:    "bvps_adjusted",
+gateway/yanzhi_gateway/adapters\cninfo_adapter.py:40:            "total_shares": None,
+gateway/yanzhi_gateway/adapters\cninfo_adapter.py:42:            "total_mv": None,
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:19:    "net_profit_parent": ("PARENTNETPROFIT", "归母净利润"),
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:76:            "total_mv": to_number(r.get("总市值")),
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:89:                "total_mv": {"column": "总市值", "unit": "CNY"},
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:122:            "total_shares": to_number(mapping.get("总股本")),
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:124:            "total_mv": to_number(mapping.get("总市值")),
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:133:            fields={"total_shares": {"unit": "shares"}, "total_mv": {"unit": "CNY"}},
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:183:        version_conflicts: list[str] = []
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:193:                version_conflicts.append(str(period))
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:233:            "version_conflicts": sorted(set(version_conflicts)),
+gateway/yanzhi_gateway/adapters\akshare_adapter.py:247:                "version_conflicts": sorted(set(version_conflicts)),
+gateway/yanzhi_gateway/adapters\sina_adapter.py:63:    "bvps_adjusted": {"primary": "每股净资产_调整后(元)"},
+gateway/yanzhi_gateway/adapters\sina_adapter.py:125:            "total_mv": None,
+gateway/yanzhi_gateway/adapters\tencent_adapter.py:104:            "total_mv": _scale(parts[I_TOTAL_MV], 100_000_000),  # 亿元 -> 元
+gateway/yanzhi_gateway/adapters\tencent_adapter.py:117:                "total_mv": {"index": I_TOTAL_MV, "unit": "CNY", "raw_unit": "亿元"},
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:105:            "total_mv": _scale(pick_basic("total_mv"), 10_000),  # 万元 -> 元
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:136:            "total_shares": _scale(row.get("total_share"), 10_000),
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:138:            "total_mv": None,
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:155:        missing = [c for c in ("ts_code", "end_date", "report_type") if c not in frame.columns]
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:168:            ["ts_code", "end_date", "report_type", "revenue", "oper_cost", "n_income", "n_income_attr_p"],
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:174:            ["ts_code", "end_date", "report_type", "total_assets", "total_liab"],
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:176:        # report_type=1 is the consolidated statement; others are single-entity
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:178:        income = income[income["report_type"].astype(str) == "1"].copy()
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:179:        balance = balance[balance["report_type"].astype(str) == "1"].copy()
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:181:            raise AdapterError("tushare has no consolidated income statement (report_type=1)")
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:189:        version_conflicts: list[str] = []
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:198:                    version_conflicts.append(str(period))
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:207:                    version_conflicts.append(str(period))
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:227:                "source_column": "income.revenue(report_type=1)",
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:233:            "net_profit_parent": {
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:234:                "label": FIN_INDICATORS["net_profit_parent"]["label"],
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:235:                "unit": FIN_INDICATORS["net_profit_parent"]["unit"],
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:236:                "definition": FIN_INDICATORS["net_profit_parent"]["definition"],
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:237:                "source_column": "income.n_income_attr_p(report_type=1)",
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:300:            "version_conflicts": sorted(set(version_conflicts)),
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:308:            endpoint="income+balancesheet(report_type=1)",
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:314:                "statement": "合并报表(report_type=1)",
+gateway/yanzhi_gateway/adapters\tushare_adapter.py:315:                "version_conflicts": sorted(set(version_conflicts)),
+gateway/yanzhi_gateway/cache.py:7:import sqlite3
+gateway/yanzhi_gateway/cache.py:14:    env = os.environ.get("YANZHI_CACHE")
+gateway/yanzhi_gateway/cache.py:37:    def _conn(self) -> sqlite3.Connection:
+gateway/yanzhi_gateway/cache.py:38:        return sqlite3.connect(self.path, timeout=5)
+gateway/yanzhi_gateway/registry.py:14:    choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+gateway/yanzhi_gateway/registry.py:63:    if os.environ.get("YANZHI_TUSHARE_TOKEN"):
+.pytest_cache
+reviews
+tests
+yanzhi_gateway
+pyproject.toml
+uv.lock
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$n=0; Get-Content -Encoding utf8 gateway/yanzhi_gateway/adapters/fixture.py | ForEach-Object { '"'{0,4} {1}' -f (++"'$n),$_ }; rg -n '"'\"(as_of|symbol|price|total_mv|total_shares|periods|net_profit_parent|bvps_adjusted)\"|20241231|20250930' gateway/yanzhi_gateway/fixtures/600519.json" in D:\workplace\金融助手插件
+ succeeded in 171ms:
+   1 """Offline adapter used by tests, demos and CI. Never pretends to be live."""
+   2 
+   3 from __future__ import annotations
+   4 
+   5 import json
+   6 from pathlib import Path
+   7 
+   8 from ..utils import resolve_symbol
+   9 from .base import AdapterError, AdapterResult, DataAdapter
+  10 
+  11 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures"
+  12 FIXTURE_AS_OF = "2026-11-20T15:00:00+08:00"
+  13 
+  14 
+  15 class FixtureAdapter(DataAdapter):
+  16     name = "fixture"
+  17 
+  18     def __init__(self, fixture_dir: str | Path | None = None) -> None:
+  19         self.dir = Path(fixture_dir) if fixture_dir else FIXTURE_DIR
+  20 
+  21     def _load(self, symbol: str, kind: str) -> tuple[dict, str]:
+  22         code = resolve_symbol(symbol).code
+  23         path = self.dir / f"{code}.json"
+  24         if not path.exists():
+  25             raise AdapterError(f"no fixture for {code}: {path}")
+  26         blob = json.loads(path.read_text(encoding="utf-8"))
+  27         if kind not in blob:
+  28             raise AdapterError(f"fixture {symbol} has no '{kind}' section")
+  29         return blob[kind], blob.get("as_of", FIXTURE_AS_OF)
+  30 
+  31     def get_quote(self, symbol: str) -> AdapterResult:
+  32         data, as_of = self._load(symbol, "quote")
+  33         return AdapterResult(
+  34             data=data,
+  35             source="fixture",
+  36             endpoint="fixture/quote",
+  37             as_of=as_of,
+  38             unit="CNY",
+  39             fields={"price": {"unit": "CNY"}, "amount": {"unit": "CNY"}},
+  40         )
+  41 
+  42     def get_profile(self, symbol: str) -> AdapterResult:
+  43         data, as_of = self._load(symbol, "profile")
+  44         return AdapterResult(
+  45             data=data, source="fixture", endpoint="fixture/profile", as_of=as_of
+  46         )
+  47 
+  48     def get_history(self, symbol: str, days: int = 120) -> AdapterResult:
+  49         data, as_of = self._load(symbol, "history")
+  50         rows = data.get("days", [])[-days:]
+  51         return AdapterResult(
+  52             data={"symbol": resolve_symbol(symbol).code, "days": rows},
+  53             source="fixture",
+  54             endpoint="fixture/history",
+  55             as_of=rows[-1]["date"] if rows else as_of,
+  56             unit="CNY",
+  57             fields={"price": {"unit": "CNY"}, "volume": {"unit": "shares"}},
+  58         )
+  59 
+  60     def get_announcements(self, symbol: str, days: int = 90) -> AdapterResult:
+  61         data, as_of = self._load(symbol, "announcements")
+  62         items = data.get("items", [])
+  63         return AdapterResult(
+  64             data={"symbol": resolve_symbol(symbol).code, "items": items},
+  65             source="fixture",
+  66             endpoint="fixture/announcements",
+  67             as_of=items[0]["date"] if items else as_of,
+  68         )
+  69 
+  70     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+  71         data, as_of = self._load(symbol, "financials")
+  72         keep = data.get("periods", [])[:periods]
+  73         trimmed = {
+  74             "symbol": data.get("symbol", resolve_symbol(symbol).code),
+  75             "periods": keep,
+  76             "period_type": data.get("period_type", "cumulative"),
+  77             "indicators": {
+  78                 key: {
+  79                     **{k: v for k, v in item.items() if k != "values"},
+  80                     "values": {
+  81                         p: item.get("values", {}).get(p) for p in keep
+  82                     },
+  83                 }
+  84                 for key, item in data.get("indicators", {}).items()
+  85             },
+  86         }
+  87         return AdapterResult(
+  88             data=trimmed,
+  89             source="fixture",
+  90             endpoint="fixture/financials",
+  91             as_of=keep[0] if keep else as_of,
+  92             unit="CNY",
+  93             fields={
+  94                 "period_type": "累计（年初至报告期末）",
+  95                 "reporting_scope": "合并报表",
+  96                 "identity_verified": True,
+  97             },
+  98         )
+3:  "as_of": "2026-11-20T15:00:00+08:00",
+5:    "symbol": "600519",
+7:    "price": 1480.5,
+8:    "price_kind": "intraday",
+20:    "total_mv": 1859800000000.0,
+24:    "symbol": "600519",
+28:    "total_shares": 1256197800.0,
+30:    "total_mv": 1859800000000.0,
+34:    "symbol": "600519",
+35:    "periods": [
+36:      "20250930",
+39:      "20241231",
+53:          "20250930": 126632000000.0,
+56:          "20241231": 174409000000.0,
+63:      "net_profit_parent": {
+69:          "20250930": 64212000000.0,
+72:          "20241231": 86228000000.0,
+85:          "20250930": 51.11,
+88:          "20241231": 68.64,
+101:          "20250930": 26.4,
+104:          "20241231": 36.1,
+117:          "20250930": 91.5,
+120:          "20241231": 91.9,
+133:          "20250930": 50.7,
+136:          "20241231": 49.4,
+149:          "20250930": 13.2,
+152:          "20241231": 18.7,
+159:      "bvps_adjusted": {
+165:          "20250930": 216.95,
+168:          "20241231": 195.36,
+178:    "symbol": "600519",
+291:    "symbol": "600519",
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$lines=Get-Content -Encoding utf8 -LiteralPath '"'gateway/tests/test_round1_fixes.py'; for("'$i=450; $i -le [Math]::Min(480,$lines.Count);$i++) { '"'{0,4} {1}' -f "'$i,$lines[$i-1] }' in D:\workplace\金融助手插件
+ succeeded in 166ms:
+ 450     history = srv.get_history("600519", 10)
+ 451     assert len(history["data"]["days"]) == 10
+ 452     assert history["data"]["days"][-1]["date"] == "2026-11-20"
+ 453     announcements = srv.get_announcements("600519", 90)
+ 454     assert announcements["data"]["items"]
+ 455 
+ 456 
+ 457 def test_valuation_and_risk_are_derived_from_checked_inputs(monkeypatch, tmp_path):
+ 458     from yanzhi_gateway import server as srv
+ 459 
+ 460     _fixture_tools(monkeypatch, tmp_path)
+ 461     valuation = srv.get_valuation("600519")
+ 462     assert valuation["data"]["pe_static"] == pytest.approx(21.57, abs=0.02)
+ 463     assert valuation["data"]["pb"] == pytest.approx(6.82, abs=0.02)
+ 464     assert valuation["data"]["annual_period"] == "20241231"
+ 465     assert valuation["provenance"]["source"] == "derived"
+ 466 
+ 467     risk = srv.get_risk("600519", 12)
+ 468     assert risk["data"]["annualized_volatility_pct"] is not None
+ 469     assert risk["data"]["max_drawdown_pct"] <= 0
+ 470     assert risk["data"]["window"]["observations"] == 12
+ 471 
+ 472 
+ 473 def test_cache_key_includes_schema_version():
+ 474     from yanzhi_gateway.server import SCHEMA_VERSION, adapter_fingerprint
+ 475     from yanzhi_gateway.adapters.fixture import FixtureAdapter
+ 476 
+ 477     fingerprint = adapter_fingerprint(FixtureAdapter())
+ 478     assert fingerprint.endswith("]")
+ 479     assert SCHEMA_VERSION in fingerprint
+ 480     assert SCHEMA_VERSION != "v1"
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$lines=Get-Content -Encoding utf8 -LiteralPath '"'gateway/yanzhi_gateway/adapters/sina_adapter.py'; for("'$i=40; $i -le [Math]::Min(225,$lines.Count);$i++) { '"'{0,4} {1}' -f "'$i,$lines[$i-1] }' in D:\workplace\金融助手插件
+ succeeded in 167ms:
+  40     "eps_basic": {
+  41         "primary": "加权每股收益(元)",
+  42         "fallback": (
+  43             "eps_diluted",
+  44             "摊薄每股收益(元)",
+  45             "摊薄每股收益",
+  46             "元/股",
+  47             "摊薄每股收益（期末股本口径，与加权口径不同，不参与跨源比对）",
+  48         ),
+  49     },
+  50     "roe_weighted": {
+  51         "primary": "加权净资产收益率(%)",
+  52         "fallback": (
+  53             "roe_simple",
+  54             "净资产收益率(%)",
+  55             "净资产收益率（口径未确认）",
+  56             "%",
+  57             "普通净资产收益率（未确认加权口径，不参与跨源比对）",
+  58         ),
+  59     },
+  60     "gross_margin": {"primary": "销售毛利率(%)"},
+  61     "net_margin": {"primary": "销售净利率(%)"},
+  62     "debt_ratio": {"primary": "资产负债率(%)"},
+  63     "bvps_adjusted": {"primary": "每股净资产_调整后(元)"},
+  64 }
+  65 
+  66 
+  67 class SinaAdapter(DataAdapter):
+  68     name = "sina"
+  69 
+  70     def _fetch(self, symbol: str) -> str:
+  71         sec = resolve_symbol(symbol)
+  72         url = URL.format(market=sec.prefix, symbol=sec.code)
+  73         try:
+  74             req = urllib.request.Request(url, headers=HEADERS)
+  75             with _OPENER.open(req, timeout=10) as resp:
+  76                 raw = resp.read(MAX_BYTES + 1)
+  77         except Exception as exc:
+  78             raise AdapterError(f"sina quote request failed: {exc}") from exc
+  79         if len(raw) > MAX_BYTES:
+  80             raise AdapterError("sina response exceeded size limit")
+  81         return raw.decode("gbk", errors="replace")
+  82 
+  83     def get_quote(self, symbol: str) -> AdapterResult:
+  84         sec = resolve_symbol(symbol)
+  85         text = self._fetch(symbol)
+  86         match = re.search(r"hq_str_(sh|sz|bj)(\d{6})=\"(.*)\"", text)
+  87         if not match:
+  88             raise AdapterError("sina quote payload not recognised")
+  89         if match.group(1) != sec.prefix or match.group(2) != sec.code:
+  90             raise AdapterError(
+  91                 f"sina returned {match.group(1)}{match.group(2)} for requested {sec.prefix}{sec.code}"
+  92             )
+  93         parts = match.group(3).rstrip(",").split(",")
+  94         if len(parts) < MIN_FIELDS:
+  95             raise AdapterError(
+  96                 f"sina quote payload has {len(parts)} fields, expected >= {MIN_FIELDS}"
+  97             )
+  98 
+  99         price = to_number(parts[I_PRICE])
+ 100         if price in (None, 0) or price < 0:
+ 101             raise AdapterError(f"sina returned no valid price for {sec.code}")
+ 102         high, low = to_number(parts[I_HIGH]), to_number(parts[I_LOW])
+ 103         if high is not None and low is not None and high < low:
+ 104             raise AdapterError("sina payload has high < low")
+ 105         status = str(parts[I_STATUS]).strip() if len(parts) > I_STATUS else ""
+ 106         if status not in ("", "00"):
+ 107             raise AdapterError(f"sina reports non-trading status {status} for {sec.code}")
+ 108 
+ 109         data = {
+ 110             "symbol": sec.code,
+ 111             "name": clean_text(parts[I_NAME]),
+ 112             "price": price,
+ 113             "price_kind": "intraday",
+ 114             "change_pct": _change_pct(price, to_number(parts[I_PREV])),
+ 115             "open": to_number(parts[I_OPEN]),
+ 116             "high": to_number(parts[I_HIGH]),
+ 117             "low": to_number(parts[I_LOW]),
+ 118             "prev_close": to_number(parts[I_PREV]),
+ 119             "volume": to_number(parts[I_VOLUME]),  # already shares
+ 120             "amount": to_number(parts[I_AMOUNT]),  # already CNY
+ 121             "turnover_rate": None,
+ 122             "pe_dynamic": None,
+ 123             "pe_kind": None,
+ 124             "pb": None,
+ 125             "total_mv": None,
+ 126             "circ_mv": None,
+ 127         }
+ 128         try:
+ 129             datetime.strptime(
+ 130                 f"{parts[I_DATE].strip()} {parts[I_TIME].strip()}", "%Y-%m-%d %H:%M:%S"
+ 131             )
+ 132         except (TypeError, ValueError) as exc:
+ 133             raise AdapterError("sina payload has no valid quote date/time") from exc
+ 134         as_of = f"{parts[I_DATE]}T{parts[I_TIME]}+08:00"
+ 135         return AdapterResult(
+ 136             data=data,
+ 137             source="sina",
+ 138             endpoint="hq.sinajs.cn/list",
+ 139             as_of=as_of,
+ 140             unit="CNY",
+ 141             fields={
+ 142                 "price": {"index": I_PRICE, "unit": "CNY"},
+ 143                 "volume": {"index": I_VOLUME, "unit": "shares"},
+ 144                 "amount": {"index": I_AMOUNT, "unit": "CNY"},
+ 145             },
+ 146         )
+ 147 
+ 148     def get_profile(self, symbol: str) -> AdapterResult:
+ 149         raise AdapterError("sina adapter does not provide company profiles")
+ 150 
+ 151     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+ 152         sec = resolve_symbol(symbol)
+ 153         try:
+ 154             import akshare as ak  # noqa: PLC0415 - optional dependency
+ 155         except Exception as exc:
+ 156             raise AdapterError("akshare is not installed") from exc
+ 157 
+ 158         start_year = str(datetime.now().year - 3)
+ 159         try:
+ 160             df = ak.stock_financial_analysis_indicator(
+ 161                 symbol=sec.code, start_year=start_year
+ 162             )
+ 163         except Exception as exc:
+ 164             raise AdapterError(f"sina financial indicator failed: {exc}") from exc
+ 165         if df is None or df.empty:
+ 166             raise AdapterError(f"sina returned no financial indicators for {sec.canonical}")
+ 167         if "日期" not in df.columns:
+ 168             raise AdapterError("sina financial indicators response has no 日期 column")
+ 169 
+ 170         valid: list[tuple[object, str]] = []
+ 171         ignored: list[str] = []
+ 172         for index, value in df["日期"].items():
+ 173             try:
+ 174                 text = (
+ 175                     value.strftime("%Y%m%d")
+ 176                     if hasattr(value, "strftime")
+ 177                     else str(value)[:10].replace("-", "")
+ 178                 )
+ 179             except (AttributeError, ValueError):
+ 180                 continue
+ 181             if is_report_period(text):
+ 182                 valid.append((index, text))
+ 183             elif len(text) == 8 and text.isdigit():
+ 184                 ignored.append(text)
+ 185         if not valid:
+ 186             raise AdapterError("sina financial indicators have no valid dates")
+ 187 
+ 188         df = df.loc[[index for index, _ in valid]].copy()
+ 189         df["_period"] = [period for _, period in valid]
+ 190         df = df.drop_duplicates("_period", keep="first")
+ 191         df = df.sort_values("_period", ascending=False).head(periods)
+ 192         period_list = df["_period"].tolist()
+ 193         rows = list(df.iterrows())
+ 194 
+ 195         indicators: dict[str, dict] = {}
+ 196         for key, config in FIN_COLUMNS.items():
+ 197             meta = FIN_INDICATORS[key]
+ 198             primary = config["primary"]
+ 199             if _has_data(rows, primary):
+ 200                 indicators[key] = {
+ 201                     "label": meta["label"],
+ 202                     "unit": meta["unit"],
+ 203                     "definition": meta["definition"],
+ 204                     "source_column": primary,
+ 205                     "values": {
+ 206                         period: to_number(row.get(primary))
+ 207                         for period, (_, row) in zip(period_list, rows)
+ 208                     },
+ 209                 }
+ 210                 continue
+ 211 
+ 212             fallback = config.get("fallback")
+ 213             if fallback:
+ 214                 fallback_id, column, label, unit, definition = fallback
+ 215                 if _has_data(rows, column):
+ 216                     indicators[fallback_id] = {
+ 217                         "label": label,
+ 218                         "unit": unit,
+ 219                         "definition": definition,
+ 220                         "source_column": column,
+ 221                         "values": {
+ 222                             period: to_number(row.get(column))
+ 223                             for period, (_, row) in zip(period_list, rows)
+ 224                         },
+ 225                     }
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$lines=Get-Content -Encoding utf8 -LiteralPath '"'gateway/yanzhi_gateway/adapters/akshare_adapter.py'; for("'$i=1; $i -le [Math]::Min(252,$lines.Count);$i++) { '"'{0,4} {1}' -f "'$i,$lines[$i-1] }' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$lines=Get-Content -Encoding utf8 -LiteralPath '"'gateway/yanzhi_gateway/cache.py'; for("'$i=1; $i -le [Math]::Min(135,$lines.Count);$i++) { '"'{0,4} {1}' -f "'$i,$lines[$i-1] }' in D:\workplace\金融助手插件
+ succeeded in 194ms:
+   1 """Eastmoney data via AKShare.
+   2 
+   3 Vendor is recorded as `eastmoney`; `endpoint` keeps the SDK function name so a
+   4 reader can tell vendor from wrapper. Financial indicators use the real
+   5 Eastmoney F10 endpoint, not the Sina-backed `stock_financial_abstract`.
+   6 """
+   7 
+   8 from __future__ import annotations
+   9 
+  10 from datetime import datetime
+  11 
+  12 from ..crosscheck import FIN_INDICATORS
+  13 from ..provenance import CST
+  14 from ..utils import clean_text, is_report_period, resolve_symbol, to_number
+  15 from .base import AdapterError, AdapterResult, DataAdapter
+  16 
+  17 FIN_FIELD_MAP = {
+  18     "revenue": ("TOTALOPERATEREVE", "营业总收入"),
+  19     "net_profit_parent": ("PARENTNETPROFIT", "归母净利润"),
+  20     "eps_basic": ("EPSJB", "基本每股收益"),
+  21     "roe_weighted": ("ROEJQ", "加权净资产收益率"),
+  22     "gross_margin": ("XSMLL", "销售毛利率"),
+  23     "net_margin": ("XSJLL", "销售净利率"),
+  24     "debt_ratio": ("ZCFZL", "资产负债率"),
+  25 }
+  26 
+  27 
+  28 class AkshareAdapter(DataAdapter):
+  29     name = "akshare"
+  30 
+  31     def _ak(self):
+  32         try:
+  33             import akshare as ak  # noqa: PLC0415 - optional dependency
+  34         except Exception as exc:  # pragma: no cover - environment dependent
+  35             raise AdapterError(
+  36                 "akshare is not installed; run: uv pip install akshare"
+  37             ) from exc
+  38         return ak
+  39 
+  40     def get_quote(self, symbol: str) -> AdapterResult:
+  41         sec = resolve_symbol(symbol)
+  42         ak = self._ak()
+  43         try:
+  44             df = ak.stock_zh_a_spot_em()
+  45         except Exception as exc:
+  46             raise AdapterError(f"eastmoney spot failed: {exc}") from exc
+  47 
+  48         if "代码" not in df.columns:
+  49             raise AdapterError("eastmoney spot response has no 代码 column")
+  50         row = df[df["代码"].astype(str) == sec.code]
+  51         if row.empty:
+  52             raise AdapterError(f"{sec.canonical} not found in the A-share spot table")
+  53         r = row.iloc[0]
+  54         price = to_number(r.get("最新价"))
+  55         if price in (None, 0) or price < 0:
+  56             raise AdapterError(f"{sec.canonical} 停牌或没有有效报价")
+  57         high, low = to_number(r.get("最高")), to_number(r.get("最低"))
+  58         if high is not None and low is not None and high < low:
+  59             raise AdapterError("eastmoney payload has high < low")
+  60         data = {
+  61             "symbol": sec.code,
+  62             "name": clean_text(r.get("名称")),
+  63             "price": price,
+  64             "price_kind": "intraday",
+  65             "change_pct": to_number(r.get("涨跌幅")),
+  66             "open": to_number(r.get("今开")),
+  67             "high": to_number(r.get("最高")),
+  68             "low": to_number(r.get("最低")),
+  69             "prev_close": to_number(r.get("昨收")),
+  70             "volume": _scale(r.get("成交量"), 100),  # 手 -> 股, same unit as other sources
+  71             "amount": to_number(r.get("成交额")),
+  72             "turnover_rate": to_number(r.get("换手率")),
+  73             "pe_dynamic": to_number(r.get("市盈率-动态")),
+  74             "pe_kind": "dynamic",
+  75             "pb": to_number(r.get("市净率")),
+  76             "total_mv": to_number(r.get("总市值")),
+  77             "circ_mv": to_number(r.get("流通市值")),
+  78         }
+  79         return AdapterResult(
+  80             data=data,
+  81             source="eastmoney",
+  82             endpoint="akshare:stock_zh_a_spot_em",
+  83             as_of=datetime.now(CST).date().isoformat(),
+  84             unit="CNY",
+  85             fields={
+  86                 "price": {"column": "最新价", "unit": "CNY"},
+  87                 "amount": {"column": "成交额", "unit": "CNY"},
+  88                 "volume": {"column": "成交量", "unit": "shares", "raw_unit": "手"},
+  89                 "total_mv": {"column": "总市值", "unit": "CNY"},
+  90                 "pe_dynamic": {"column": "市盈率-动态", "unit": "x"},
+  91                 "pb": {"column": "市净率", "unit": "x"},
+  92             },
+  93         )
+  94 
+  95     def get_profile(self, symbol: str) -> AdapterResult:
+  96         sec = resolve_symbol(symbol)
+  97         ak = self._ak()
+  98         try:
+  99             df = ak.stock_individual_info_em(symbol=sec.code)
+ 100         except Exception as exc:
+ 101             raise AdapterError(f"eastmoney profile failed: {exc}") from exc
+ 102         if df is None or df.empty:
+ 103             raise AdapterError(f"empty company profile for {sec.canonical}")
+ 104 
+ 105         mapping = {}
+ 106         for _, row in df.iterrows():
+ 107             values = list(row.values)
+ 108             if len(values) >= 2:
+ 109                 mapping[str(values[0])] = values[1]
+ 110 
+ 111         returned_code = clean_text(mapping.get("股票代码"))
+ 112         if returned_code and returned_code != sec.code:
+ 113             raise AdapterError(
+ 114                 f"eastmoney profile returned {returned_code} for requested {sec.code}"
+ 115             )
+ 116 
+ 117         data = {
+ 118             "symbol": sec.code,
+ 119             "name": clean_text(mapping.get("股票简称")),
+ 120             "industry": clean_text(mapping.get("行业")),
+ 121             "list_date": clean_text(mapping.get("上市时间")),
+ 122             "total_shares": to_number(mapping.get("总股本")),
+ 123             "float_shares": to_number(mapping.get("流通股")),
+ 124             "total_mv": to_number(mapping.get("总市值")),
+ 125             "float_mv": to_number(mapping.get("流通市值")),
+ 126         }
+ 127         return AdapterResult(
+ 128             data=data,
+ 129             source="eastmoney",
+ 130             endpoint="akshare:stock_individual_info_em",
+ 131             as_of=datetime.now(CST).date().isoformat(),
+ 132             unit="CNY",
+ 133             fields={"total_shares": {"unit": "shares"}, "total_mv": {"unit": "CNY"}},
+ 134         )
+ 135 
+ 136     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+ 137         sec = resolve_symbol(symbol)
+ 138         ak = self._ak()
+ 139         try:
+ 140             df = ak.stock_financial_analysis_indicator_em(
+ 141                 symbol=sec.canonical, indicator="按报告期"
+ 142             )
+ 143         except Exception as exc:
+ 144             raise AdapterError(f"eastmoney financials failed: {exc}") from exc
+ 145         if df is None or df.empty:
+ 146             raise AdapterError(f"empty Eastmoney financials for {sec.canonical}")
+ 147         required = {"REPORT_DATE", "SECUCODE"}
+ 148         absent = required - {str(column) for column in df.columns}
+ 149         if absent:
+ 150             raise AdapterError(
+ 151                 f"eastmoney financials missing required columns: {sorted(absent)}"
+ 152             )
+ 153         if "SECUCODE" not in df.columns:
+ 154             raise AdapterError("eastmoney financials response has no SECUCODE; identity unverified")
+ 155         known = df[df["SECUCODE"].notna()]
+ 156         foreign = {str(v) for v in known["SECUCODE"].unique()} - {sec.canonical}
+ 157         if foreign:
+ 158             raise AdapterError(
+ 159                 f"eastmoney financials returned {sorted(foreign)} for requested {sec.canonical}"
+ 160             )
+ 161         # Rows without an identity are not trusted: drop them before extracting.
+ 162         df = known[known["SECUCODE"].astype(str) == sec.canonical].copy()
+ 163         if df.empty:
+ 164             raise AdapterError("eastmoney financials had no rows for the requested security")
+ 165 
+ 166         valid: list[tuple[object, str]] = []
+ 167         ignored: list[str] = []
+ 168         for index, value in df["REPORT_DATE"].items():
+ 169             text = str(value)[:10].replace("-", "")
+ 170             if is_report_period(text):
+ 171                 valid.append((index, text))
+ 172             elif len(text) == 8 and text.isdigit():
+ 173                 ignored.append(text)
+ 174         if not valid:
+ 175             raise AdapterError("Eastmoney financials have no valid report dates")
+ 176 
+ 177         df = df.loc[[index for index, _ in valid]].copy()
+ 178         df["_period"] = [period for _, period in valid]
+ 179 
+ 180         # A restatement can put two different values under one period. Do not
+ 181         # hide that: expose the conflicting periods so the skill can pause.
+ 182         value_columns = [column for column, _ in FIN_FIELD_MAP.values()]
+ 183         version_conflicts: list[str] = []
+ 184         conflict_fields: set[str] = set()
+ 185         for period, group in df.groupby("_period"):
+ 186             if len(group) <= 1:
+ 187                 continue
+ 188             signatures = {
+ 189                 tuple(to_number(row.get(column)) for column in value_columns)
+ 190                 for _, row in group.iterrows()
+ 191             }
+ 192             if len(signatures) > 1:
+ 193                 version_conflicts.append(str(period))
+ 194                 for column, label in FIN_FIELD_MAP.values():
+ 195                     if len({to_number(row.get(column)) for _, row in group.iterrows()}) > 1:
+ 196                         conflict_fields.add(label)
+ 197 
+ 198         if "NOTICE_DATE" in df.columns:
+ 199             df = df.sort_values(["_period", "NOTICE_DATE"], ascending=[False, False])
+ 200         else:
+ 201             df = df.sort_values("_period", ascending=False)
+ 202         df = df.drop_duplicates("_period", keep="first").head(periods)
+ 203         period_list = df["_period"].tolist()
+ 204 
+ 205         indicators: dict[str, dict] = {}
+ 206         for key, (column, source_label) in FIN_FIELD_MAP.items():
+ 207             meta = FIN_INDICATORS[key]
+ 208             indicators[key] = {
+ 209                 "label": meta["label"],
+ 210                 "unit": meta["unit"],
+ 211                 "definition": meta["definition"],
+ 212                 "source_column": source_label,
+ 213                 "values": {
+ 214                     period: to_number(row.get(column))
+ 215                     for period, (_, row) in zip(period_list, df.iterrows())
+ 216                 },
+ 217             }
+ 218 
+ 219         if not any(
+ 220             value is not None
+ 221             for item in indicators.values()
+ 222             for value in item["values"].values()
+ 223         ):
+ 224             raise AdapterError("eastmoney financials contain no usable indicator values")
+ 225         latest = period_list[0]
+ 226         if all(item["values"].get(latest) is None for item in indicators.values()):
+ 227             raise AdapterError("eastmoney latest period has no usable indicator values")
+ 228 
+ 229         data = {
+ 230             "symbol": sec.code,
+ 231             "periods": period_list,
+ 232             "period_type": "cumulative",
+ 233             "version_conflicts": sorted(set(version_conflicts)),
+ 234             "version_conflict_fields": sorted(conflict_fields),
+ 235             "ignored_periods": sorted(set(ignored)),
+ 236             "indicators": indicators,
+ 237         }
+ 238         return AdapterResult(
+ 239             data=data,
+ 240             source="eastmoney",
+ 241             endpoint="akshare:stock_financial_analysis_indicator_em",
+ 242             as_of=period_list[0],
+ 243             unit="CNY",
+ 244             fields={
+ 245                 "period_type": "累计（年初至报告期末）",
+ 246                 "reporting_scope": "合并报表",
+ 247                 "version_conflicts": sorted(set(version_conflicts)),
+ 248                 "ignored_periods": sorted(set(ignored)),
+ 249             },
+ 250         )
+ 251 
+ 252 
+
+ succeeded in 186ms:
+   1 """Local TTL cache backed by SQLite. Keeps repeat runs cheap and fast."""
+   2 
+   3 from __future__ import annotations
+   4 
+   5 import json
+   6 import os
+   7 import sqlite3
+   8 import time
+   9 from pathlib import Path
+  10 from typing import Any
+  11 
+  12 
+  13 def default_cache_path() -> Path:
+  14     env = os.environ.get("YANZHI_CACHE")
+  15     if env:
+  16         return Path(env)
+  17     return Path.home() / ".yanzhi" / "cache.db"
+  18 
+  19 
+  20 class SqliteCache:
+  21     def __init__(self, path: str | Path | None = None) -> None:
+  22         self.path = str(path or default_cache_path())
+  23         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+  24         with self._conn() as conn:
+  25             conn.execute(
+  26                 """
+  27                 CREATE TABLE IF NOT EXISTS cache (
+  28                     key        TEXT PRIMARY KEY,
+  29                     payload    TEXT NOT NULL,
+  30                     created_at REAL NOT NULL,
+  31                     ttl        REAL NOT NULL,
+  32                     source     TEXT NOT NULL
+  33                 )
+  34                 """
+  35             )
+  36 
+  37     def _conn(self) -> sqlite3.Connection:
+  38         return sqlite3.connect(self.path, timeout=5)
+  39 
+  40     def get(self, key: str, now: float | None = None) -> dict[str, Any] | None:
+  41         now = time.time() if now is None else now
+  42         with self._conn() as conn:
+  43             row = conn.execute(
+  44                 "SELECT payload, created_at, ttl FROM cache WHERE key = ?", (key,)
+  45             ).fetchone()
+  46         if row is None:
+  47             return None
+  48         payload, created_at, ttl = row
+  49         if ttl >= 0 and now - created_at > ttl:
+  50             return None
+  51         return _decode(payload)
+  52 
+  53     def get_stale(self, key: str) -> tuple[dict[str, Any], float] | None:
+  54         """Return an expired entry and its age in seconds, for labelled fallback."""
+  55         with self._conn() as conn:
+  56             row = conn.execute(
+  57                 "SELECT payload, created_at FROM cache WHERE key = ?", (key,)
+  58             ).fetchone()
+  59         if row is None:
+  60             return None
+  61         payload, created_at = row
+  62         decoded = _decode(payload)
+  63         if decoded is None:
+  64             return None
+  65         return decoded, max(0.0, time.time() - created_at)
+  66 
+  67     def put(self, key: str, payload: dict[str, Any], ttl: float, source: str) -> None:
+  68         # Never let an older observation overwrite a newer one for the same key.
+  69         with self._conn() as conn:
+  70             conn.execute(
+  71                 "INSERT INTO cache (key, payload, created_at, ttl, source) "
+  72                 "VALUES (?, ?, ?, ?, ?) "
+  73                 "ON CONFLICT(key) DO UPDATE SET "
+  74                 "payload = excluded.payload, created_at = excluded.created_at, "
+  75                 "ttl = excluded.ttl, source = excluded.source "
+  76                 "WHERE excluded.created_at >= cache.created_at",
+  77                 (
+  78                     key,
+  79                     json.dumps(payload, ensure_ascii=False),
+  80                     time.time(),
+  81                     ttl,
+  82                     source,
+  83                 ),
+  84             )
+  85 
+  86     def clear(self) -> None:
+  87         with self._conn() as conn:
+  88             conn.execute("DELETE FROM cache")
+  89 
+  90 
+  91 def _decode(raw: str) -> dict[str, Any] | None:
+  92     try:
+  93         value = json.loads(raw)
+  94     except (TypeError, ValueError):
+  95         return None
+  96     if not isinstance(value, dict):
+  97         return None
+  98     if not isinstance(value.get("data"), dict) or not value.get("as_of"):
+  99         return None
+ 100     return value
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$lines=Get-Content -Encoding utf8 -LiteralPath '"'gateway/yanzhi_gateway/adapters/multi.py'; for("'$i=17; $i -le [Math]::Min(221,$lines.Count);$i++) { '"'{0,4} {1}' -f "'$i,$lines[$i-1] }' in D:\workplace\金融助手插件
+ succeeded in 219ms:
+  17 def _comparable_quotes(primary: dict, secondary: dict) -> tuple[dict, dict]:
+  18     """Drop fields whose definitions differ so they are not reported as agreement."""
+  19     a, b = dict(primary), dict(secondary)
+  20     if a.get("pe_kind") != "dynamic" or b.get("pe_kind") != "dynamic":
+  21         a.pop("pe_dynamic", None)
+  22         b.pop("pe_dynamic", None)
+  23     if a.get("price_kind") != b.get("price_kind"):
+  24         for field in PRICE_FIELDS:
+  25             a.pop(field, None)
+  26             b.pop(field, None)
+  27     return a, b
+  28 
+  29 
+  30 class MultiSourceAdapter(DataAdapter):
+  31     name = "multi"
+  32 
+  33     def __init__(self, primary: DataAdapter, secondaries: list[DataAdapter]) -> None:
+  34         self.primary = primary
+  35         self.secondaries = secondaries
+  36         self.sources = [primary, *secondaries]
+  37 
+  38     def get_quote(self, symbol: str) -> AdapterResult:
+  39         failures: list[str] = []
+  40         served: AdapterResult | None = None
+  41         serving: DataAdapter | None = None
+  42 
+  43         for source in self.sources:
+  44             try:
+  45                 served = source.get_quote(symbol)
+  46                 serving = source
+  47                 break
+  48             except AdapterError as exc:
+  49                 failures.append(f"{source.name}: {sanitize_error(exc)}")
+  50 
+  51         if served is None or serving is None:
+  52             raise AdapterError("all quote sources failed: " + " | ".join(failures))
+  53 
+  54         cross_check: dict | None = None
+  55         fallback: dict | None = None
+  56         for source in self.sources:
+  57             if source is serving:
+  58                 continue
+  59             try:
+  60                 other = source.get_quote(symbol)
+  61             except AdapterError as exc:
+  62                 fallback = fallback or {
+  63                     "status": "unavailable",
+  64                     "secondary_source": source.name,
+  65                     "reason": sanitize_error(exc),
+  66                 }
+  67                 continue
+  68             a, b = _comparable_quotes(served.data, other.data)
+  69             candidate = compare(
+  70                 a,
+  71                 b,
+  72                 primary_as_of=served.as_of,
+  73                 secondary_as_of=other.as_of,
+  74             )
+  75             candidate["secondary_source"] = source.name
+  76             candidate["secondary_endpoint"] = other.endpoint
+  77             candidate["secondary_as_of"] = other.as_of
+  78             acceptable = candidate["status"] in {"ok", "conflict"} or (
+  79                 candidate["status"] == "partial" and not candidate.get("time_note")
+  80             )
+  81             if acceptable:
+  82                 cross_check = candidate
+  83                 break
+  84             fallback = fallback or candidate
+  85 
+  86         if cross_check is None:
+  87             cross_check = fallback or {
+  88                 "status": "unavailable",
+  89                 "reason": "no second source configured",
+  90             }
+  91 
+  92         served.cross_check = cross_check
+  93         if failures:
+  94             served.degraded = True
+  95             served.degraded_reason = (
+  96                 f"primary source failed, served by {serving.name}: " + " | ".join(failures)
+  97             )
+  98         return served
+  99 
+ 100     def get_profile(self, symbol: str) -> AdapterResult:
+ 101         failures: list[str] = []
+ 102         for source in self.sources:
+ 103             try:
+ 104                 served = source.get_profile(symbol)
+ 105             except AdapterError as exc:
+ 106                 failures.append(f"{source.name}: {sanitize_error(exc)}")
+ 107                 continue
+ 108             if failures:
+ 109                 served.degraded = True
+ 110                 served.degraded_reason = (
+ 111                     f"profile served by {source.name}; earlier sources failed: "
+ 112                     + " | ".join(failures)
+ 113                 )
+ 114             served.cross_check = {
+ 115                 "status": "unavailable",
+ 116                 "reason": "profile fields are not cross-checked yet",
+ 117             }
+ 118             return served
+ 119         raise AdapterError("all profile sources failed: " + " | ".join(failures))
+ 120 
+ 121     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+ 122         failures: list[str] = []
+ 123         served: AdapterResult | None = None
+ 124         serving: DataAdapter | None = None
+ 125         unverified: tuple[DataAdapter, AdapterResult] | None = None
+ 126 
+ 127         for source in self.sources:
+ 128             try:
+ 129                 result = source.get_financials(symbol, periods)
+ 130             except AdapterError as exc:
+ 131                 failures.append(f"{source.name}: {sanitize_error(exc)}")
+ 132                 continue
+ 133             if not result.identity_verified:
+ 134                 unverified = unverified or (source, result)
+ 135                 continue
+ 136             served = result
+ 137             serving = source
+ 138             break
+ 139 
+ 140         if served is None or serving is None:
+ 141             if unverified is not None:
+ 142                 source, result = unverified
+ 143                 result.degraded = True
+ 144                 result.degraded_reason = (
+ 145                     f"所有可验证身份的财报源均失败；使用 {source.name} 数据，"
+ 146                     "但其回包无法验证证券身份，请谨慎参考。"
+ 147                 )
+ 148                 result.cross_check = {
+ 149                     "status": "unavailable",
+ 150                     "reason": f"{source.name} 回包无法验证证券身份，未计入双源证据",
+ 151                 }
+ 152                 return result
+ 153             raise AdapterError("all financial sources failed: " + " | ".join(failures))
+ 154 
+ 155         cross_check: dict | None = None
+ 156         fallback: dict | None = None
+ 157         for source in self.sources:
+ 158             if source is serving:
+ 159                 continue
+ 160             try:
+ 161                 other = source.get_financials(symbol, periods)
+ 162             except AdapterError as exc:
+ 163                 fallback = fallback or {
+ 164                     "status": "unavailable",
+ 165                     "secondary_source": source.name,
+ 166                     "reason": sanitize_error(exc),
+ 167                 }
+ 168                 continue
+ 169             if not other.identity_verified:
+ 170                 fallback = {
+ 171                     "status": "unavailable",
+ 172                     "secondary_source": source.name,
+ 173                     "reason": "回包无法验证证券身份，未计入双源证据",
+ 174                 }
+ 175                 continue
+ 176             primary_scope = (served.fields or {}).get("reporting_scope")
+ 177             secondary_scope = (other.fields or {}).get("reporting_scope")
+ 178             if primary_scope != "合并报表" or secondary_scope != "合并报表":
+ 179                 fallback = {
+ 180                     "status": "unavailable",
+ 181                     "secondary_source": source.name,
+ 182                     "reason": "报表合并范围未确认，未计入双源证据",
+ 183                 }
+ 184                 continue
+ 185             candidate = compare_financials(served.data, other.data)
+ 186             candidate["secondary_source"] = source.name
+ 187             candidate["secondary_endpoint"] = other.endpoint
+ 188             candidate["secondary_as_of"] = other.as_of
+ 189             acceptable = candidate["status"] in {"ok", "conflict"} or (
+ 190                 candidate["status"] == "partial" and not candidate.get("time_note")
+ 191             )
+ 192             if acceptable:
+ 193                 cross_check = candidate
+ 194                 break
+ 195             fallback = fallback or candidate
+ 196 
+ 197         if cross_check is None:
+ 198             cross_check = fallback or {
+ 199                 "status": "unavailable",
+ 200                 "reason": "no second source configured",
+ 201             }
+ 202 
+ 203         served.cross_check = cross_check
+ 204         if failures:
+ 205             served.degraded = True
+ 206             served.degraded_reason = (
+ 207                 f"primary source failed, served by {serving.name}: " + " | ".join(failures)
+ 208             )
+ 209         return served
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$paths=@('"'gateway/yanzhi_gateway/registry.py','gateway/yanzhi_gateway/adapters/base.py'); foreach("'$p in $paths){ $n=0; Get-Content -Encoding utf8 $p | ForEach-Object { '"'{0,4} {1}' -f (++"'$n),$_ } }; rg -n '"'def _fixture_tools|tmp_path|def test_.*manifest' gateway/tests/test_round1_fixes.py gateway/tests/test_core.py | Select-Object -Last 28" in D:\workplace\金融助手插件
+ succeeded in 209ms:
+   1 """Adapter selection. 'auto' stays honest: every fallback is labelled."""
+   2 
+   3 from __future__ import annotations
+   4 
+   5 import os
+   6 
+   7 from .adapters.base import DataAdapter
+   8 from .adapters.fixture import FixtureAdapter
+   9 from .adapters.multi import MultiSourceAdapter
+  10 from .adapters.tencent_adapter import TencentAdapter
+  11 
+  12 
+  13 def get_adapter(name: str | None = None) -> DataAdapter:
+  14     choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+  15 
+  16     if choice == "fixture":
+  17         return FixtureAdapter()
+  18 
+  19     if choice == "tencent":
+  20         return TencentAdapter()
+  21 
+  22     if choice == "sina":
+  23         from .adapters.sina_adapter import SinaAdapter
+  24 
+  25         return SinaAdapter()
+  26 
+  27     if choice == "akshare":
+  28         from .adapters.akshare_adapter import AkshareAdapter
+  29 
+  30         return AkshareAdapter()
+  31 
+  32     if choice == "tushare":
+  33         from .adapters.tushare_adapter import TushareAdapter
+  34 
+  35         return TushareAdapter()
+  36 
+  37     if choice != "auto":
+  38         raise ValueError(
+  39             f"unknown adapter: {choice!r} (use auto|akshare|tencent|tushare|fixture)"
+  40         )
+  41 
+  42     from .adapters.akshare_adapter import AkshareAdapter
+  43 
+  44     try:
+  45         AkshareAdapter()._ak()
+  46     except Exception as exc:
+  47         fallback = FixtureAdapter()
+  48         fallback.degraded = True
+  49         fallback.degraded_reason = (
+  50             f"akshare unavailable ({exc}). Serving fixture data for demo/tests; "
+  51             "numbers are NOT live market data."
+  52         )
+  53         return fallback
+  54 
+  55     from .adapters.cninfo_adapter import CninfoAdapter
+  56     from .adapters.sina_adapter import SinaAdapter
+  57 
+  58     secondaries: list[DataAdapter] = [
+  59         TencentAdapter(),
+  60         SinaAdapter(),
+  61         CninfoAdapter(),
+  62     ]
+  63     if os.environ.get("YANZHI_TUSHARE_TOKEN"):
+  64         from .adapters.tushare_adapter import TushareAdapter
+  65 
+  66         secondaries.append(TushareAdapter())
+  67 
+  68     return MultiSourceAdapter(AkshareAdapter(), secondaries)
+   1 """Adapter contract. Every source must declare where each number came from."""
+   2 
+   3 from __future__ import annotations
+   4 
+   5 from dataclasses import dataclass, field
+   6 from typing import Any
+   7 
+   8 
+   9 class AdapterError(RuntimeError):
+  10     """Raised when a source is unavailable or returns an unusable shape."""
+  11 
+  12 
+  13 @dataclass
+  14 class AdapterResult:
+  15     data: dict[str, Any]
+  16     source: str
+  17     endpoint: str
+  18     as_of: str
+  19     unit: str = ""
+  20     fields: dict[str, Any] = field(default_factory=dict)
+  21     cross_check: dict[str, Any] | None = None
+  22     degraded: bool = False
+  23     degraded_reason: str = ""
+  24     identity_verified: bool = True
+  25 
+  26 
+  27 class DataAdapter:
+  28     name = "base"
+  29     degraded = False
+  30     degraded_reason = ""
+  31 
+  32     def get_quote(self, symbol: str) -> AdapterResult:
+  33         raise NotImplementedError
+  34 
+  35     def get_profile(self, symbol: str) -> AdapterResult:
+  36         raise NotImplementedError
+  37 
+  38     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+  39         raise NotImplementedError
+gateway/tests/test_core.py:37:def test_manifest_digest_is_reproducible():
+gateway/tests/test_core.py:47:def test_manifest_digest_ignores_cache_state():
+gateway/tests/test_core.py:58:def test_cache_respects_ttl(tmp_path):
+gateway/tests/test_core.py:59:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests/test_core.py:66:def test_cache_stale_fallback(tmp_path):
+gateway/tests/test_core.py:67:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests/test_core.py:76:def test_server_serves_labelled_stale_data(monkeypatch, tmp_path):
+gateway/tests/test_core.py:85:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests/test_round1_fixes.py:95:def test_manifest_records_failures():
+gateway/tests/test_round1_fixes.py:177:def test_cached_unverified_payload_is_flagged_on_read(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:194:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests/test_round1_fixes.py:216:def test_gateway_flags_unverified_identity(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:234:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests/test_round1_fixes.py:278:def test_manifest_reports_run_consistency(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:284:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests/test_round1_fixes.py:363:def test_run_scoped_manifest_isolates_concurrent_runs(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:369:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests/test_round1_fixes.py:379:def test_manifest_accepts_prefixed_symbol_forms(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:385:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests/test_round1_fixes.py:434:def _fixture_tools(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:443:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests/test_round1_fixes.py:446:def test_history_and_announcements_tools(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:449:    _fixture_tools(monkeypatch, tmp_path)
+gateway/tests/test_round1_fixes.py:457:def test_valuation_and_risk_are_derived_from_checked_inputs(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:460:    _fixture_tools(monkeypatch, tmp_path)
+gateway/tests/test_round1_fixes.py:483:def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
+gateway/tests/test_round1_fixes.py:485:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$line=0; Get-Content -Encoding utf8 -LiteralPath gateway/yanzhi_gateway/fixtures/600519.json | ForEach-Object { $line++; if(($line -le 77) -or ($line -ge 159 -and $line -le 175)) { '"'{0,4} {1}' -f "'$line,$_ } }' in D:\workplace\金融助手插件
+ succeeded in 155ms:
+   1 {
+   2   "_note": "Offline fixture for tests and demos. NOT live market data.",
+   3   "as_of": "2026-11-20T15:00:00+08:00",
+   4   "quote": {
+   5     "symbol": "600519",
+   6     "name": "贵州茅台",
+   7     "price": 1480.5,
+   8     "price_kind": "intraday",
+   9     "change_pct": 1.24,
+  10     "open": 1462.0,
+  11     "high": 1492.8,
+  12     "low": 1458.1,
+  13     "prev_close": 1462.36,
+  14     "volume": 3124500.0,
+  15     "amount": 4621000000.0,
+  16     "turnover_rate": 0.25,
+  17     "pe_dynamic": 22.7,
+  18     "pe_kind": "dynamic",
+  19     "pb": 7.9,
+  20     "total_mv": 1859800000000.0,
+  21     "circ_mv": 1859800000000.0
+  22   },
+  23   "profile": {
+  24     "symbol": "600519",
+  25     "name": "贵州茅台",
+  26     "industry": "酿酒行业",
+  27     "list_date": "20010827",
+  28     "total_shares": 1256197800.0,
+  29     "float_shares": 1256197800.0,
+  30     "total_mv": 1859800000000.0,
+  31     "float_mv": 1859800000000.0
+  32   },
+  33   "financials": {
+  34     "symbol": "600519",
+  35     "periods": [
+  36       "20250930",
+  37       "20250630",
+  38       "20250331",
+  39       "20241231",
+  40       "20240930",
+  41       "20240630",
+  42       "20240331",
+  43       "20231231"
+  44     ],
+  45     "period_type": "cumulative",
+  46     "indicators": {
+  47       "revenue": {
+  48         "label": "营业总收入",
+  49         "unit": "元",
+  50         "definition": "合并报表营业总收入（累计）",
+  51         "source_column": "fixture",
+  52         "values": {
+  53           "20250930": 126632000000.0,
+  54           "20250630": 89389000000.0,
+  55           "20250331": 51405000000.0,
+  56           "20241231": 174409000000.0,
+  57           "20240930": 120500000000.0,
+  58           "20240630": 85000000000.0,
+  59           "20240331": 49000000000.0,
+  60           "20231231": 165000000000.0
+  61         }
+  62       },
+  63       "net_profit_parent": {
+  64         "label": "归母净利润",
+  65         "unit": "元",
+  66         "definition": "归属于母公司股东的净利润（累计）",
+  67         "source_column": "fixture",
+  68         "values": {
+  69           "20250930": 64212000000.0,
+  70           "20250630": 45478000000.0,
+  71           "20250331": 26847000000.0,
+  72           "20241231": 86228000000.0,
+  73           "20240930": 60000000000.0,
+  74           "20240630": 42500000000.0,
+  75           "20240331": 25000000000.0,
+  76           "20231231": 81000000000.0
+  77         }
+ 159       "bvps_adjusted": {
+ 160         "label": "每股净资产(调整后)",
+ 161         "unit": "元/股",
+ 162         "definition": "每股净资产=期末归母权益/期末股本（调整后口径）",
+ 163         "source_column": "fixture",
+ 164         "values": {
+ 165           "20250930": 216.95,
+ 166           "20250630": 200.99,
+ 167           "20250331": 216.32,
+ 168           "20241231": 195.36,
+ 169           "20240930": 195.0,
+ 170           "20240630": 185.0,
+ 171           "20240331": 180.0,
+ 172           "20231231": 190.0
+ 173         }
+ 174       }
+ 175     }
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "& ./.venv/Scripts/python.exe -B -c 'import sys, pytest, mcp, pandas; print(sys.version.split()[0], pytest.__version__, mcp.__file__, pandas.__version__)'" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -i 'BPS|per_share_equity|bvps|每股净资产|净资产/股' gateway/yanzhi_gateway .venv/Lib/site-packages/akshare/stock_feature/stock_finance_em.py .venv/Lib/site-packages/akshare/stock .venv/Lib/site-packages/akshare/stock_feature -g '*.py' | Select-Object -First 65" in D:\workplace\金融助手插件
+ exited 1 in 182ms:
+rg: .venv/Lib/site-packages/akshare/stock_feature/stock_finance_em.py: 系统找不到指定的路径。 (os error 3)
+rg: .venv/Lib/site-packages/akshare/stock_feature: 系统找不到指定的文件。 (os error 2)
+gateway/yanzhi_gateway\server.py:407:    bvps_item = (fd.get("indicators", {}).get("bvps_adjusted") or {}).get("values", {})
+gateway/yanzhi_gateway\server.py:408:    bvps_period = next((p for p in periods if bvps_item.get(p) is not None), "")
+gateway/yanzhi_gateway\server.py:409:    bvps = bvps_item.get(bvps_period) if bvps_period else None
+gateway/yanzhi_gateway\server.py:410:    book_equity = bvps * shares if bvps is not None and shares else None
+gateway/yanzhi_gateway\server.py:427:        "book_value_per_share": bvps,
+gateway/yanzhi_gateway\server.py:428:        "bvps_period": bvps_period or None,
+gateway/yanzhi_gateway\server.py:432:            "pb": "总市值 / (最近一期每股净资产 × 总股本)",
+gateway/yanzhi_gateway\server.py:445:                ("book_value_per_share", bvps),
+gateway/yanzhi_gateway\report.py:601:        f"收入、利润与 EPS 为累计口径；资产负债率与每股净资产为期末值。{scope}。"
+gateway/yanzhi_gateway\report.py:613:        '<p class="note">金额按元/万/亿换算；EPS 与每股净资产为元/股；比率为百分数。'
+gateway/yanzhi_gateway\adapters\sina_adapter.py:63:    "bvps_adjusted": {"primary": "每股净资产_调整后(元)"},
+gateway/yanzhi_gateway\crosscheck.py:73:    "bvps_adjusted": {
+gateway/yanzhi_gateway\crosscheck.py:74:        "label": "每股净资产(调整后)",
+gateway/yanzhi_gateway\crosscheck.py:76:        "definition": "每股净资产=期末归母权益/期末股本（调整后口径）",
+gateway/yanzhi_gateway\crosscheck.py:92:    "bvps_adjusted",
+.venv/Lib/site-packages/akshare/stock\finance\stock_ipo_summary_cninfo.py:70:        "发行前每股净资产",
+.venv/Lib/site-packages/akshare/stock\finance\stock_ipo_summary_cninfo.py:77:        "发行后每股净资产",
+.venv/Lib/site-packages/akshare/stock\finance\stock_ipo_summary_cninfo.py:93:    temp_df["发行前每股净资产"] = pd.to_numeric(
+.venv/Lib/site-packages/akshare/stock\finance\stock_ipo_summary_cninfo.py:94:        temp_df["发行前每股净资产"], errors="coerce"
+.venv/Lib/site-packages/akshare/stock\finance\stock_ipo_summary_cninfo.py:102:    temp_df["发行后每股净资产"] = pd.to_numeric(
+.venv/Lib/site-packages/akshare/stock\finance\stock_ipo_summary_cninfo.py:103:        temp_df["发行后每股净资产"], errors="coerce"
+.venv/Lib/site-packages/akshare/stock\finance\stock_yjbb_em.py:74:        "每股净资产",
+.venv/Lib/site-packages/akshare/stock\finance\stock_yjbb_em.py:109:            "每股净资产",
+.venv/Lib/site-packages/akshare/stock\finance\stock_yjbb_em.py:134:    big_df["每股净资产"] = pd.to_numeric(big_df["每股净资产"], errors="coerce")
+.venv/Lib/site-packages/akshare/stock\issue\stock_fhps_em.py:76:        "每股净资产",
+.venv/Lib/site-packages/akshare/stock\issue\stock_fhps_em.py:97:            "每股净资产",
+.venv/Lib/site-packages/akshare/stock\issue\stock_fhps_em.py:125:    big_df["每股净资产"] = pd.to_numeric(big_df["每股净资产"], errors="coerce")
+.venv/Lib/site-packages/akshare/stock\issue\stock_fhps_em.py:198:        "每股净资产",
+.venv/Lib/site-packages/akshare/stock\issue\stock_fhps_em.py:220:            "每股净资产",
+.venv/Lib/site-packages/akshare/stock\issue\stock_fhps_em.py:259:    big_df["每股净资产"] = pd.to_numeric(big_df["每股净资产"], errors="coerce")
+.venv/Lib/site-packages/akshare/stock\finance\stock_yjyg_em.py:70:        "每股净资产",
+.venv/Lib/site-packages/akshare/stock\finance\stock_yjyg_em.py:100:            "每股净资产",
+.venv/Lib/site-packages/akshare/stock\finance\stock_yjyg_em.py:129:    big_df["每股净资产"] = pd.to_numeric(big_df["每股净资产"], errors="coerce")
+.venv/Lib/site-packages/akshare/stock\quote\stock_profile_em.py:167:        "PER_NETCASH_OPERATE,BPS,BPS_NEDILUTED,COMMON_ACS,PER_SHARES,ISSUED_COMMON_SHARES,HK_COMMON_SHARES,"
+.venv/Lib/site-packages/akshare/stock\quote\stock_profile_em.py:188:        "BPS": "每股净资产(元)",
+.venv/Lib/site-packages/akshare/stock\quote\stock_profile_em.py:213:            "每股净资产(元)",
+.venv/Lib/site-packages/akshare/stock\quote\stock_xq.py:123:        "navps": "每股净资产",
+
+ succeeded in 1882ms:
+3.13.7 9.2.0 D:\workplace\金融助手插件\.venv\Lib\site-packages\mcp\__init__.py 3.1.1
+
+codex
+现有估值测试覆盖了 fixture 的 PE 和 PB 数值。接下来我会用纯内存回包验证来源冲突、身份未核验、缺失字段和四舍五入，并检查这些状态是否能从 manifest 恢复。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'def stock_financial_analysis_indicator_em|stock_individual_info_em|写入|write_text|to_csv|sqlite|mkdir' .venv/Lib/site-packages/akshare/stock/finance gateway/tests -g '*.py'; rg -n 'BPS|每股净资产|股本' .venv/Lib/site-packages/akshare/stock/finance/stock_finance_em.py" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$ls=Get-Content -Encoding utf8 gateway/yanzhi_gateway/adapters/sina_adapter.py; for($i=225;$i -le 264;$i++) { '"'{0,4} {1}' -f "'$i,$ls[$i-1] }; $ls=Get-Content -Encoding utf8 gateway/yanzhi_gateway/adapters/cninfo_adapter.py; for($i=18;$i -le 63;$i++) { '"'{0,4} {1}' -f "'$i,$ls[$i-1] }; $ls=Get-Content -Encoding utf8 gateway/yanzhi_gateway/adapters/tushare_adapter.py; for($i=240;$i -le 322;$i++) { '"'{0,4} {1}' -f "'$i,$ls[$i-1] }' in D:\workplace\金融助手插件
+ exited 1 in 168ms:
+gateway/tests\test_round1_fixes.py:317:        def stock_financial_analysis_indicator_em(self, **kwargs):
+gateway/tests\test_round1_fixes.py:337:        def stock_financial_analysis_indicator_em(self, **kwargs):
+rg: .venv/Lib/site-packages/akshare/stock/finance/stock_finance_em.py: IO error for operation on .venv/Lib/site-packages/akshare/stock/finance/stock_finance_em.py: 系统找不到指定的文件。 (os error 2)
+
+ succeeded in 164ms:
+ 225                     }
+ 226 
+ 227         if not any(
+ 228             value is not None
+ 229             for item in indicators.values()
+ 230             for value in item["values"].values()
+ 231         ):
+ 232             raise AdapterError("sina financials contain no usable indicator values")
+ 233         latest = period_list[0]
+ 234         if all(item["values"].get(latest) is None for item in indicators.values()):
+ 235             raise AdapterError("sina latest period has no usable indicator values")
+ 236 
+ 237         data = {
+ 238             "symbol": sec.code,
+ 239             "periods": period_list,
+ 240             "period_type": "cumulative",
+ 241             "ignored_periods": sorted(set(ignored)),
+ 242             "indicators": indicators,
+ 243         }
+ 244         return AdapterResult(
+ 245             data=data,
+ 246             source="sina",
+ 247             endpoint="akshare:stock_financial_analysis_indicator",
+ 248             as_of=period_list[0] if period_list else "",
+ 249             unit="CNY",
+ 250             fields={
+ 251                 "period_type": "累计（年初至报告期末）",
+ 252                 "reporting_scope": "以源站为准",
+ 253                 "identity_verified": False,
+ 254                 "ignored_periods": sorted(set(ignored)),
+ 255             },
+ 256             identity_verified=False,  # the Sina table carries no security code
+ 257         )
+ 258 
+ 259 
+ 260 def _has_data(rows, column: str) -> bool:
+ 261     return any(to_number(row.get(column)) is not None for _, row in rows)
+ 262 
+ 263 
+ 264 def _change_pct(price, prev):
+  18             import akshare as ak  # noqa: PLC0415 - optional dependency
+  19         except Exception as exc:
+  20             raise AdapterError("akshare is not installed") from exc
+  21         try:
+  22             frame = ak.stock_profile_cninfo(symbol=sec.code)
+  23         except Exception as exc:
+  24             raise AdapterError(f"cninfo stock_profile failed: {exc}") from exc
+  25         if frame is None or frame.empty:
+  26             raise AdapterError(f"cninfo has no profile for {sec.canonical}")
+  27         row = frame.to_dict("records")[0]
+  28         returned_code = clean_text(row.get("A股代码"))
+  29         if returned_code and returned_code != sec.code:
+  30             raise AdapterError(
+  31                 f"cninfo returned {returned_code} for requested {sec.code}"
+  32             )
+  33 
+  34         data = {
+  35             "symbol": sec.code,
+  36             "name": clean_text(row.get("A股简称") or row.get("公司名称")),
+  37             "full_name": clean_text(row.get("公司名称")),
+  38             "industry": clean_text(row.get("所属行业")),
+  39             "list_date": _compact_date(row.get("上市日期")),
+  40             "total_shares": None,
+  41             "float_shares": None,
+  42             "total_mv": None,
+  43             "float_mv": None,
+  44             "website": clean_text(row.get("官方网站")),
+  45         }
+  46         return AdapterResult(
+  47             data=data,
+  48             source="cninfo",
+  49             endpoint="stock_profile_cninfo",
+  50             as_of=datetime.now(CST).date().isoformat(),
+  51         )
+  52 
+  53     def get_quote(self, symbol: str) -> AdapterResult:
+  54         raise AdapterError("cninfo adapter only supports profiles")
+  55 
+  56     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+  57         raise AdapterError("cninfo adapter only supports profiles")
+  58 
+  59 
+  60 def _compact_date(value) -> str | None:
+  61     text = str(value or "").strip()
+  62     if not text:
+  63         return None
+ 240                     for _, row in income.iterrows()
+ 241                 },
+ 242             },
+ 243         }
+ 244 
+ 245         gross: dict[str, object] = {}
+ 246         net: dict[str, object] = {}
+ 247         debt: dict[str, object] = {}
+ 248         for _, row in income.iterrows():
+ 249             period = str(row["_period"])
+ 250             revenue = to_number(row.get("revenue"))
+ 251             cost = to_number(row.get("oper_cost"))
+ 252             profit = to_number(row.get("n_income"))
+ 253             gross[period] = (
+ 254                 round((revenue - cost) / revenue * 100, 4)
+ 255                 if revenue and cost is not None
+ 256                 else None
+ 257             )
+ 258             net[period] = (
+ 259                 round(profit / revenue * 100, 4) if revenue and profit is not None else None
+ 260             )
+ 261             assets = liabilities = None
+ 262             if period in balance.index:
+ 263                 brow = balance.loc[period]
+ 264                 assets = to_number(brow.get("total_assets"))
+ 265                 liabilities = to_number(brow.get("total_liab"))
+ 266             debt[period] = (
+ 267                 round(liabilities / assets * 100, 4)
+ 268                 if assets and liabilities is not None
+ 269                 else None
+ 270             )
+ 271 
+ 272         for key, values, column in (
+ 273             ("gross_margin", gross, "income.revenue-oper_cost"),
+ 274             ("net_margin", net, "income.n_income/revenue"),
+ 275             ("debt_ratio", debt, "balancesheet.total_liab/total_assets"),
+ 276         ):
+ 277             meta = FIN_INDICATORS[key]
+ 278             indicators[key] = {
+ 279                 "label": meta["label"],
+ 280                 "unit": meta["unit"],
+ 281                 "definition": meta["definition"],
+ 282                 "source_column": column,
+ 283                 "values": values,
+ 284             }
+ 285 
+ 286         if not any(
+ 287             value is not None
+ 288             for item in indicators.values()
+ 289             for value in item["values"].values()
+ 290         ):
+ 291             raise AdapterError("tushare financials contain no usable indicator values")
+ 292         latest = period_list[0]
+ 293         if all(item["values"].get(latest) is None for item in indicators.values()):
+ 294             raise AdapterError("tushare latest period has no usable indicator values")
+ 295 
+ 296         data = {
+ 297             "symbol": ts_code.split(".")[0],
+ 298             "periods": period_list,
+ 299             "period_type": "cumulative",
+ 300             "version_conflicts": sorted(set(version_conflicts)),
+ 301             "version_conflict_fields": sorted(conflict_fields),
+ 302             "ignored_periods": ignored,
+ 303             "indicators": indicators,
+ 304         }
+ 305         return AdapterResult(
+ 306             data=data,
+ 307             source="tushare",
+ 308             endpoint="income+balancesheet(report_type=1)",
+ 309             as_of=period_list[0],
+ 310             unit="CNY",
+ 311             fields={
+ 312                 "period_type": "累计（年初至报告期末）",
+ 313                 "reporting_scope": "合并报表",
+ 314                 "statement": "合并报表(report_type=1)",
+ 315                 "version_conflicts": sorted(set(version_conflicts)),
+ 316                 "version_conflict_fields": sorted(conflict_fields),
+ 317                 "ignored_periods": ignored,
+ 318             },
+ 319         )
+ 320 
+ 321 
+ 322 def _scale(value, factor: float):
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'tmp_path|write_|open\\(|mkdir\\(|generate_report\\(|main\\(' gateway/tests; rg -n 'def stock_financial_analysis_indicator_em' .venv/Lib/site-packages/akshare -g '*.py' -g '"'!**/__pycache__/**'"'" in D:\workplace\金融助手插件
+ succeeded in 197ms:
+gateway/tests\test_core.py:58:def test_cache_respects_ttl(tmp_path):
+gateway/tests\test_core.py:59:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests\test_core.py:66:def test_cache_stale_fallback(tmp_path):
+gateway/tests\test_core.py:67:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests\test_core.py:76:def test_server_serves_labelled_stale_data(monkeypatch, tmp_path):
+gateway/tests\test_core.py:85:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_report.py:9:def _fixture_server(monkeypatch, tmp_path):
+gateway/tests\test_report.py:11:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_report.py:14:def test_report_renders_fixture(monkeypatch, tmp_path):
+gateway/tests\test_report.py:15:    _fixture_server(monkeypatch, tmp_path)
+gateway/tests\test_report.py:89:def test_financials_cache_key_separates_period_counts(monkeypatch, tmp_path):
+gateway/tests\test_report.py:90:    _fixture_server(monkeypatch, tmp_path)
+gateway/tests\test_report.py:96:def test_report_financials_table(monkeypatch, tmp_path):
+gateway/tests\test_report.py:97:    _fixture_server(monkeypatch, tmp_path)
+gateway/tests\test_edge.py:33:def test_server_returns_structured_error(monkeypatch, tmp_path):
+gateway/tests\test_edge.py:35:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_edge.py:42:def test_server_rejects_bad_symbol(monkeypatch, tmp_path):
+gateway/tests\test_edge.py:44:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_round1_fixes.py:177:def test_cached_unverified_payload_is_flagged_on_read(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:194:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests\test_round1_fixes.py:216:def test_gateway_flags_unverified_identity(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:234:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_round1_fixes.py:278:def test_manifest_reports_run_consistency(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:284:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_round1_fixes.py:363:def test_run_scoped_manifest_isolates_concurrent_runs(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:369:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_round1_fixes.py:379:def test_manifest_accepts_prefixed_symbol_forms(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:385:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_round1_fixes.py:434:def _fixture_tools(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:443:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_round1_fixes.py:446:def test_history_and_announcements_tools(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:449:    _fixture_tools(monkeypatch, tmp_path)
+gateway/tests\test_round1_fixes.py:457:def test_valuation_and_risk_are_derived_from_checked_inputs(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:460:    _fixture_tools(monkeypatch, tmp_path)
+gateway/tests\test_round1_fixes.py:483:def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:485:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+.venv/Lib/site-packages/akshare\stock\issue\stock_finance_sina.py:188:def stock_financial_analysis_indicator_em(
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n 'valuation|估值|静态|PB|市净' README.md plugin.json .claude-plugin .codex-plugin .mcp.json commands skills -g '*.md' -g '*.json'; "'$p=Get-Content -Encoding utf8 gateway/yanzhi_gateway/utils.py; for($i=106;$i -le 120;$i++){ '"'{0,4} {1}' -f "'$i,$p[$i-1] }; for($i=157;$i -le 190;$i++){ if($i -le $p.Count){ '"'{0,4} {1}' -f "'$i,$p[$i-1] } }' in D:\workplace\金融助手插件
+ succeeded in 147ms:
+README.md:22:- **六个 skill**：公司速览、财报解读、静态估值、公告事件雷达、持仓复盘、价格风险扫描
+README.md:84:/yanzhi:valuation 600519
+README.md:140:skills/valuation/SKILL.md                         静态 PE/PB/盈利收益率推导
+README.md:144:commands/stock.md · earnings.md · valuation.md    快捷命令
+skills\valuation\SKILL.md:2:name: valuation
+skills\valuation\SKILL.md:3:description: 用已披露财报与当前市值推导 A 股的静态 PE、PB 和盈利收益率，并公开公式与输入。当用户问「估值多少倍」「PE/PB 是多少」「按去年利润算贵不贵（只看倍数，不给结论）」时使用；不做目标价或买卖建议。
+skills\valuation\SKILL.md:6:# A 股静态估值推导（可信版）
+skills\valuation\SKILL.md:12:1. **只调用 `get_valuation(symbol)`**；所有数字来自该工具，禁止记忆补全。
+skills\valuation\SKILL.md:16:   - `earnings_yield_pct` = 100 / PE(静态)。
+skills\valuation\SKILL.md:20:6. 身份与证据：`identity_verified=false` → 不做具名估值；`fixture` → 演示首行；`degraded` → 数据降级首行；`cache_state=stale` → 历史快照并写时点。
+skills\valuation\SKILL.md:27:2. `get_valuation(symbol, run_id=...)`
+skills\valuation\SKILL.md:34:# <名称>（<代码>）静态估值推导
+skills\valuation\SKILL.md:42:| 静态 PE | … 倍 / 无法计算 | 总市值 / 年报归母净利润 | 年报期 <period>，净利润 … |
+skills\valuation\SKILL.md:43:| PB | … 倍 / 无法计算 | 总市值 / (每股净资产 × 总股本) | 每股净资产 …（<期>），总股本 … |
+skills\valuation\SKILL.md:44:| 盈利收益率 | …% / 无法计算 | 100 / 静态 PE | 同上 |
+skills\stock-snapshot\SKILL.md:32:   - `get_quote(symbol, run_id=...)` —— 价格、涨跌幅、成交额、换手率、PE/PB、市值
+skills\stock-snapshot\SKILL.md:45:<用 1–2 句描述公司是做什么的、当前市值与估值大致位置，全部带来源。>
+skills\stock-snapshot\SKILL.md:54:| PE(动/TTM) / PB | xx 倍 / xx 倍 | get_quote · 2026-11-21 |
+commands\valuation.md:2:description: 推导一只 A 股的静态 PE、PB 与盈利收益率
+commands\valuation.md:11:2. `get_valuation(代码, run_id=<run_id>)`
+commands\valuation.md:13:4. 使用 `valuation` skill 的模板输出
+commands\valuation.md:15:口径写清：静态 PE 用最近年报归母净利润，不是 TTM；不给合理区间、目标价或买卖建议。
+ 106 def is_report_period(text: str) -> bool:
+ 107     """A-share financial periods are quarter ends, not arbitrary valid dates."""
+ 108     if len(text) != 8 or not text.isdigit():
+ 109         return False
+ 110     if text[4:] not in STANDARD_PERIOD_SUFFIXES:
+ 111         return False
+ 112     try:
+ 113         from datetime import datetime as _dt
+ 114 
+ 115         _dt.strptime(text, "%Y%m%d")
+ 116     except ValueError:
+ 117         return False
+ 118     return True
+ 119 
+ 120 
+ 157 def to_number(value: Any) -> float | int | None:
+ 158     """Coerce numpy/pandas values to plain JSON numbers; NaN -> None."""
+ 159     if value is None:
+ 160         return None
+ 161     try:
+ 162         f = float(value)
+ 163     except (TypeError, ValueError):
+ 164         return None
+ 165     if math.isnan(f) or math.isinf(f):
+ 166         return None
+ 167     return int(f) if f.is_integer() and abs(f) < 1e15 else f
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false)
+$env:PYTHONUTF8='"'1'
+@'
+import os, socket, sqlite3, sys
+from pathlib import Path
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"offline audit: network is disabled\")
+socket.socket.connect = socket.socket.connect_ex = deny_network
+socket.getaddrinfo = socket.create_connection = deny_network
+os.environ[\"YANZHI_ADAPTER\"] = \"fixture\"
+os.environ[\"YANZHI_CACHE\"] = \"audit-memory-only.db\"
+sys.path.insert(0, str(Path.cwd() / \"gateway\"))
+from yanzhi_gateway.cache import SqliteCache
+def memory_conn(self):
+    if not hasattr(self, \"_audit_conn\"):
+        self._audit_conn = sqlite3.connect(\":memory:\")
+    return self._audit_conn
+SqliteCache._conn = memory_conn
+import pytest
+os.environ[\"PYTEST_DISABLE_PLUGIN_AUTOLOAD\"] = \"1\"
+class ReadOnlyTmpPath:
+    @pytest.fixture
+    def tmp_path(self):
+        return Path.cwd()
+raise SystemExit(pytest.main([\"-q\", \"--tb=line\", \"-p\", \"no:cacheprovider\", \"-p\", \"no:tmpdir\", \"gateway/tests\"], plugins=[ReadOnlyTmpPath()]))
+
+'@ | & ./.venv/Scripts/python.exe -B -" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$p='"'.venv/Lib/site-packages/akshare/stock/issue/stock_finance_sina.py'; "'$lines=Get-Content -Encoding utf8 -LiteralPath $p; for($i=188; $i -le 250; $i++){ '"'{0,4} {1}' -f "'$i,$lines[$i-1] }; rg -n '"'\\bBPS\\b|PER_NETASSETS|每股净资产' research gateway/reviews -g '"'!*.log'"' | Select-Object -First 18" in D:\workplace\金融助手插件
+ exited 1 in 321ms:
+ 188 def stock_financial_analysis_indicator_em(
+ 189     symbol: str = "301389.SZ", indicator: str = "按报告期"
+ 190 ) -> pd.DataFrame:
+ 191     """
+ 192     东方财富-A股-财务分析-主要指标
+ 193     https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=SZ301389&color=b#/cwfx
+ 194     :param symbol: 股票代码（带市场标识）
+ 195     :type symbol: str
+ 196     :param indicator: choice of {"按报告期", "按单季度"}
+ 197     :type indicator: str
+ 198     :return: 东方财富-A股-财务分析-主要指标
+ 199     :rtype: pandas.DataFrame
+ 200     """
+ 201     if indicator == "按报告期":
+ 202         url = "https://datacenter.eastmoney.com/securities/api/data/get"
+ 203         params = {
+ 204             "type": "RPT_F10_FINANCE_MAINFINADATA",
+ 205             "sty": "APP_F10_MAINFINADATA",
+ 206             "quoteColumns": "",
+ 207             "filter": f"""(SECUCODE="{symbol}")""",
+ 208             "p": "1",
+ 209             "ps": "200",
+ 210             "sr": "-1",
+ 211             "st": "REPORT_DATE",
+ 212             "source": "HSF10",
+ 213             "client": "PC",
+ 214         }
+ 215     else:
+ 216         url = "https://datacenter.eastmoney.com/securities/api/data/v1/get"
+ 217         params = {
+ 218             "reportName": "RPT_F10_QTR_MAINFINADATA",
+ 219             "columns": "ALL",
+ 220             "quoteColumns": "",
+ 221             "filter": f"""(SECUCODE="{symbol}")""",
+ 222             "pageNumber": "1",
+ 223             "pageSize": "200",
+ 224             "sortTypes": "-1",
+ 225             "sortColumns": "REPORT_DATE",
+ 226             "source": "HSF10",
+ 227             "client": "PC",
+ 228         }
+ 229     r = http.get(url, params=params)
+ 230     data_json = r.json()
+ 231     temp_df = pd.DataFrame(data_json["result"]["data"])
+ 232     return temp_df
+ 233 
+ 234 
+ 235 def stock_financial_analysis_indicator(
+ 236     symbol: str = "600004", start_year: str = "1900"
+ 237 ) -> pd.DataFrame:
+ 238     """
+ 239     新浪财经-财务分析-财务指标
+ 240     https://money.finance.sina.com.cn/corp/go.php/vFD_FinancialGuideLine/stockid/600004/ctrl/2019/displaytype/4.phtml
+ 241     :param symbol: 股票代码
+ 242     :type symbol: str
+ 243     :param start_year: 开始年份
+ 244     :type start_year: str
+ 245     :return: 新浪财经-财务分析-财务指标
+ 246     :rtype: pandas.DataFrame
+ 247     """
+ 248     url = (
+ 249         f"https://money.finance.sina.com.cn/corp/go.php/vFD_FinancialGuideLine/"
+ 250         f"stockid/{symbol}/ctrl/2020/displaytype/4.phtml"
+
+ succeeded in 2535ms:
+..............................................................           [100%]
+62 passed in 1.48s
+
+ERROR: Reconnecting... 2/5
+ERROR: Reconnecting... 3/5
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false)
+$env:PYTHONUTF8='"'1'
+@'
+import os, socket, sqlite3, sys
+from pathlib import Path
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"offline audit: network is disabled\")
+socket.socket.connect = socket.socket.connect_ex = deny_network
+socket.getaddrinfo = socket.create_connection = deny_network
+os.environ[\"YANZHI_ADAPTER\"] = \"fixture\"
+os.environ[\"YANZHI_CACHE\"] = \"audit-memory-only.db\"
+sys.path.insert(0, str(Path.cwd() / \"gateway\"))
+from yanzhi_gateway.cache import SqliteCache
+def memory_conn(self):
+    if not hasattr(self, \"_audit_conn\"):
+        self._audit_conn = sqlite3.connect(\":memory:\")
+    return self._audit_conn
+SqliteCache._conn = memory_conn
+
+from dataclasses import replace
+from unittest.mock import patch
+import pandas as pd
+import akshare
+from yanzhi_gateway import server as srv
+from yanzhi_gateway.adapters.base import AdapterError
+from yanzhi_gateway.adapters.fixture import FixtureAdapter
+from yanzhi_gateway.adapters.akshare_adapter import AkshareAdapter
+from yanzhi_gateway.adapters.sina_adapter import SinaAdapter
+from yanzhi_gateway.adapters.tencent_adapter import TencentAdapter
+from yanzhi_gateway.registry import get_adapter
+
+S = \"600519.SH\"
+F = FixtureAdapter()
+def run(adapter):
+    srv._adapter = adapter
+    srv._cache = SqliteCache()
+    run_id = srv.reset_run_manifest()[\"run_id\"]
+    result = srv.get_valuation(S, run_id)
+    return result, srv.get_run_manifest(run_id, S)
+
+def sh(result):
+    data = result[\"data\"]
+    return [data[k] for k in (\"pe_static\",\"pb\",\"earnings_yield_pct\")]
+
+def case(q=None, p=None, f=None):
+    class A(FixtureAdapter):
+        def get_quote(self, s):
+            r = super().get_quote(s)
+            return q(r) if q else r
+        def get_profile(self, s):
+            r = super().get_profile(s)
+            return p(r) if p else r
+        def get_financials(self, s, periods):
+            r = super().get_financials(s, periods)
+            return f(r) if f else r
+    return A()
+
+def patch_data(result, **kwargs):
+    return replace(result, data=(result.data | kwargs))
+def patch_value(result, indicator, **kwargs):
+    result.data[\"indicators\"][indicator][\"values\"].update(kwargs)
+    return result
+def fail(*args, **kwargs):
+    raise AdapterError(\"synthetic source outage\")
+
+base, bm = run(F)
+rep, rm = run(F)
+assert sh(base) == [21.5684, 6.8239, 4.6364] and base[\"data\"][\"annual_period\"] == \"20241231\", sh(base)
+assert bm[\"complete\"] and bm[\"consistent\"] and bm[\"tool_calls\"] == 4
+assert bm[\"data_digest\"] == rm[\"data_digest\"] and bm[\"evidence_digest\"] == rm[\"evidence_digest\"]
+print(\"fixture:\", sh(base), base[\"provenance\"][\"as_of\"], base[\"data\"][\"inputs\"][\"quote\"][\"as_of\"], \"manifest=4/consistent/repeatable\")
+
+cc = {\"status\": \"conflict\", \"checked\": [\"total_mv\"],
+      \"secondary_source\": \"tencent\", \"secondary_as_of\": \"2026-11-20T15:00:00+08:00\",
+      \"conflicts\": [{\"field\":\"total_mv\",\"primary\":1859800000000,\"secondary\":2000000000000,\"tolerance_pct\":0.01}]}
+changed, cm = run(case(q=lambda r: replace(r, cross_check=cc),
+                       f=lambda r: replace(r, identity_verified=False, degraded=True,
+                                           degraded_reason=\"financial identity unverified\")))
+assert changed[\"data\"] == base[\"data\"]
+assert changed[\"provenance\"][\"content_hash\"] == base[\"provenance\"][\"content_hash\"]
+assert cm[\"data_digest\"] == bm[\"data_digest\"] and cm[\"evidence_digest\"] "'!= bm["evidence_digest"]
+assert cm["complete"] and all("cross_check" not in x and "identity_verified" not in x for x in cm["entries"])
+print("evidence:", sh(changed), changed["provenance"]["degraded"], changed["provenance"]["cross_check"]["status"], "same data_digest; changed opaque evidence_digest")
+
+class RawEastmoney:
+    def __init__(self, profit=25_000_000, mv=200_000_000, code=True, revised=None):
+        self.profit, self.mv, self.code, self.revised = profit, mv, code, revised
+    def stock_zh_a_spot_em(self):
+        return pd.DataFrame([{"代码":"600519","名称":"测试证券","最新价":20,"总市值":self.mv}])
+    def stock_individual_info_em(self, **kwargs):
+        rows = [("总股本", 10_000_000), ("股票简称","合成公司")]
+        return pd.DataFrame(rows + ([("股票代码","600519")] if self.code else []))
+    def stock_financial_analysis_indicator_em(self, **kwargs):
+        rows = [{"SECUCODE": S, "REPORT_DATE":"2025-09-30","PARENTNETPROFIT":20_000_000,"BPS":5.0},
+                {"SECUCODE": S, "REPORT_DATE":"2024-12-31","PARENTNETPROFIT":self.profit,"BPS":4.0,"NOTICE_DATE":"2025-03-30"}]
+        if self.revised is not None:
+            rows.append(rows[-1] | {"PARENTNETPROFIT":self.revised,"NOTICE_DATE":"2025-04-30"})
+        return pd.DataFrame(rows)
+def raw_sina(**kwargs):
+    return pd.DataFrame([{"日期":"2025-09-30","每股净资产_调整后(元)":5.0}])
+os.environ.pop("YANZHI_TUSHARE_TOKEN", None)
+with patch.object(AkshareAdapter,"_ak",return_value=RawEastmoney()), patch.object(TencentAdapter,"get_quote",fail), patch.object(SinaAdapter,"get_quote",fail), patch.object(akshare,"stock_financial_analysis_indicator",raw_sina):
+    default, dm = run(get_adapter("auto"))
+    alt = SinaAdapter().get_financials(S, 8)
+    assert alt.data["indicators"]["bvps_adjusted"]["values"]["20250930"] == 5.0 and not alt.identity_verified
+    assert sh(default) == [8.0,None,12.5] and default["data"]["inputs"]["financials"]["source"] == "eastmoney"
+print("default route:", sh(default), default["data"]["missing"], "Sina BVPS available but unverified")
+
+with patch.object(AkshareAdapter,"_ak",return_value=RawEastmoney(code=False, revised=50_000_000)):
+    revision, vm = run(AkshareAdapter())
+    fin = srv.get_financials(S, 8)
+    profile = srv.get_profile(S)
+    assert sh(revision) == [4.0,None,25.0] and fin["data"]["version_conflicts"] == ["20241231"]
+    assert "version_conflicts" not in revision["data"] and profile["provenance"]["fields"]["identity_verified"] is True
+print("revision:", sh(revision), fin["data"]["version_conflicts"], "valuation omits conflict; profile with missing code reports verified")
+
+pb_old, _ = run(case(f=lambda r: patch_value(r,"bvps_adjusted",**{"20250930":None})))
+assert pb_old["data"]["bvps_period"] == "20250630" and pb_old["data"]["missing"] == []
+pb_split, _ = run(case(q=lambda r: patch_data(r,total_mv=200_000_000),
+                       p=lambda r: patch_data(r,total_shares=20_000_000),
+                       f=lambda r: patch_value(r,"bvps_adjusted",**{"20250930":10})))
+assert pb_split["data"]["pb"] == 1.0 and pb_split["data"]["book_equity"] == 200_000_000
+print("PB:", pb_old["data"]["bvps_period"], pb_old["data"]["pb"], pb_old["data"]["missing"], "split: report shares=10m -> correct PB=2; tool=1")
+
+unavailable, um = run(case(p=fail))
+assert unavailable["error_code"] == "SOURCE_ERROR" and um["consistent"] and not um["complete"] and um["failures"] == 2
+print("profile outage:", unavailable["error_code"], "manifest consistent/complete/failures", um["consistent"], um["complete"], um["failures"])
+
+def mcap_profit(mcap, profit):
+    return run(case(q=lambda r:patch_data(r,total_mv=mcap),
+                    f=lambda r:patch_value(r,"net_profit_parent",**{"20241231":profit})))[0]
+precision = mcap_profit(123_454, 100_000_000)
+tiny = mcap_profit(4_000, 100_000_000)
+assert precision["data"]["earnings_yield_pct"] == 83333.3333 and tiny["data"]["pe_static"] == 0.0 and tiny["data"]["earnings_yield_pct"] is None
+print("precision:", sh(precision), "expected", round(100*100_000_000/123_454,4), "tiny", sh(tiny))
+
+with patch.object(AkshareAdapter,"_ak",return_value=RawEastmoney(mv=-200_000_000)):
+    negative, _ = run(AkshareAdapter())
+assert sh(negative) == [-8.0,None,None] and "market_cap" not in negative["data"]["missing"]
+zero = mcap_profit(0, 25_000_000)
+loss = mcap_profit(200_000_000,-25_000_000)
+null = mcap_profit(200_000_000,None)
+assert zero["data"]["pe_static"] is None and "market_cap" not in zero["data"]["missing"]
+assert loss["data"]["pe_static"] is None and loss["data"]["earnings_yield_pct"] is None
+assert null["data"]["pe_static"] is None and "annual_net_profit" in null["data"]["missing"]
+print("sign/missing:", sh(negative), sh(zero), zero["data"]["missing"], sh(loss), sh(null), null["data"]["missing"])
+
+fallback, _ = run(case(q=lambda r:patch_data(r,total_mv=None,price=20),
+                       p=lambda r:patch_data(r,total_shares=10_000_000)))
+assert fallback["data"]["market_cap"] == 200_000_000 and "price" not in fallback["data"] and len(fallback["data"]["formulas"]) == 3
+srv._adapter = F
+srv._cache = SqliteCache()
+srv.get_quote(S)
+with srv._cache._conn() as conn:
+    conn.execute("UPDATE cache SET created_at = created_at - 90")
+with patch.object(F,"get_quote",fail):
+    rid = srv.reset_run_manifest()["run_id"]
+    stale = srv.get_valuation(S,rid)
+    sm = srv.get_run_manifest(rid,S)
+assert stale["provenance"]["cache_state"] == "miss" and not stale["provenance"]["degraded"] and sm["entries"][0]["cache_state"] == "stale"
+print("fallback:", fallback["data"]["market_cap"], "price/market-cap formula absent; stale cache manifest/valuation:", sm["entries"][0]["cache_state"], stale["provenance"]["cache_state"])
+
+'"'@ | & ./.venv/Scripts/python.exe -B -" in D:\workplace\金融助手插件
+ exited 1 in 1829ms:
+Traceback (most recent call last):
+  File "<stdin>", line 65, in <module>
+AssertionError: [21.5684, 6.8241, 4.6364]
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false)
+$env:PYTHONUTF8='"'1'
+@'
+import os, socket, sqlite3, sys
+from pathlib import Path
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"offline audit: network is disabled\")
+socket.socket.connect = socket.socket.connect_ex = deny_network
+socket.getaddrinfo = socket.create_connection = deny_network
+os.environ[\"YANZHI_ADAPTER\"] = \"fixture\"
+os.environ[\"YANZHI_CACHE\"] = \"audit-memory-only.db\"
+sys.path.insert(0, str(Path.cwd() / \"gateway\"))
+from yanzhi_gateway.cache import SqliteCache
+def memory_conn(self):
+    if not hasattr(self, \"_audit_conn\"):
+        self._audit_conn = sqlite3.connect(\":memory:\")
+    return self._audit_conn
+SqliteCache._conn = memory_conn
+
+from dataclasses import replace
+from unittest.mock import patch
+import pandas as pd
+import akshare
+from yanzhi_gateway import server as srv
+from yanzhi_gateway.adapters.base import AdapterError
+from yanzhi_gateway.adapters.fixture import FixtureAdapter
+from yanzhi_gateway.adapters.akshare_adapter import AkshareAdapter
+from yanzhi_gateway.adapters.sina_adapter import SinaAdapter
+from yanzhi_gateway.adapters.tencent_adapter import TencentAdapter
+from yanzhi_gateway.registry import get_adapter
+
+S = \"600519.SH\"
+F = FixtureAdapter()
+def run(adapter):
+    srv._adapter = adapter
+    srv._cache = SqliteCache()
+    run_id = srv.reset_run_manifest()[\"run_id\"]
+    result = srv.get_valuation(S, run_id)
+    return result, srv.get_run_manifest(run_id, S)
+
+def sh(result):
+    data = result[\"data\"]
+    return [data[k] for k in (\"pe_static\",\"pb\",\"earnings_yield_pct\")]
+
+def case(q=None, p=None, f=None):
+    class A(FixtureAdapter):
+        def get_quote(self, s):
+            r = super().get_quote(s)
+            return q(r) if q else r
+        def get_profile(self, s):
+            r = super().get_profile(s)
+            return p(r) if p else r
+        def get_financials(self, s, periods):
+            r = super().get_financials(s, periods)
+            return f(r) if f else r
+    return A()
+
+def patch_data(result, **kwargs):
+    return replace(result, data=(result.data | kwargs))
+def patch_value(result, indicator, **kwargs):
+    result.data[\"indicators\"][indicator][\"values\"].update(kwargs)
+    return result
+def fail(*args, **kwargs):
+    raise AdapterError(\"synthetic source outage\")
+
+base, bm = run(F)
+rep, rm = run(F)
+assert sh(base) == [21.5684, 6.8241, 4.6364] and base[\"data\"][\"annual_period\"] == \"20241231\", sh(base)
+assert bm[\"complete\"] and bm[\"consistent\"] and bm[\"tool_calls\"] == 4
+assert bm[\"data_digest\"] == rm[\"data_digest\"] and bm[\"evidence_digest\"] == rm[\"evidence_digest\"]
+print(\"fixture:\", sh(base), base[\"provenance\"][\"as_of\"], base[\"data\"][\"inputs\"][\"quote\"][\"as_of\"], \"manifest=4/consistent/repeatable\")
+
+cc = {\"status\": \"conflict\", \"checked\": [\"total_mv\"],
+      \"secondary_source\": \"tencent\", \"secondary_as_of\": \"2026-11-20T15:00:00+08:00\",
+      \"conflicts\": [{\"field\":\"total_mv\",\"primary\":1859800000000,\"secondary\":2000000000000,\"tolerance_pct\":0.01}]}
+changed, cm = run(case(q=lambda r: replace(r, cross_check=cc),
+                       f=lambda r: replace(r, identity_verified=False, degraded=True,
+                                           degraded_reason=\"financial identity unverified\")))
+assert changed[\"data\"] == base[\"data\"]
+assert changed[\"provenance\"][\"content_hash\"] == base[\"provenance\"][\"content_hash\"]
+assert cm[\"data_digest\"] == bm[\"data_digest\"] and cm[\"evidence_digest\"] "'!= bm["evidence_digest"]
+assert cm["complete"] and all("cross_check" not in x and "identity_verified" not in x for x in cm["entries"])
+print("evidence:", sh(changed), changed["provenance"]["degraded"], changed["provenance"]["cross_check"]["status"], "same data_digest; changed opaque evidence_digest")
+
+class RawEastmoney:
+    def __init__(self, profit=25_000_000, mv=200_000_000, code=True, revised=None):
+        self.profit, self.mv, self.code, self.revised = profit, mv, code, revised
+    def stock_zh_a_spot_em(self):
+        return pd.DataFrame([{"代码":"600519","名称":"测试证券","最新价":20,"总市值":self.mv}])
+    def stock_individual_info_em(self, **kwargs):
+        rows = [("总股本", 10_000_000), ("股票简称","合成公司")]
+        return pd.DataFrame(rows + ([("股票代码","600519")] if self.code else []))
+    def stock_financial_analysis_indicator_em(self, **kwargs):
+        rows = [{"SECUCODE": S, "REPORT_DATE":"2025-09-30","PARENTNETPROFIT":20_000_000,"BPS":5.0},
+                {"SECUCODE": S, "REPORT_DATE":"2024-12-31","PARENTNETPROFIT":self.profit,"BPS":4.0,"NOTICE_DATE":"2025-03-30"}]
+        if self.revised is not None:
+            rows.append(rows[-1] | {"PARENTNETPROFIT":self.revised,"NOTICE_DATE":"2025-04-30"})
+        return pd.DataFrame(rows)
+def raw_sina(**kwargs):
+    return pd.DataFrame([{"日期":"2025-09-30","每股净资产_调整后(元)":5.0}])
+os.environ.pop("YANZHI_TUSHARE_TOKEN", None)
+with patch.object(AkshareAdapter,"_ak",return_value=RawEastmoney()), patch.object(TencentAdapter,"get_quote",fail), patch.object(SinaAdapter,"get_quote",fail), patch.object(akshare,"stock_financial_analysis_indicator",raw_sina):
+    default, dm = run(get_adapter("auto"))
+    alt = SinaAdapter().get_financials(S, 8)
+    assert alt.data["indicators"]["bvps_adjusted"]["values"]["20250930"] == 5.0 and not alt.identity_verified
+    assert sh(default) == [8.0,None,12.5] and default["data"]["inputs"]["financials"]["source"] == "eastmoney"
+print("default route:", sh(default), default["data"]["missing"], "Sina BVPS available but unverified")
+
+with patch.object(AkshareAdapter,"_ak",return_value=RawEastmoney(code=False, revised=50_000_000)):
+    revision, vm = run(AkshareAdapter())
+    fin = srv.get_financials(S, 8)
+    profile = srv.get_profile(S)
+    assert sh(revision) == [4.0,None,25.0] and fin["data"]["version_conflicts"] == ["20241231"]
+    assert "version_conflicts" not in revision["data"] and profile["provenance"]["fields"]["identity_verified"] is True
+print("revision:", sh(revision), fin["data"]["version_conflicts"], "valuation omits conflict; profile with missing code reports verified")
+
+pb_old, _ = run(case(f=lambda r: patch_value(r,"bvps_adjusted",**{"20250930":None})))
+assert pb_old["data"]["bvps_period"] == "20250630" and pb_old["data"]["missing"] == []
+pb_split, _ = run(case(q=lambda r: patch_data(r,total_mv=200_000_000),
+                       p=lambda r: patch_data(r,total_shares=20_000_000),
+                       f=lambda r: patch_value(r,"bvps_adjusted",**{"20250930":10})))
+assert pb_split["data"]["pb"] == 1.0 and pb_split["data"]["book_equity"] == 200_000_000
+print("PB:", pb_old["data"]["bvps_period"], pb_old["data"]["pb"], pb_old["data"]["missing"], "split: report shares=10m -> correct PB=2; tool=1")
+
+unavailable, um = run(case(p=fail))
+assert unavailable["error_code"] == "SOURCE_ERROR" and um["consistent"] and not um["complete"] and um["failures"] == 2
+print("profile outage:", unavailable["error_code"], "manifest consistent/complete/failures", um["consistent"], um["complete"], um["failures"])
+
+def mcap_profit(mcap, profit):
+    return run(case(q=lambda r:patch_data(r,total_mv=mcap),
+                    f=lambda r:patch_value(r,"net_profit_parent",**{"20241231":profit})))[0]
+precision = mcap_profit(123_454, 100_000_000)
+tiny = mcap_profit(4_000, 100_000_000)
+assert precision["data"]["earnings_yield_pct"] == 83333.3333 and tiny["data"]["pe_static"] == 0.0 and tiny["data"]["earnings_yield_pct"] is None
+print("precision:", sh(precision), "expected", round(100*100_000_000/123_454,4), "tiny", sh(tiny))
+
+with patch.object(AkshareAdapter,"_ak",return_value=RawEastmoney(mv=-200_000_000)):
+    negative, _ = run(AkshareAdapter())
+assert sh(negative) == [-8.0,None,None] and "market_cap" not in negative["data"]["missing"]
+zero = mcap_profit(0, 25_000_000)
+loss = mcap_profit(200_000_000,-25_000_000)
+null = mcap_profit(200_000_000,None)
+assert zero["data"]["pe_static"] is None and "market_cap" not in zero["data"]["missing"]
+assert loss["data"]["pe_static"] is None and loss["data"]["earnings_yield_pct"] is None
+assert null["data"]["pe_static"] is None and "annual_net_profit" in null["data"]["missing"]
+print("sign/missing:", sh(negative), sh(zero), zero["data"]["missing"], sh(loss), sh(null), null["data"]["missing"])
+
+fallback, _ = run(case(q=lambda r:patch_data(r,total_mv=None,price=20),
+                       p=lambda r:patch_data(r,total_shares=10_000_000)))
+assert fallback["data"]["market_cap"] == 200_000_000 and "price" not in fallback["data"] and len(fallback["data"]["formulas"]) == 3
+srv._adapter = F
+srv._cache = SqliteCache()
+srv.get_quote(S)
+with srv._cache._conn() as conn:
+    conn.execute("UPDATE cache SET created_at = created_at - 90")
+with patch.object(F,"get_quote",fail):
+    rid = srv.reset_run_manifest()["run_id"]
+    stale = srv.get_valuation(S,rid)
+    sm = srv.get_run_manifest(rid,S)
+assert stale["provenance"]["cache_state"] == "miss" and not stale["provenance"]["degraded"] and sm["entries"][0]["cache_state"] == "stale"
+print("fallback:", fallback["data"]["market_cap"], "price/market-cap formula absent; stale cache manifest/valuation:", sm["entries"][0]["cache_state"], stale["provenance"]["cache_state"])
+
+'"'@ | & ./.venv/Scripts/python.exe -B -" in D:\workplace\金融助手插件
+ succeeded in 1977ms:
+fixture: [21.5684, 6.8241, 4.6364] 20241231 2026-11-20T15:00:00+08:00 manifest=4/consistent/repeatable
+evidence: [21.5684, 6.8241, 4.6364] False unavailable same data_digest; changed opaque evidence_digest
+default route: [8.0, None, 12.5] ['book_value_per_share'] Sina BVPS available but unverified
+revision: [4.0, None, 25.0] ['20241231'] valuation omits conflict; profile with missing code reports verified
+PB: 20250630 7.366 [] split: report shares=10m -> correct PB=2; tool=1
+profile outage: SOURCE_ERROR manifest consistent/complete/failures True False 2
+precision: [0.0012, 0.0, 83333.3333] expected 81001.8306 tiny [0.0, 0.0, None]
+sign/missing: [-8.0, None, None] [None, None, None] [] [None, 0.0007, None] [None, 0.0007, None] ['annual_net_profit']
+fallback: 200000000 price/market-cap formula absent; stale cache manifest/valuation: stale miss
+

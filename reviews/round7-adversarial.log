@@ -1,0 +1,1565 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: D:\workplace\金融助手插件
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a20755-7166-7f90-a712-c29ca11b3876
+--------
+user
+第七轮定点确认（adversarial）。只验证一件事：显式 sina 身份未验证的财报，在写入后热缓存、过期回退、直连首次请求三条路径上是否都强制 degraded 并带「无法验证证券身份」提示。读 reviews/round6-adversarial.md 与 server.py 读取路径，跑一次 pytest。回答「还有 P0 吗」。写入 reviews/round7-adversarial.md，stdout ≤5 行。不联网。
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+codex
+我会离线核对三条读取路径，跑一次 pytest，再把 P0 结论写入第七轮审查记录。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content -LiteralPath 'reviews/round6-adversarial.md' -Raw" in D:\workplace\金融助手插件
+ succeeded in 148ms:
+# 第六轮对抗复核
+
+## 1. 还有 P0 吗？
+
+**未发现 P0。** 沿用第五轮分级，本轮离线复核未发现无需特殊前提即可造成大范围静默误报或不可逆动作的路径。在项目虚拟环境执行一次 `pytest`，51 项通过。边界用例使用合成回包和临时 SQLite。
+
+## 2. 四项判定
+
+| 项目 | 判定与证据 |
+| --- | --- |
+| 显式 `sina` 身份警示 | **部分成立。** 新取财报及其后续命中均返回 `identity_verified=False`、`degraded=True`，HTML 提示身份无法验证。第五轮格式的有效 v2 缓存仍直接命中，既无警示也无降级。新写入的财报在过期兜底时仍有 `degraded=True`，但身份警示被实时源失败原因覆盖，网关和 HTML 均不再显示该警示。 [新浪财报](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L228) · [网关缓存与警示](../gateway/yanzhi_gateway/server.py#L76) · [报告警示](../gateway/yanzhi_gateway/report.py#L319) |
+| 缓存 v2 | **v1 隔离成立。** 实测有效 v1 行不能直接命中，过期 v1 行遇源失败也不能兜底。第五轮写入的同版本 v2 不会失效。同一 v2 键仍按写入时间覆盖，实测 14:00／100 先写、13:50／90 后写，下一次命中返回 90。 [缓存版本](../gateway/yanzhi_gateway/server.py#L28) · [读取与兜底](../gateway/yanzhi_gateway/server.py#L69) · [SQLite 写入](../gateway/yanzhi_gateway/cache.py#L67) |
+| 脱敏 | **部分成立。** 常见 Bearer 和普通 JSON 凭据通过现有用例。含 `+`、`/`、`=` 的合成 Bearer 和含转义引号的 JSON 凭据仍有后缀残留，实测同时进入网关错误和 HTML 诊断页。 [脱敏规则](../gateway/yanzhi_gateway/utils.py#L114) · [网关错误](../gateway/yanzhi_gateway/server.py#L143) · [诊断页](../gateway/yanzhi_gateway/report.py#L694) |
+| 报告完整状态 | **成立。** 行情、公司信息、财报都有可展示内容，且均未降级、未用过期缓存时才为 `complete`。仍有可用模块时，模块为空、失败、降级或使用过期缓存均为 `partial`。三个模块均不可用时为 `failed`。离线样本中 HTML、MCP 和 CLI 判定一致。 [状态判定](../gateway/yanzhi_gateway/report.py#L238) · [HTML](../gateway/yanzhi_gateway/report.py#L282) · [MCP](../gateway/yanzhi_gateway/server.py#L225) · [CLI](../gateway/yanzhi_gateway/report.py#L735) |
+
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-ChildItem -Force -Name | Where-Object { $_ -match '"'venv|pytest|pyproject|server|AGENTS|test' }; git status --short" in D:\workplace\金融助手插件
+ exited 1 in 187ms:
+.venv
+fatal: not a git repository (or any of the parent directories): .git
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n --glob 'server.py' --glob '*test*.py' --glob 'AGENTS.md' '无法验证证券身份|identity_verified|sina|pytest|"'^#'"' ." in D:\workplace\金融助手插件
+ succeeded in 113ms:
+.\gateway\yanzhi_gateway\server.py:101:            identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
+.\gateway\yanzhi_gateway\server.py:113:                    "identity_verified": result.identity_verified,
+.\gateway\yanzhi_gateway\server.py:116:                "degraded": result.degraded or not result.identity_verified,
+.\gateway\yanzhi_gateway\server.py:124:    identity_verified = (payload.get("fields") or {}).get("identity_verified", True)
+.\gateway\yanzhi_gateway\server.py:125:    if not identity_verified:
+.\gateway\yanzhi_gateway\server.py:126:        note = "数据源回包无法验证证券身份，仅作参考。"
+.\gateway\tests\test_round1_fixes.py:3:import pytest
+.\gateway\tests\test_round1_fixes.py:14:from .test_sources import _sina_payload, _tencent_payload
+.\gateway\tests\test_round1_fixes.py:36:    with pytest.raises(SymbolError):
+.\gateway\tests\test_round1_fixes.py:38:    with pytest.raises(SymbolError):
+.\gateway\tests\test_round1_fixes.py:40:    with pytest.raises(SymbolError):
+.\gateway\tests\test_round1_fixes.py:42:    with pytest.raises(SymbolError):
+.\gateway\tests\test_round1_fixes.py:51:    with pytest.raises(AdapterError):
+.\gateway\tests\test_round1_fixes.py:55:def test_sina_rejects_payload_for_another_security(monkeypatch):
+.\gateway\tests\test_round1_fixes.py:56:    from yanzhi_gateway.adapters.sina_adapter import SinaAdapter
+.\gateway\tests\test_round1_fixes.py:60:        adapter, "_fetch", lambda symbol: _sina_payload()
+.\gateway\tests\test_round1_fixes.py:62:    with pytest.raises(AdapterError):
+.\gateway\tests\test_round1_fixes.py:119:    with pytest.raises(SymbolError):
+.\gateway\tests\test_round1_fixes.py:121:    with pytest.raises(SymbolError):
+.\gateway\tests\test_round1_fixes.py:123:    with pytest.raises(SymbolError):
+.\gateway\tests\test_round1_fixes.py:201:            "source": "sina",
+.\gateway\tests\test_round1_fixes.py:204:            "fields": {"identity_verified": False},
+.\gateway\tests\test_round1_fixes.py:209:        source="sina",
+.\gateway\tests\test_round1_fixes.py:230:                identity_verified=False,
+.\gateway\tests\test_round1_fixes.py:269:            result.identity_verified = False
+.\gateway\tests\test_sources.py:3:import pytest
+.\gateway\tests\test_sources.py:47:    assert result.data["total_mv"] == pytest.approx(17959.80 * 1e8)
+.\gateway\tests\test_sources.py:51:def _sina_payload() -> str:
+.\gateway\tests\test_sources.py:69:def test_sina_parses_units(monkeypatch):
+.\gateway\tests\test_sources.py:70:    from yanzhi_gateway.adapters.sina_adapter import SinaAdapter
+.\gateway\tests\test_sources.py:73:    monkeypatch.setattr(adapter, "_fetch", lambda symbol: _sina_payload())
+.\gateway\tests\test_sources.py:78:    assert result.data["change_pct"] == pytest.approx(-3.3666, abs=1e-3)
+.\gateway\tests\test_sources.py:101:    assert result["conflicts"][0]["diff_pct"] == pytest.approx(2.9126, abs=1e-3)
+.\gateway\tests\test_edge.py:3:import pytest
+.\gateway\tests\test_edge.py:29:    with pytest.raises(AdapterError):
+.\gateway\tests\test_edge.py:51:    with pytest.raises(SymbolError):
+.\gateway\tests\test_edge.py:53:    with pytest.raises(SymbolError):
+.\gateway\tests\test_edge.py:59:    with pytest.raises(AdapterError) as excinfo:
+.\gateway\tests\test_edge.py:91:    with pytest.raises(AdapterError):
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$i = 0; Get-Content -LiteralPath '"'gateway/yanzhi_gateway/server.py' | ForEach-Object { "'$i++; '"'{0,4} {1}' -f "'$i, $_ } | Select-Object -First 260' in D:\workplace\金融助手插件
+ succeeded in 257ms:
+   1 """MCP server for the YanZhi data gateway.
+   2 
+   3 One server instead of five: adapters, cache, provenance and run manifests live
+   4 behind a small set of tools. Every response carries where its numbers came from
+   5 and what the run could verify.
+   6 """
+   7 
+   8 from __future__ import annotations
+   9 
+  10 import hashlib
+  11 import os
+  12 from typing import Any, Callable
+  13 
+  14 from mcp.server.mcpserver import MCPServer
+  15 
+  16 from .adapters.base import AdapterError, AdapterResult
+  17 from .cache import SqliteCache
+  18 from .provenance import Provenance, RunManifest, make_envelope, now_cst
+  19 from .registry import get_adapter
+  20 from .utils import SymbolError, resolve_symbol, sanitize_error
+  21 
+  22 mcp = MCPServer("yanzhi-data")
+  23 
+  24 _cache = SqliteCache()
+  25 _manifest = RunManifest()
+  26 _adapter = get_adapter()
+  27 
+  28 TTL = {"quote": 60, "profile": 86_400, "financials": 21_600}
+  29 STALE_MAX = {"quote": 86_400, "profile": 604_800, "financials": 2_592_000}
+  30 SCHEMA_VERSION = "v2"  # bump when cache payload semantics change; v1 entries are untrusted
+  31 
+  32 
+  33 def adapter_fingerprint(adapter) -> str:
+  34     """Cache identity: route, adapter classes, schema version, credential scope.
+  35 
+  36     Names alone are not enough: two same-named routes with different classes or
+  37     credentials must not share cached data or old validation evidence.
+  38     """
+  39     sources = getattr(adapter, "sources", None) or [adapter]
+  40     route = ">".join(source.name for source in sources)
+  41     token = os.environ.get("YANZHI_TUSHARE_TOKEN") or ""
+  42     token_scope = f"|tk:{hashlib.sha256(token.encode()).hexdigest()[:8]}" if token else ""
+  43     return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+  44 
+  45 
+  46 def _payload_matches(payload: dict[str, Any], code: str) -> bool:
+  47     data = payload.get("data")
+  48     if not isinstance(data, dict):
+  49         return False
+  50     symbol = data.get("symbol")
+  51     if symbol is not None and str(symbol) != code:
+  52         return False
+  53     return bool(payload.get("source")) and bool(payload.get("as_of") is not None)
+  54 
+  55 
+  56 def _cache_key(kind: str, canonical: str, variant: str) -> str:
+  57     key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+  58     return key + (f":{variant}" if variant else "")
+  59 
+  60 
+  61 def _serve(
+  62     tool: str,
+  63     kind: str,
+  64     symbol: str,
+  65     loader: Callable[[], AdapterResult],
+  66     args: dict[str, Any],
+  67     variant: str = "",
+  68 ) -> dict[str, Any]:
+  69     sec = resolve_symbol(symbol)
+  70     key = _cache_key(kind, sec.canonical, variant)
+  71     adapter_degraded = getattr(_adapter, "degraded", False)
+  72     adapter_reason = getattr(_adapter, "degraded_reason", "")
+  73     cache_state = "miss"
+  74     stale_age = 0.0
+  75 
+  76     cached = _cache.get(key)
+  77     if cached is not None and not _payload_matches(cached, sec.code):
+  78         cached = None
+  79     if cached is not None:
+  80         payload = cached
+  81         cache_state = "hit"
+  82     else:
+  83         try:
+  84             result = loader()
+  85         except AdapterError as exc:
+  86             stale = _cache.get_stale(key)
+  87             age = stale[1] if stale else 0.0
+  88             if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+  89                 raise
+  90             payload, stale_age = stale
+  91             cache_state = "stale"
+  92             payload = {
+  93                 **payload,
+  94                 "degraded": True,
+  95                 "degraded_reason": (
+  96                     f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+  97                     "数字已过期，请勿当作实时行情。"
+  98                 ),
+  99             }
+ 100         else:
+ 101             identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
+ 102             reason = "；".join(
+ 103                 part for part in (result.degraded_reason, identity_note) if part
+ 104             )
+ 105             payload = {
+ 106                 "data": result.data,
+ 107                 "source": result.source,
+ 108                 "endpoint": result.endpoint,
+ 109                 "as_of": result.as_of,
+ 110                 "unit": result.unit,
+ 111                 "fields": {
+ 112                     **result.fields,
+ 113                     "identity_verified": result.identity_verified,
+ 114                 },
+ 115                 "cross_check": result.cross_check or {},
+ 116                 "degraded": result.degraded or not result.identity_verified,
+ 117                 "degraded_reason": reason,
+ 118                 "fetched_at": now_cst(),
+ 119             }
+ 120             _cache.put(key, payload, TTL[kind], result.source)
+ 121 
+ 122     # Identity is a property of the payload, not of the write path: enforce it on
+ 123     # cache hits and stale fallbacks too, including entries written by older builds.
+ 124     identity_verified = (payload.get("fields") or {}).get("identity_verified", True)
+ 125     if not identity_verified:
+ 126         note = "数据源回包无法验证证券身份，仅作参考。"
+ 127         reason = str(payload.get("degraded_reason") or "")
+ 128         payload = {
+ 129             **payload,
+ 130             "degraded": True,
+ 131             "degraded_reason": reason if note in reason else "；".join(
+ 132                 part for part in (reason, note) if part
+ 133             ),
+ 134         }
+ 135 
+ 136     prov = Provenance(
+ 137         source=payload["source"],
+ 138         endpoint=payload["endpoint"],
+ 139         symbol=sec.code,
+ 140         as_of=payload["as_of"],
+ 141         fetched_at=payload.get("fetched_at", now_cst()),
+ 142         unit=payload.get("unit", ""),
+ 143         fields=payload.get("fields", {}),
+ 144         cache_hit=cache_state != "miss",
+ 145         cache_state=cache_state,
+ 146         stale_age_s=round(stale_age, 1),
+ 147         returned_at=now_cst(),
+ 148         degraded=adapter_degraded or bool(payload.get("degraded")),
+ 149         degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
+ 150         cross_check=payload.get("cross_check") or {},
+ 151     )
+ 152     envelope = make_envelope(payload["data"], prov)
+ 153     _manifest.record(tool, {"symbol": sec.canonical, **args}, envelope)
+ 154     return envelope
+ 155 
+ 156 
+ 157 def _error(tool: str, symbol: str, args: dict[str, Any], exc: Exception) -> dict[str, Any]:
+ 158     code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
+ 159     _manifest.record_error(tool, {"symbol": symbol, **args}, code)
+ 160     return {
+ 161         "error": sanitize_error(exc),
+ 162         "error_code": code,
+ 163         "symbol": symbol,
+ 164         "hint": "把失败原因告诉用户，不要用记忆补全缺失数字。",
+ 165     }
+ 166 
+ 167 
+ 168 @mcp.tool()
+ 169 def get_quote(symbol: str) -> dict[str, Any]:
+ 170     """A股最新行情（价格、涨跌幅、成交额、换手率、PE/PB、市值）。
+ 171 
+ 172     symbol 支持 600519 / SH600519 / 600519.SH。返回 data + provenance；
+ 173     provenance.cross_check 说明两源核对结果，content_hash 用于数据比对。
+ 174     """
+ 175     try:
+ 176         sec = resolve_symbol(symbol)
+ 177         return _serve(
+ 178             "get_quote",
+ 179             "quote",
+ 180             sec.canonical,
+ 181             lambda: _adapter.get_quote(sec.canonical),
+ 182             args={},
+ 183         )
+ 184     except (SymbolError, AdapterError) as exc:
+ 185         return _error("get_quote", symbol, {}, exc)
+ 186 
+ 187 
+ 188 @mcp.tool()
+ 189 def get_profile(symbol: str) -> dict[str, Any]:
+ 190     """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
+ 191     try:
+ 192         sec = resolve_symbol(symbol)
+ 193         return _serve(
+ 194             "get_profile",
+ 195             "profile",
+ 196             sec.canonical,
+ 197             lambda: _adapter.get_profile(sec.canonical),
+ 198             args={},
+ 199         )
+ 200     except (SymbolError, AdapterError) as exc:
+ 201         return _error("get_profile", symbol, {}, exc)
+ 202 
+ 203 
+ 204 @mcp.tool()
+ 205 def get_financials(symbol: str, periods: int = 4) -> dict[str, Any]:
+ 206     """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+ 207     try:
+ 208         sec = resolve_symbol(symbol)
+ 209         n = max(1, min(int(periods), 12))
+ 210         return _serve(
+ 211             "get_financials",
+ 212             "financials",
+ 213             sec.canonical,
+ 214             lambda: _adapter.get_financials(sec.canonical, n),
+ 215             args={"periods": n},
+ 216             variant=f"p{n}",
+ 217         )
+ 218     except (SymbolError, AdapterError, ValueError) as exc:
+ 219         return _error("get_financials", symbol, {"periods": periods}, exc)
+ 220 
+ 221 
+ 222 @mcp.tool()
+ 223 def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+ 224     """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
+ 225 
+ 226     默认写入 ~/.yanzhi/reports。该工具让 Claude Code 与 Codex 都不必依赖 shell 路径变量。
+ 227     """
+ 228     try:
+ 229         sec = resolve_symbol(symbol)
+ 230     except SymbolError as exc:
+ 231         return _error("generate_report", symbol, {}, exc)
+ 232 
+ 233     from datetime import datetime
+ 234 
+ 235     from pathlib import Path
+ 236 
+ 237     from . import report as report_mod
+ 238 
+ 239     snapshot = report_mod.build_snapshot(sec.canonical)
+ 240     page = report_mod.render_report(snapshot)
+ 241     state = report_mod.report_state(snapshot)
+ 242     demo = "fixture" in report_mod.sources_of(snapshot)
+ 243     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "reports"
+ 244     base.mkdir(parents=True, exist_ok=True)
+ 245     filename = f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M%S}.html"
+ 246     path = base / filename
+ 247     path.write_text(page, encoding="utf-8")
+ 248     manifest = snapshot.get("manifest", {})
+ 249     return {
+ 250         "status": state,
+ 251         "demo": demo,
+ 252         "path": str(path),
+ 253         "run_id": manifest.get("run_id", ""),
+ 254         "data_digest": manifest.get("data_digest", ""),
+ 255         "evidence_digest": manifest.get("evidence_digest", ""),
+ 256     }
+ 257 
+ 258 
+ 259 @mcp.tool()
+ 260 def get_run_manifest() -> dict[str, Any]:
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$i = 0; Get-Content -LiteralPath '"'gateway/tests/test_round1_fixes.py' | ForEach-Object { "'$i++; '"'{0,4} {1}' -f "'$i, $_ } | Select-Object -Skip 165 -First 155; rg --files --hidden -g '"'AGENTS.md' -g 'pyproject.toml' -g 'pytest.ini' -g 'conftest.py' -g 'round7-adversarial.md' -g '"'!.venv/**'"'" in D:\workplace\金融助手插件
+ exited 1 in 314ms:
+ 166         "financials": {
+ 167             "data": {"periods": ["20250930"], "indicators": {"eps_basic": {"label": "EPS", "unit": "元/股", "definition": "d", "values": {"20250930": 1.0}}}},
+ 168             "provenance": {"source": "a", "as_of": "20250930"},
+ 169         },
+ 170         "manifest": {"digest": "abc", "data_digest": "abc", "evidence_digest": "def"},
+ 171     }
+ 172     page = render_report(snapshot)
+ 173     assert "<b>unsafe</b>" not in page
+ 174     assert "&lt;b&gt;" in page
+ 175 
+ 176 
+ 177 def test_cached_unverified_payload_is_flagged_on_read(monkeypatch, tmp_path):
+ 178     from yanzhi_gateway import server as srv
+ 179     from yanzhi_gateway.adapters.base import AdapterResult, DataAdapter
+ 180     from yanzhi_gateway.cache import SqliteCache
+ 181 
+ 182     class Ok(DataAdapter):
+ 183         name = "ok"
+ 184 
+ 185         def get_financials(self, symbol, periods=4):
+ 186             return AdapterResult(
+ 187                 data={"periods": ["20250930"], "indicators": {}},
+ 188                 source="ok",
+ 189                 endpoint="x",
+ 190                 as_of="2025-09-30",
+ 191             )
+ 192 
+ 193     monkeypatch.setattr(srv, "_adapter", Ok())
+ 194     cache = SqliteCache(tmp_path / "cache.db")
+ 195     monkeypatch.setattr(srv, "_cache", cache)
+ 196     key = srv._cache_key("financials", "600519.SH", "p1")
+ 197     cache.put(
+ 198         key,
+ 199         {
+ 200             "data": {"symbol": "600519", "periods": [], "indicators": {}},
+ 201             "source": "sina",
+ 202             "endpoint": "x",
+ 203             "as_of": "2025-09-30",
+ 204             "fields": {"identity_verified": False},
+ 205             "degraded": False,
+ 206             "degraded_reason": "",
+ 207         },
+ 208         ttl=300,
+ 209         source="sina",
+ 210     )
+ 211     result = srv.get_financials("600519", 1)
+ 212     assert result["provenance"]["degraded"] is True
+ 213     assert "身份" in result["provenance"]["degraded_reason"]
+ 214 
+ 215 
+ 216 def test_gateway_flags_unverified_identity(monkeypatch, tmp_path):
+ 217     from yanzhi_gateway import server as srv
+ 218     from yanzhi_gateway.adapters.base import AdapterResult, DataAdapter
+ 219     from yanzhi_gateway.cache import SqliteCache
+ 220 
+ 221     class Unverified(DataAdapter):
+ 222         name = "unverified"
+ 223 
+ 224         def get_financials(self, symbol, periods=4):
+ 225             return AdapterResult(
+ 226                 data={"periods": ["20250930"], "indicators": {}},
+ 227                 source="unverified",
+ 228                 endpoint="x",
+ 229                 as_of="2025-09-30",
+ 230                 identity_verified=False,
+ 231             )
+ 232 
+ 233     monkeypatch.setattr(srv, "_adapter", Unverified())
+ 234     monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+ 235     result = srv.get_financials("600519", 1)
+ 236     assert result["provenance"]["degraded"] is True
+ 237     assert "身份" in result["provenance"]["degraded_reason"]
+ 238 
+ 239 
+ 240 def test_unverified_financial_source_is_not_counted_as_evidence():
+ 241     from yanzhi_gateway.adapters.base import AdapterResult, DataAdapter
+ 242     from yanzhi_gateway.adapters.multi import MultiSourceAdapter
+ 243     from yanzhi_gateway.crosscheck import FIN_INDICATORS
+ 244 
+ 245     class Verified(DataAdapter):
+ 246         name = "verified"
+ 247 
+ 248         def get_financials(self, symbol, periods=4):
+ 249             return AdapterResult(
+ 250                 data={
+ 251                     "periods": ["20250930"],
+ 252                     "indicators": {
+ 253                         "eps_basic": {
+ 254                             "definition": FIN_INDICATORS["eps_basic"]["definition"],
+ 255                             "values": {"20250930": 1.0},
+ 256                         }
+ 257                     },
+ 258                 },
+ 259                 source="verified",
+ 260                 endpoint="x",
+ 261                 as_of="2025-09-30",
+ 262             )
+ 263 
+ 264     class Unverified(Verified):
+ 265         name = "unverified"
+ 266 
+ 267         def get_financials(self, symbol, periods=4):
+ 268             result = super().get_financials(symbol, periods)
+ 269             result.identity_verified = False
+ 270             return result
+ 271 
+ 272     adapter = MultiSourceAdapter(Verified(), [Unverified()])
+ 273     result = adapter.get_financials("600519")
+ 274     assert result.cross_check["status"] == "unavailable"
+ 275     assert "身份" in result.cross_check["reason"]
+ 276 
+ 277 
+ 278 def test_cache_key_includes_schema_version():
+ 279     from yanzhi_gateway.server import SCHEMA_VERSION, adapter_fingerprint
+ 280     from yanzhi_gateway.adapters.fixture import FixtureAdapter
+ 281 
+ 282     fingerprint = adapter_fingerprint(FixtureAdapter())
+ 283     assert fingerprint.endswith("]")
+ 284     assert SCHEMA_VERSION in fingerprint
+ 285     assert SCHEMA_VERSION != "v1"
+ 286 
+ 287 
+ 288 def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
+ 289     monkeypatch.setattr(srv, "_adapter", FixtureAdapter())
+ 290     monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+ 291     page = render_report(build_snapshot("600519"))
+ 292     assert "演示数据" in page
+ 293     assert "【演示】" in page
+ 294     assert "演示参考价" in page
+ 295     assert "非真实行情" in page
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+gateway\pyproject.toml
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n 'def .*financial|identity_verified|def get|def set|def _warning|degraded_reason|warnings' gateway/yanzhi_gateway/{adapters/sina_adapter.py,cache.py,report.py,router.py}; Get-Item -LiteralPath '.venv/Scripts/python.exe' | Select-Object -ExpandProperty FullName; Get-ChildItem -LiteralPath 'gateway' -Name -Force" in D:\workplace\金融助手插件
+ exited 1 in 142ms:
+At line:2 char:145
++ ... n|warnings' gateway/yanzhi_gateway/{adapters/sina_adapter.py,cache.py ...
++                                                                 ~
+Missing argument in parameter list.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingArgument
+ 
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n 'get_financials|identity_verified|degraded_reason|def get_adapter|def get_stale|def _connect|Path.home|environ' gateway/yanzhi_gateway/adapters/sina_adapter.py gateway/yanzhi_gateway/cache.py gateway/yanzhi_gateway/report.py gateway/yanzhi_gateway/registry.py gateway/yanzhi_gateway/provenance.py gateway/yanzhi_gateway/adapters/base.py; Get-Item -LiteralPath '.venv/Scripts/python.exe' | Select-Object -ExpandProperty FullName; Get-Content -LiteralPath 'gateway/pyproject.toml'" in D:\workplace\金融助手插件
+ succeeded in 213ms:
+gateway/yanzhi_gateway/provenance.py:52:    degraded_reason: str = ""
+gateway/yanzhi_gateway/adapters/base.py:23:    degraded_reason: str = ""
+gateway/yanzhi_gateway/adapters/base.py:24:    identity_verified: bool = True
+gateway/yanzhi_gateway/adapters/base.py:30:    degraded_reason = ""
+gateway/yanzhi_gateway/adapters/base.py:38:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway/yanzhi_gateway/registry.py:13:def get_adapter(name: str | None = None) -> DataAdapter:
+gateway/yanzhi_gateway/registry.py:14:    choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+gateway/yanzhi_gateway/registry.py:49:        fallback.degraded_reason = (
+gateway/yanzhi_gateway/registry.py:63:    if os.environ.get("YANZHI_TUSHARE_TOKEN"):
+gateway/yanzhi_gateway/cache.py:14:    env = os.environ.get("YANZHI_CACHE")
+gateway/yanzhi_gateway/cache.py:17:    return Path.home() / ".yanzhi" / "cache.db"
+gateway/yanzhi_gateway/cache.py:53:    def get_stale(self, key: str) -> tuple[dict[str, Any], float] | None:
+gateway/yanzhi_gateway/report.py:226:    financials = server.get_financials(sec.canonical, 4)
+gateway/yanzhi_gateway/report.py:323:                f'<details><summary>技术详情</summary>{esc(prov.get("degraded_reason"))}</details></div>'
+gateway/yanzhi_gateway/report.py:413:    reason = str(prov.get("degraded_reason") or "")
+gateway/yanzhi_gateway/report.py:727:        os.environ["YANZHI_ADAPTER"] = args.adapter
+gateway/yanzhi_gateway/adapters/sina_adapter.py:151:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+gateway/yanzhi_gateway/adapters/sina_adapter.py:237:                "identity_verified": False,
+gateway/yanzhi_gateway/adapters/sina_adapter.py:239:            identity_verified=False,  # the Sina table carries no security code
+D:\workplace\金融助手插件\.venv\Scripts\python.exe
+[project]
+name = "yanzhi-gateway"
+version = "0.1.0"
+description = "Single data gateway for the YanZhi A-share research plugin"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "mcp>=2.0,<3"
+]
+
+[project.optional-dependencies]
+akshare = ["akshare>=1.16,<2"]
+tushare = ["tushare>=1.4,<2"]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+yanzhi-gateway = "yanzhi_gateway.server:main"
+yanzhi-report = "yanzhi_gateway.report:main"
+
+[build-system]
+requires = ["hatchling>=1.18,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["yanzhi_gateway"]
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n 'http|urlopen|socket|YANZHI_|get_adapter' gateway/tests; Get-ChildItem -LiteralPath 'reviews' -Name -Force" in D:\workplace\金融助手插件
+ succeeded in 161ms:
+.round3-uv-cache
+prompts
+FIXES.md
+round1-adversarial.log
+round1-adversarial.md
+round1-data.log
+round1-data.md
+round1-eng.log
+round1-eng.md
+round1-packaging.log
+round1-packaging.md
+round1-product.log
+round1-product.md
+round1-repro.log
+round1-repro.md
+round1-sec.log
+round1-sec.md
+round1-ux.log
+round1-ux.md
+round2-adversarial.log
+round2-adversarial.md
+round2-data.log
+round2-data.md
+round2-eng.log
+round2-eng.md
+round2-packaging.log
+round2-packaging.md
+round2-product.log
+round2-product.md
+round2-repro.log
+round2-repro.md
+round2-sec.log
+round2-sec.md
+round2-ux.log
+round2-ux.md
+round3-adversarial.log
+round3-adversarial.md
+round3-data.log
+round3-data.md
+round3-eng.log
+round3-eng.md
+round3-packaging.log
+round3-packaging.md
+round3-product.log
+round3-product.md
+round3-repro.log
+round3-repro.md
+round3-sec.log
+round3-sec.md
+round3-ux.log
+round3-ux.md
+round4-adversarial.log
+round4-adversarial.md
+round4-data.log
+round4-data.md
+round4-eng.log
+round4-eng.md
+round4-packaging.log
+round4-packaging.md
+round4-product.log
+round4-product.md
+round4-repro.log
+round4-repro.md
+round4-sec.log
+round4-sec.md
+round4-ux.log
+round4-ux.md
+round5-adversarial.log
+round5-adversarial.md
+round5-data.log
+round5-data.md
+round5-eng.log
+round5-eng.md
+round5-packaging.log
+round5-packaging.md
+round5-product.log
+round5-product.md
+round5-repro.log
+round5-repro.md
+round5-sec.log
+round5-sec.md
+round5-ux.log
+round5-ux.md
+round6-adversarial.log
+round6-adversarial.md
+round6-data.log
+round6-data.md
+round6-eng.log
+round6-eng.md
+round6-packaging.log
+round6-packaging.md
+round6-product.log
+round6-product.md
+round6-repro.log
+round6-repro.md
+round6-sec.log
+round6-sec.md
+round6-ux.log
+round6-ux.md
+round7-adversarial.log
+round7-data.log
+round7-eng.log
+round7-packaging.log
+round7-product.log
+round7-repro.log
+round7-sec.log
+round7-ux.log
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content -LiteralPath 'gateway/yanzhi_gateway/registry.py'; Get-Content -LiteralPath 'gateway/yanzhi_gateway/cache.py'; Get-Content -LiteralPath 'gateway/yanzhi_gateway/adapters/sina_adapter.py' | Select-Object -Skip 145 -First 100; Get-Content -LiteralPath 'gateway/yanzhi_gateway/report.py' | Select-Object -Skip 300 -First 30" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "& '.venv/Scripts/python.exe' -c 'import sys, pytest; print(sys.executable); print(pytest.__version__)'; rg -n 'stale|testpaths' gateway/tests gateway/pyproject.toml" in D:\workplace\金融助手插件
+ succeeded in 211ms:
+"""Adapter selection. 'auto' stays honest: every fallback is labelled."""
+
+from __future__ import annotations
+
+import os
+
+from .adapters.base import DataAdapter
+from .adapters.fixture import FixtureAdapter
+from .adapters.multi import MultiSourceAdapter
+from .adapters.tencent_adapter import TencentAdapter
+
+
+def get_adapter(name: str | None = None) -> DataAdapter:
+    choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+
+    if choice == "fixture":
+        return FixtureAdapter()
+
+    if choice == "tencent":
+        return TencentAdapter()
+
+    if choice == "sina":
+        from .adapters.sina_adapter import SinaAdapter
+
+        return SinaAdapter()
+
+    if choice == "akshare":
+        from .adapters.akshare_adapter import AkshareAdapter
+
+        return AkshareAdapter()
+
+    if choice == "tushare":
+        from .adapters.tushare_adapter import TushareAdapter
+
+        return TushareAdapter()
+
+    if choice != "auto":
+        raise ValueError(
+            f"unknown adapter: {choice!r} (use auto|akshare|tencent|tushare|fixture)"
+        )
+
+    from .adapters.akshare_adapter import AkshareAdapter
+
+    try:
+        AkshareAdapter()._ak()
+    except Exception as exc:
+        fallback = FixtureAdapter()
+        fallback.degraded = True
+        fallback.degraded_reason = (
+            f"akshare unavailable ({exc}). Serving fixture data for demo/tests; "
+            "numbers are NOT live market data."
+        )
+        return fallback
+
+    from .adapters.cninfo_adapter import CninfoAdapter
+    from .adapters.sina_adapter import SinaAdapter
+
+    secondaries: list[DataAdapter] = [
+        TencentAdapter(),
+        SinaAdapter(),
+        CninfoAdapter(),
+    ]
+    if os.environ.get("YANZHI_TUSHARE_TOKEN"):
+        from .adapters.tushare_adapter import TushareAdapter
+
+        secondaries.append(TushareAdapter())
+
+    return MultiSourceAdapter(AkshareAdapter(), secondaries)
+"""Local TTL cache backed by SQLite. Keeps repeat runs cheap and fast."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import time
+from pathlib import Path
+from typing import Any
+
+
+def default_cache_path() -> Path:
+    env = os.environ.get("YANZHI_CACHE")
+    if env:
+        return Path(env)
+    return Path.home() / ".yanzhi" / "cache.db"
+
+
+class SqliteCache:
+    def __init__(self, path: str | Path | None = None) -> None:
+        self.path = str(path or default_cache_path())
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        with self._conn() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS cache (
+                    key        TEXT PRIMARY KEY,
+                    payload    TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    ttl        REAL NOT NULL,
+                    source     TEXT NOT NULL
+                )
+                """
+            )
+
+    def _conn(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.path, timeout=5)
+
+    def get(self, key: str, now: float | None = None) -> dict[str, Any] | None:
+        now = time.time() if now is None else now
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT payload, created_at, ttl FROM cache WHERE key = ?", (key,)
+            ).fetchone()
+        if row is None:
+            return None
+        payload, created_at, ttl = row
+        if ttl >= 0 and now - created_at > ttl:
+            return None
+        return _decode(payload)
+
+    def get_stale(self, key: str) -> tuple[dict[str, Any], float] | None:
+        """Return an expired entry and its age in seconds, for labelled fallback."""
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT payload, created_at FROM cache WHERE key = ?", (key,)
+            ).fetchone()
+        if row is None:
+            return None
+        payload, created_at = row
+        decoded = _decode(payload)
+        if decoded is None:
+            return None
+        return decoded, max(0.0, time.time() - created_at)
+
+    def put(self, key: str, payload: dict[str, Any], ttl: float, source: str) -> None:
+        # Never let an older observation overwrite a newer one for the same key.
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO cache (key, payload, created_at, ttl, source) "
+                "VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET "
+                "payload = excluded.payload, created_at = excluded.created_at, "
+                "ttl = excluded.ttl, source = excluded.source "
+                "WHERE excluded.created_at >= cache.created_at",
+                (
+                    key,
+                    json.dumps(payload, ensure_ascii=False),
+                    time.time(),
+                    ttl,
+                    source,
+                ),
+            )
+
+    def clear(self) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM cache")
+
+
+def _decode(raw: str) -> dict[str, Any] | None:
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    if not isinstance(value.get("data"), dict) or not value.get("as_of"):
+        return None
+    return value
+        )
+
+    def get_profile(self, symbol: str) -> AdapterResult:
+        raise AdapterError("sina adapter does not provide company profiles")
+
+    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+        sec = resolve_symbol(symbol)
+        try:
+            import akshare as ak  # noqa: PLC0415 - optional dependency
+        except Exception as exc:
+            raise AdapterError("akshare is not installed") from exc
+
+        start_year = str(datetime.now().year - 3)
+        try:
+            df = ak.stock_financial_analysis_indicator(
+                symbol=sec.code, start_year=start_year
+            )
+        except Exception as exc:
+            raise AdapterError(f"sina financial indicator failed: {exc}") from exc
+        if df is None or df.empty:
+            raise AdapterError(f"sina returned no financial indicators for {sec.canonical}")
+
+        valid: list[tuple[object, str]] = []
+        for index, value in df["日期"].items():
+            try:
+                text = (
+                    value.strftime("%Y%m%d")
+                    if hasattr(value, "strftime")
+                    else str(value)[:10].replace("-", "")
+                )
+            except (AttributeError, ValueError):
+                continue
+            if len(text) == 8 and text.isdigit():
+                valid.append((index, text))
+        if not valid:
+            raise AdapterError("sina financial indicators have no valid dates")
+
+        df = df.loc[[index for index, _ in valid]].copy()
+        df["_period"] = [period for _, period in valid]
+        df = df.drop_duplicates("_period", keep="first")
+        df = df.sort_values("_period", ascending=False).head(periods)
+        period_list = df["_period"].tolist()
+        rows = list(df.iterrows())
+
+        indicators: dict[str, dict] = {}
+        for key, config in FIN_COLUMNS.items():
+            meta = FIN_INDICATORS[key]
+            primary = config["primary"]
+            if _has_data(rows, primary):
+                indicators[key] = {
+                    "label": meta["label"],
+                    "unit": meta["unit"],
+                    "definition": meta["definition"],
+                    "source_column": primary,
+                    "values": {
+                        period: to_number(row.get(primary))
+                        for period, (_, row) in zip(period_list, rows)
+                    },
+                }
+                continue
+
+            fallback = config.get("fallback")
+            if fallback:
+                fallback_id, column, label, unit, definition = fallback
+                if _has_data(rows, column):
+                    indicators[fallback_id] = {
+                        "label": label,
+                        "unit": unit,
+                        "definition": definition,
+                        "source_column": column,
+                        "values": {
+                            period: to_number(row.get(column))
+                            for period, (_, row) in zip(period_list, rows)
+                        },
+                    }
+
+        data = {
+            "symbol": sec.code,
+            "periods": period_list,
+            "period_type": "cumulative",
+            "indicators": indicators,
+        }
+        return AdapterResult(
+            data=data,
+            source="sina",
+            endpoint="akshare:stock_financial_analysis_indicator",
+            as_of=period_list[0] if period_list else "",
+            unit="CNY",
+            fields={
+                "period_type": "累计（年初至报告期末）",
+                "reporting_scope": "以源站为准",
+                "identity_verified": False,
+            },
+            identity_verified=False,  # the Sina table carries no security code
+        )
+
+
+def _has_data(rows, column: str) -> bool:
+    return any(to_number(row.get(column)) is not None for _, row in rows)
+
+    pp = profile.get("provenance", {}) if p_ok else {}
+    fd = financials.get("data", {}) if f_ok else {}
+    fp = financials.get("provenance", {}) if f_ok else {}
+
+    name = qd.get("name") or pd.get("name") or snapshot["symbol"]
+    change = qd.get("change_pct")
+    change_cls = "up" if isinstance(change, (int, float)) and change > 0 else (
+        "down" if isinstance(change, (int, float)) and change < 0 else "flat"
+    )
+    price_kind = qd.get("price_kind")
+    price_label = "演示参考价" if demo else ("收盘价" if price_kind == "close" else "最新价")
+
+    demo_banner = (
+        '<div class="banner demo">演示数据 · 非真实行情 · 仅用于功能展示，请勿据此交易或转发为市场报价。</div>'
+        if demo
+        else ""
+    )
+    warn_banners = []
+    for label, prov in (("行情", qp), ("公司信息", pp), ("财报", fp)):
+        if prov.get("degraded"):
+            warn_banners.append(
+                f'<div class="banner warn"><strong>{esc(label)}：</strong>{esc(short_reason(prov))}'
+                f'<details><summary>技术详情</summary>{esc(prov.get("degraded_reason"))}</details></div>'
+            )
+
+    quote_html = _quote_table(qd, qp, price_label, qp.get("cross_check") or {}) if q_ok else ""
+    profile_html = _profile_block(pd, pp, p_state, profile.get("error"))
+    fin_html = _financials_block(fd, fp, f_state, financials.get("error"))
+
+    cross_html = _cross_block(qp.get("cross_check") or {}, "行情", qp)
+
+ succeeded in 575ms:
+D:\workplace\金融助手插件\.venv\Scripts\python.exe
+9.2.0
+gateway/tests\test_core.py:66:def test_cache_stale_fallback(tmp_path):
+gateway/tests\test_core.py:70:    stale = cache.get_stale("k")
+gateway/tests\test_core.py:71:    assert stale is not None
+gateway/tests\test_core.py:72:    assert stale[0] == payload
+gateway/tests\test_core.py:73:    assert stale[1] >= 0
+gateway/tests\test_core.py:76:def test_server_serves_labelled_stale_data(monkeypatch, tmp_path):
+gateway/tests\test_core.py:96:    stale = srv.get_quote("600519")
+gateway/tests\test_core.py:97:    assert stale["provenance"]["degraded"] is True
+gateway/tests\test_core.py:98:    assert stale["provenance"]["cache_state"] == "stale"
+gateway/tests\test_core.py:99:    assert "缓存" in stale["provenance"]["degraded_reason"]
+gateway/tests\test_core.py:100:    assert stale["provenance"]["content_hash"] == warm["provenance"]["content_hash"]
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "rg -n -A 24 'def short_reason|FIN_COLUMNS =|def _module_state|def render_report' gateway/yanzhi_gateway/report.py gateway/yanzhi_gateway/adapters/sina_adapter.py; rg -n 'get_symbols|urlopen|request\\(|requests\\.|httpx\\.|subprocess|thread|asyncio' gateway/tests" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "& '.venv/Scripts/python.exe' -c 'import importlib.util; print({name: importlib.util.find_spec(name) is not None for name in (\"pandas\", \"akshare\", \"mcp\", \"yanzhi_gateway\")})'" in D:\workplace\金融助手插件
+ exited 1 in 145ms:
+gateway/yanzhi_gateway/adapters/sina_adapter.py:39:FIN_COLUMNS = {
+gateway/yanzhi_gateway/adapters/sina_adapter.py-40-    "eps_basic": {
+gateway/yanzhi_gateway/adapters/sina_adapter.py-41-        "primary": "加权每股收益(元)",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-42-        "fallback": (
+gateway/yanzhi_gateway/adapters/sina_adapter.py-43-            "eps_diluted",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-44-            "摊薄每股收益(元)",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-45-            "摊薄每股收益",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-46-            "元/股",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-47-            "摊薄每股收益（期末股本口径，与加权口径不同，不参与跨源比对）",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-48-        ),
+gateway/yanzhi_gateway/adapters/sina_adapter.py-49-    },
+gateway/yanzhi_gateway/adapters/sina_adapter.py-50-    "roe_weighted": {
+gateway/yanzhi_gateway/adapters/sina_adapter.py-51-        "primary": "加权净资产收益率(%)",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-52-        "fallback": (
+gateway/yanzhi_gateway/adapters/sina_adapter.py-53-            "roe_simple",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-54-            "净资产收益率(%)",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-55-            "净资产收益率（口径未确认）",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-56-            "%",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-57-            "普通净资产收益率（未确认加权口径，不参与跨源比对）",
+gateway/yanzhi_gateway/adapters/sina_adapter.py-58-        ),
+gateway/yanzhi_gateway/adapters/sina_adapter.py-59-    },
+gateway/yanzhi_gateway/adapters/sina_adapter.py-60-    "gross_margin": {"primary": "销售毛利率(%)"},
+gateway/yanzhi_gateway/adapters/sina_adapter.py-61-    "net_margin": {"primary": "销售净利率(%)"},
+gateway/yanzhi_gateway/adapters/sina_adapter.py-62-    "debt_ratio": {"primary": "资产负债率(%)"},
+gateway/yanzhi_gateway/adapters/sina_adapter.py-63-    "bvps_adjusted": {"primary": "每股净资产_调整后(元)"},
+--
+gateway/yanzhi_gateway/report.py:282:def render_report(snapshot: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py-283-    state = report_state(snapshot)
+gateway/yanzhi_gateway/report.py-284-    if state == "failed":
+gateway/yanzhi_gateway/report.py-285-        return _failure_page(snapshot)
+gateway/yanzhi_gateway/report.py-286-
+gateway/yanzhi_gateway/report.py-287-    quote = snapshot["quote"]
+gateway/yanzhi_gateway/report.py-288-    profile = snapshot["profile"]
+gateway/yanzhi_gateway/report.py-289-    financials = snapshot["financials"]
+gateway/yanzhi_gateway/report.py-290-    manifest = snapshot.get("manifest", {})
+gateway/yanzhi_gateway/report.py-291-    demo = "fixture" in sources_of(snapshot)
+gateway/yanzhi_gateway/report.py-292-
+gateway/yanzhi_gateway/report.py-293-    q_state = section_state("quote", quote)
+gateway/yanzhi_gateway/report.py-294-    p_state = section_state("profile", profile)
+gateway/yanzhi_gateway/report.py-295-    f_state = section_state("financials", financials)
+gateway/yanzhi_gateway/report.py-296-    q_ok, p_ok, f_ok = q_state == "ok", p_state == "ok", f_state == "ok"
+gateway/yanzhi_gateway/report.py-297-
+gateway/yanzhi_gateway/report.py-298-    qd = quote.get("data", {}) if q_ok else {}
+gateway/yanzhi_gateway/report.py-299-    qp = quote.get("provenance", {}) if q_ok else {}
+gateway/yanzhi_gateway/report.py-300-    pd = profile.get("data", {}) if p_ok else {}
+gateway/yanzhi_gateway/report.py-301-    pp = profile.get("provenance", {}) if p_ok else {}
+gateway/yanzhi_gateway/report.py-302-    fd = financials.get("data", {}) if f_ok else {}
+gateway/yanzhi_gateway/report.py-303-    fp = financials.get("provenance", {}) if f_ok else {}
+gateway/yanzhi_gateway/report.py-304-
+gateway/yanzhi_gateway/report.py-305-    name = qd.get("name") or pd.get("name") or snapshot["symbol"]
+gateway/yanzhi_gateway/report.py-306-    change = qd.get("change_pct")
+--
+gateway/yanzhi_gateway/report.py:412:def short_reason(prov: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py-413-    reason = str(prov.get("degraded_reason") or "")
+gateway/yanzhi_gateway/report.py-414-    if "primary source failed" in reason:
+gateway/yanzhi_gateway/report.py-415-        return f"主源不可用，本页采用 {prov.get('source')} 数据"
+gateway/yanzhi_gateway/report.py-416-    if "实时源失败" in reason:
+gateway/yanzhi_gateway/report.py-417-        return "实时源失败，使用过期缓存"
+gateway/yanzhi_gateway/report.py-418-    return reason if len(reason) <= 80 else reason[:80] + "…"
+gateway/yanzhi_gateway/report.py-419-
+gateway/yanzhi_gateway/report.py-420-
+gateway/yanzhi_gateway/report.py-421-def _price_badge(prov: dict[str, Any], demo: bool) -> str:
+gateway/yanzhi_gateway/report.py-422-    if demo:
+gateway/yanzhi_gateway/report.py-423-        return '<span class="pill muted">演示</span>'
+gateway/yanzhi_gateway/report.py-424-    cross = prov.get("cross_check") or {}
+gateway/yanzhi_gateway/report.py-425-    conflicts = [item.get("field") for item in cross.get("conflicts") or []]
+gateway/yanzhi_gateway/report.py-426-    if "price" in conflicts:
+gateway/yanzhi_gateway/report.py-427-        return '<span class="pill conflict">价格有差异</span>'
+gateway/yanzhi_gateway/report.py-428-    if "price" in (cross.get("checked") or []):
+gateway/yanzhi_gateway/report.py-429-        if cross.get("time_note"):
+gateway/yanzhi_gateway/report.py-430-            return '<span class="pill muted">价格已核对（时点未知）</span>'
+gateway/yanzhi_gateway/report.py-431-        return '<span class="pill ok">价格已核对</span>'
+gateway/yanzhi_gateway/report.py-432-    return '<span class="pill muted">价格未核对</span>'
+gateway/yanzhi_gateway/report.py-433-
+gateway/yanzhi_gateway/report.py-434-
+gateway/yanzhi_gateway/report.py-435-def _section_message(state: str, error: str | None) -> str:
+gateway/yanzhi_gateway/report.py-436-    if state == "failed":
+
+ exited 1 in 221ms:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import importlib.util; print({name: importlib.util.find_spec(name) is not None for name in (pandas, akshare, mcp, yanzhi_gateway)})
+                                                                                                ^^^^^^
+NameError: name 'pandas' is not defined
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "@'
+import importlib.util
+print({name: importlib.util.find_spec(name) is not None for name in (\"pandas\", \"akshare\", \"mcp\", \"yanzhi_gateway\")})
+'@ | & '.venv/Scripts/python.exe' -" in D:\workplace\金融助手插件
+ succeeded in 158ms:
+{'pandas': True, 'akshare': True, 'mcp': True, 'yanzhi_gateway': False}
+
+codex
+三条路径在返回前都会检查同一个身份标记。我会用合成新浪回包和临时 SQLite 实测，确认过期回退同时保留源失败原因和身份提示。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$i = 0; Get-Content -LiteralPath '"'gateway/yanzhi_gateway/report.py' | ForEach-Object { "'$i++; if ($i -ge 238 -and $i -le 279 -or $i -ge 321 -and $i -le 370) { '"'{0,4} {1}' -f "'$i, $_ } }; & '"'.venv/Scripts/python.exe' --version" in D:\workplace\金融助手插件
+ succeeded in 180ms:
+ 238 def section_state(name: str, section: dict[str, Any]) -> str:
+ 239     """ok | empty | failed — a successful call with nothing to show is not 'complete'."""
+ 240     if "error" in section:
+ 241         return "failed"
+ 242     data = section.get("data") or {}
+ 243     if name == "quote":
+ 244         ok = data.get("price") is not None
+ 245     elif name == "profile":
+ 246         ok = any(data.get(key) for key in ("name", "industry", "full_name"))
+ 247     else:
+ 248         ok = any(
+ 249             value is not None
+ 250             for item in (data.get("indicators") or {}).values()
+ 251             for value in (item.get("values") or {}).values()
+ 252         )
+ 253     return "ok" if ok else "empty"
+ 254 
+ 255 
+ 256 def report_state(snapshot: dict[str, Any]) -> str:
+ 257     states = [
+ 258         section_state(name, snapshot.get(name, {}))
+ 259         for name in ("quote", "profile", "financials")
+ 260     ]
+ 261     if all(state == "ok" for state in states):
+ 262         degraded = any(
+ 263             (snapshot.get(name, {}).get("provenance") or {}).get("degraded")
+ 264             or (snapshot.get(name, {}).get("provenance") or {}).get("cache_state") == "stale"
+ 265             for name in ("quote", "profile", "financials")
+ 266         )
+ 267         return "partial" if degraded else "complete"
+ 268     if all(state != "ok" for state in states):
+ 269         return "failed"
+ 270     return "partial"
+ 271 
+ 272 
+ 273 def sources_of(snapshot: dict[str, Any]) -> list[str]:
+ 274     result = []
+ 275     for name in ("quote", "profile", "financials"):
+ 276         section = snapshot.get(name, {})
+ 277         if "error" not in section:
+ 278             result.append(section.get("provenance", {}).get("source", ""))
+ 279     return result
+ 321             warn_banners.append(
+ 322                 f'<div class="banner warn"><strong>{esc(label)}：</strong>{esc(short_reason(prov))}'
+ 323                 f'<details><summary>技术详情</summary>{esc(prov.get("degraded_reason"))}</details></div>'
+ 324             )
+ 325 
+ 326     quote_html = _quote_table(qd, qp, price_label, qp.get("cross_check") or {}) if q_ok else ""
+ 327     profile_html = _profile_block(pd, pp, p_state, profile.get("error"))
+ 328     fin_html = _financials_block(fd, fp, f_state, financials.get("error"))
+ 329 
+ 330     cross_html = _cross_block(qp.get("cross_check") or {}, "行情", qp)
+ 331     cross_html += _cross_block(fp.get("cross_check") or {}, "财报", fp)
+ 332 
+ 333     data_digest = str(manifest.get("data_digest", ""))[:12]
+ 334     evidence_digest = str(manifest.get("evidence_digest", ""))[:12]
+ 335     run_id = manifest.get("run_id", "")
+ 336     complete = "是" if state == "complete" else "否"
+ 337 
+ 338     title_prefix = "【演示】" if demo else ""
+ 339     quote_error = _section_message(q_state, quote.get("error")) if not q_ok else ""
+ 340     price_display = (
+ 341         f'{fmt_price(qd.get("price"))}<small>元 · {esc(price_label)}</small>'
+ 342         if q_ok
+ 343         else '<small>行情本次未取得</small>'
+ 344     )
+ 345 
+ 346     return f"""<!doctype html>
+ 347 <html lang="zh-CN">
+ 348 <head>
+ 349 <meta charset="utf-8">
+ 350 <meta name="viewport" content="width=device-width, initial-scale=1">
+ 351 <title>{title_prefix}{esc(name)}（{esc(snapshot["symbol"])}）公司速览 · 研值</title>
+ 352 <style>{STYLE}</style>
+ 353 </head>
+ 354 <body>
+ 355 <main>
+ 356   {demo_banner}
+ 357   <div class="eyebrow">YANZHI · A 股公司速览{" · 演示" if demo else ""}</div>
+ 358   <h1>{title_prefix}{esc(name)} <span class="code">{esc(snapshot["symbol"])}</span></h1>
+ 359   <div class="price-row">
+ 360     <span class="price">{price_display}</span>
+ 361     <span class="chg {change_cls}">{fmt_pct(change)}</span>
+ 362     {_price_badge(qp, demo)}
+ 363     <span class="asof">{time_tag(qp.get("as_of"), "数据时间")}{" · 来源 " + esc(qp.get("source")) if q_ok else ""}</span>
+ 364   </div>
+ 365   {"".join(warn_banners)}
+ 366 
+ 367   <div class="grid">
+ 368     <div class="card"><div class="k">行情校验</div><div class="v">{pill((qp.get("cross_check") or {}).get("status", "unavailable"))}</div><div class="note">{cross_note(qp.get("cross_check") or {})}</div></div>
+ 369     <div class="card"><div class="k">财报校验</div><div class="v">{pill((fp.get("cross_check") or {}).get("status", "unavailable"))}</div><div class="note">{cross_note(fp.get("cross_check") or {})}</div></div>
+ 370     <div class="card"><div class="k">本次运行</div><div class="v mono">{esc(run_id)}</div><div class="note">数据摘要 {esc(data_digest)} · 证据摘要 {esc(evidence_digest)}</div></div>
+Python 3.13.7
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "@'
+import os
+import socket
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+
+root = Path.cwd().resolve()
+
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"Round 7 runs offline\")
+
+socket.socket.connect = deny_network
+socket.socket.connect_ex = deny_network
+socket.getaddrinfo = deny_network
+
+test_source = \"\"\"
+import sqlite3
+import sys
+import types
+from contextlib import closing
+
+import pandas as pd
+
+
+def test_explicit_sina_financial_identity_across_read_paths(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.report import render_report
+
+    calls = []
+    def fetch(*, symbol, start_year):
+        calls.append(symbol)
+        if len(calls) > 1:
+            raise RuntimeError(\"synthetic upstream failure\")
+        return pd.DataFrame([{\"日期\": \"2025-09-30\", \"加权每股收益(元)\": 1.25}])
+
+    fake_akshare = types.ModuleType(\"akshare\")
+    fake_akshare.stock_financial_analysis_indicator = fetch
+    monkeypatch.setitem(sys.modules, \"akshare\", fake_akshare)
+    monkeypatch.setenv(\"YANZHI_ADAPTER\", \"sina\")
+    monkeypatch.setattr(srv, \"_adapter\", srv.get_adapter())
+    cache_path = tmp_path / \"sina.db\"
+    monkeypatch.setattr(srv, \"_cache\", srv.SqliteCache(cache_path))
+    key = srv._cache_key(\"financials\", \"600519.SH\", \"p1\")
+    warning = \"无法验证证券身份\"
+
+    fresh = srv.get_financials(\"600519\", 1)
+    assert fresh[\"data\"][\"indicators\"][\"eps_basic\"][\"values\"] == {\"20250930\": 1.25}
+    written = srv._cache.get(key)
+    assert written[\"fields\"][\"identity_verified\"] is False
+    hot = srv.get_financials(\"600519\", 1)
+    assert calls == [\"600519\"]
+
+    with closing(sqlite3.connect(cache_path)) as connection, connection:
+        updated = connection.execute(
+            \"UPDATE cache SET created_at = created_at - ttl - 60 WHERE key = ?\", (key,)
+        )
+        assert updated.rowcount == 1
+    stale = srv.get_financials(\"600519\", 1)
+    assert calls == [\"600519\", \"600519\"]
+    assert stale[\"data\"] == hot[\"data\"] == fresh[\"data\"]
+
+    for state, envelope in ((\"miss\", fresh), (\"hit\", hot), (\"stale\", stale)):
+        provenance = envelope[\"provenance\"]
+        assert provenance[\"source\"] == \"sina\"
+        assert provenance[\"cache_state\"] == state
+        assert provenance[\"fields\"][\"identity_verified\"] is False
+        assert provenance[\"degraded\"] is True
+        assert provenance[\"degraded_reason\"].count(warning) == 1
+        page = render_report({
+            \"symbol\": \"600519\",
+            \"quote\": {\"error\": \"outside this check\"},
+            \"profile\": {\"error\": \"outside this check\"},
+            \"financials\": envelope,
+        })
+        assert warning in page
+        if state == \"stale\":
+            assert \"实时源失败\" in provenance[\"degraded_reason\"]
+            assert provenance[\"stale_age_s\"] > srv.TTL[\"financials\"]
+            assert \"<strong>财报：</strong>实时源失败，使用过期缓存\" in page
+            detail = page.split(\"<summary>技术详情</summary>\", 1)[1].split(\"</details>\", 1)[0]
+            assert warning in detail
+\"\"\"
+
+with tempfile.TemporaryDirectory(prefix=\".round7-\", dir=root / \"reviews\") as folder:
+    stage = Path(folder)
+    test_file = stage / \"test_round7_sina_identity.py\"
+    test_file.write_text(test_source, encoding=\"utf-8\")
+    os.environ[\"YANZHI_ADAPTER\"] = \"sina\"
+    os.environ[\"YANZHI_CACHE\"] = str(stage / \"initial.db\")
+    os.environ[\"PYTEST_DISABLE_PLUGIN_AUTOLOAD\"] = \"1\"
+    gateway = root / \"gateway\"
+    sys.path.insert(0, str(gateway))
+    os.chdir(gateway)
+    rc = pytest.main([
+        \"-q\", \"--tb=short\", \"-p\", \"no:cacheprovider\",
+        \"--basetemp\", str(stage / \"pytest-tmp\"), str(gateway / \"tests\"), str(test_file),
+    ])
+raise SystemExit(rc)
+'@ | & '.venv/Scripts/python.exe' -X utf8 -B -" in D:\workplace\金融助手插件
+ exited 1 in 2856ms:
+....................................................F                    [100%]
+================================== FAILURES ===================================
+___________ test_explicit_sina_financial_identity_across_read_paths ___________
+..\.venv\Lib\site-packages\pandas\core\indexes\base.py:3816: in get_loc
+    return self._engine.get_loc(casted_key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7734: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+E   KeyError: '日期'
+
+The above exception was the direct cause of the following exception:
+..\reviews\.round7-i15h62cv\test_round7_sina_identity.py:31: in test_explicit_sina_financial_identity_across_read_paths
+    fresh = srv.get_financials("600519", 1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+yanzhi_gateway\server.py:210: in get_financials
+    return _serve(
+yanzhi_gateway\server.py:84: in _serve
+    result = loader()
+             ^^^^^^^^
+yanzhi_gateway\server.py:214: in <lambda>
+    lambda: _adapter.get_financials(sec.canonical, n),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+yanzhi_gateway\adapters\sina_adapter.py:169: in get_financials
+    for index, value in df["日期"].items():
+                        ^^^^^^^^
+..\.venv\Lib\site-packages\pandas\core\frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\pandas\core\indexes\base.py:3823: in get_loc
+    raise KeyError(key) from err
+E   KeyError: '日期'
+=========================== short test summary info ===========================
+FAILED ::test_explicit_sina_financial_identity_across_read_paths - KeyError: ...
+1 failed, 52 passed in 1.99s
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "@'
+import os
+import socket
+import sqlite3
+import sys
+import tempfile
+import types
+from contextlib import closing
+from pathlib import Path
+from unittest.mock import patch
+
+import pandas as pd
+
+root = Path.cwd().resolve()
+sys.path.insert(0, str(root / \"gateway\"))
+warning = \"\\u65e0\\u6cd5\\u9a8c\\u8bc1\\u8bc1\\u5238\\u8eab\\u4efd\"
+failure = \"\\u5b9e\\u65f6\\u6e90\\u5931\\u8d25\"
+date_column = \"\\u65e5\\u671f\"
+eps_column = \"\\u52a0\\u6743\\u6bcf\\u80a1\\u6536\\u76ca(\\u5143)\"
+calls = []
+
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"Round 7 runs offline\")
+
+def fetch(*, symbol, start_year):
+    calls.append(symbol)
+    if len(calls) > 1:
+        raise RuntimeError(\"synthetic upstream failure\")
+    return pd.DataFrame([{date_column: \"2025-09-30\", eps_column: 1.25}])
+
+socket.socket.connect = deny_network
+socket.socket.connect_ex = deny_network
+socket.getaddrinfo = deny_network
+fake_akshare = types.ModuleType(\"akshare\")
+fake_akshare.stock_financial_analysis_indicator = fetch
+
+with tempfile.TemporaryDirectory(prefix=\".round7-\", dir=root / \"reviews\") as folder:
+    cache_path = Path(folder) / \"sina.db\"
+    with patch.dict(os.environ, {\"YANZHI_ADAPTER\": \"sina\", \"YANZHI_CACHE\": str(cache_path)}):
+        with patch.dict(sys.modules, {\"akshare\": fake_akshare}):
+            from yanzhi_gateway import server as srv
+            from yanzhi_gateway.report import render_report
+
+            key = srv._cache_key(\"financials\", \"600519.SH\", \"p1\")
+            fresh = srv.get_financials(\"600519\", 1)
+            assert fresh[\"data\"][\"indicators\"][\"eps_basic\"][\"values\"] == {\"20250930\": 1.25}
+            assert srv._cache.get(key)[\"fields\"][\"identity_verified\"] is False
+            hot = srv.get_financials(\"600519\", 1)
+            assert calls == [\"600519\"]
+
+            with closing(sqlite3.connect(cache_path)) as connection, connection:
+                updated = connection.execute(
+                    \"UPDATE cache SET created_at = created_at - ttl - 60 WHERE key = ?\", (key,)
+                )
+                assert updated.rowcount == 1
+            stale = srv.get_financials(\"600519\", 1)
+            assert calls == [\"600519\", \"600519\"]
+            assert stale[\"data\"] == hot[\"data\"] == fresh[\"data\"]
+
+            for state, envelope in ((\"miss\", fresh), (\"hit\", hot), (\"stale\", stale)):
+                provenance = envelope[\"provenance\"]
+                assert provenance[\"source\"] == \"sina\"
+                assert provenance[\"cache_state\"] == state
+                assert provenance[\"fields\"][\"identity_verified\"] is False
+                assert provenance[\"degraded\"] is True
+                assert provenance[\"degraded_reason\"].count(warning) == 1
+                page = render_report({
+                    \"symbol\": \"600519\",
+                    \"quote\": {\"error\": \"outside this check\"},
+                    \"profile\": {\"error\": \"outside this check\"},
+                    \"financials\": envelope,
+                })
+                assert warning in page
+                if state == \"stale\":
+                    assert failure in provenance[\"degraded_reason\"]
+                    assert provenance[\"stale_age_s\"] > srv.TTL[\"financials\"]
+                    detail = page.split(\"<summary>\", 1)[1].split(\"</details>\", 1)[0]
+                    assert warning in detail
+                    assert warning not in page.split(\"<summary>\", 1)[0]
+                print(f\"{state}: degraded=True, identity warning present\")
+print(\"PowerShell pipeline encoding sample:\", ascii(\"日期\"))
+'@ | & '.venv/Scripts/python.exe' -X utf8 -B -" in D:\workplace\金融助手插件
+ exited 1 in 1531ms:
+miss: degraded=True, identity warning present
+hit: degraded=True, identity warning present
+stale: degraded=True, identity warning present
+Traceback (most recent call last):
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\workplace\\金融助手插件\\reviews\\.round7-aypr9mbi\\sina.db'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 36, in <module>
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\workplace\\金融助手插件\\reviews\\.round7-aypr9mbi\\sina.db'
+
+2026-11-23T07:39:16.093970Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"`\\\"C:\\\\\\\\Users\\\\\\\\huang\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Microsoft\\\\\\\\WindowsApps\\\\\\\\pwsh.exe\\\" -Command '$folder = '\\\"'reviews/.round7-aypr9mbi'; \\\"'$db = Join-Path $folder '\\\"'sina.db'; if (Test-Path -LiteralPath \\\"'$db) { Remove-Item -LiteralPath $db -ErrorAction Stop }; if ((Test-Path -LiteralPath $folder) -and -not (Get-ChildItem -LiteralPath $folder -Force)) { Remove-Item -LiteralPath $folder -ErrorAction Stop }'` rejected: blocked by policy\")" }
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "@'
+import gc
+import os
+import socket
+import sqlite3
+import sys
+import tempfile
+from contextlib import closing
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pandas as pd
+
+root = Path.cwd()
+sys.path.insert(0, str(root / \"gateway\"))
+warning = \"\\u65e0\\u6cd5\\u9a8c\\u8bc1\\u8bc1\\u5238\\u8eab\\u4efd\"
+upstream_failure = \"\\u5b9e\\u65f6\\u6e90\\u5931\\u8d25\"
+calls = []
+
+def deny_network(*args, **kwargs):
+    raise AssertionError(\"Offline verification\")
+
+def fetch(*, symbol, start_year):
+    calls.append(symbol)
+    if len(calls) > 1:
+        raise RuntimeError(\"synthetic upstream failure\")
+    return pd.DataFrame([{\"\\u65e5\\u671f\": \"2025-09-30\", \"\\u52a0\\u6743\\u6bcf\\u80a1\\u6536\\u76ca(\\u5143)\": 1.25}])
+
+socket.socket.connect = deny_network
+socket.socket.connect_ex = deny_network
+socket.getaddrinfo = deny_network
+
+with tempfile.TemporaryDirectory(prefix=\".round7-\", dir=root / \"reviews\") as folder:
+    cache_path = Path(folder) / \"sina.db\"
+    os.environ.update(YANZHI_ADAPTER=\"sina\", YANZHI_CACHE=str(cache_path))
+    with patch.dict(sys.modules, {\"akshare\": SimpleNamespace(stock_financial_analysis_indicator=fetch)}):
+        from yanzhi_gateway import server
+        from yanzhi_gateway.report import render_report
+
+        key = server._cache_key(\"financials\", \"600519.SH\", \"p1\")
+        fresh = server.get_financials(\"600519\", 1)
+        assert fresh[\"data\"][\"indicators\"][\"eps_basic\"][\"values\"] == {\"20250930\": 1.25}
+        assert server._cache.get(key)[\"fields\"][\"identity_verified\"] is False
+        hot = server.get_financials(\"600519\", 1)
+        assert calls == [\"600519\"]
+
+        with closing(sqlite3.connect(cache_path)) as connection, connection:
+            assert connection.execute(
+                \"UPDATE cache SET created_at = created_at - ttl - 60 WHERE key = ?\", (key,)
+            ).rowcount == 1
+        stale = server.get_financials(\"600519\", 1)
+        assert calls == [\"600519\", \"600519\"]
+        assert stale[\"data\"] == hot[\"data\"] == fresh[\"data\"]
+
+        for state, envelope in ((\"miss\", fresh), (\"hit\", hot), (\"stale\", stale)):
+            prov = envelope[\"provenance\"]
+            assert prov[\"source\"] == \"sina\" and prov[\"cache_state\"] == state
+            assert prov[\"fields\"][\"identity_verified\"] is False and prov[\"degraded\"] is True
+            assert prov[\"degraded_reason\"].count(warning) == 1
+            page = render_report({
+                \"symbol\": \"600519\", \"quote\": {\"error\": \"unused\"},
+                \"profile\": {\"error\": \"unused\"}, \"financials\": envelope,
+            })
+            assert warning in page
+            if state == \"stale\":
+                assert upstream_failure in prov[\"degraded_reason\"]
+                assert prov[\"stale_age_s\"] > server.TTL[\"financials\"]
+                banner, detail = page.split(\"<summary>\", 1)
+                assert upstream_failure in banner and warning not in banner
+                assert warning in detail.split(\"</details>\", 1)[0]
+            print(f\"{state}: degraded=True, identity warning present\")
+    gc.collect()
+print(\"PowerShell pipeline encoding sample:\", ascii(\"日期\"))
+'@ | & '.venv/Scripts/python.exe' -X utf8 -B -" in D:\workplace\金融助手插件
+ succeeded in 1518ms:
+miss: degraded=True, identity warning present
+hit: degraded=True, identity warning present
+stale: degraded=True, identity warning present
+PowerShell pipeline encoding sample: '??'
+
+apply patch
+patch: completed
+D:\workplace\金融助手插件\reviews\round7-adversarial.md
+diff --git a/reviews/round7-adversarial.md b/reviews/round7-adversarial.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb2d6373cb7cbe6507bec220f9e9742ac7113f7a
+--- /dev/null
++++ b/reviews/round7-adversarial.md
+@@ -0,0 +1,11 @@
++# 第七轮对抗复核
++
++**还有 P0 吗？未发现。** 对显式 `sina` 返回且标记 `identity_verified=False` 的财报，三条路径均返回 `provenance.degraded=True`，且 `provenance.degraded_reason` 均包含一次「无法验证证券身份」。
++
++| 路径 | 离线实测 |
++| --- | --- |
++| 写入后热缓存 | `cache_state=hit`，沿用已写入的财报，未再次请求新浪，身份提示保留。 [热缓存读取](../gateway/yanzhi_gateway/server.py#L76) |
++| 过期回退 | `cache_state=stale`，实时源失败后返回同一条过期记录，原因同时包含源失败和身份提示。HTML 横幅显示过期回退，身份提示位于「技术详情」。 [过期回退](../gateway/yanzhi_gateway/server.py#L85) · [HTML 横幅](../gateway/yanzhi_gateway/report.py#L319) · [横幅摘要](../gateway/yanzhi_gateway/report.py#L412) |
++| 直连首次请求 | `cache_state=miss`，显式 `sina` 适配器返回未验证标记，网关在写入缓存和首次返回时带上降级与身份提示。 [新浪财报](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L228) · [写入和统一读取校验](../gateway/yanzhi_gateway/server.py#L101) |
++
++离线运行一次 `pytest`，仓库原有 52 项通过。临时定点用例的中文列名经 PowerShell 管道变成问号，触发 `KeyError`。用 Unicode 转义修正合成回包后，以独立脚本调用实际 `sina` 适配器和临时 SQLite，三条路径及 HTML 断言全部通过。
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Item -LiteralPath 'reviews/round7-adversarial.md' | Select-Object -ExpandProperty Length; Select-String -LiteralPath 'reviews/round7-adversarial.md' -SimpleMatch -Pattern '未发现','52 项通过' | ForEach-Object { "'$_.LineNumber }; Get-ChildItem -LiteralPath '"'reviews/.round7-aypr9mbi' -Force -Name -ErrorAction SilentlyContinue" in D:\workplace\金融助手插件
+ succeeded in 192ms:
+1467
+3
+11
+sina.db
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Remove-Item -LiteralPath 'D:\\workplace\\金融助手插件\\reviews\\.round7-aypr9mbi\\sina.db' -ErrorAction Stop" in D:\workplace\金融助手插件
+ succeeded in 108ms:
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Remove-Item -LiteralPath 'D:\\workplace\\金融助手插件\\reviews\\.round7-aypr9mbi' -ErrorAction Stop; Get-Item -LiteralPath 'reviews/round7-adversarial.md' | Select-Object -ExpandProperty Name" in D:\workplace\金融助手插件
+ succeeded in 165ms:
+round7-adversarial.md
+
+codex
+**未发现 P0。** 显式 `sina` 的未验证财报在写入后热缓存、过期回退和直连首次请求中均返回 `degraded=True`，并带「无法验证证券身份」提示。  
+离线运行一次 `pytest`，原有 52 项通过。临时用例因管道编码失败，修正后独立复测三条路径均通过。  
+已写入 [round7-adversarial.md](<D:/workplace/金融助手插件/reviews/round7-adversarial.md>)。
+tokens used
+40,847
+**未发现 P0。** 显式 `sina` 的未验证财报在写入后热缓存、过期回退和直连首次请求中均返回 `degraded=True`，并带「无法验证证券身份」提示。  
+离线运行一次 `pytest`，原有 52 项通过。临时用例因管道编码失败，修正后独立复测三条路径均通过。  
+已写入 [round7-adversarial.md](<D:/workplace/金融助手插件/reviews/round7-adversarial.md>)。

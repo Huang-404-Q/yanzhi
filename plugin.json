@@ -1,0 +1,16 @@
+{
+  "name": "yanzhi",
+  "version": "0.1.0",
+  "description": "Traceable, reproducible A-share research assistant for Claude Code and Codex",
+  "author": {
+    "name": "YanZhi contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "finance",
+    "a-share",
+    "investment-research",
+    "mcp",
+    "agent-skills"
+  ]
+}

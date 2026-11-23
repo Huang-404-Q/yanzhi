@@ -1,0 +1,2711 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: D:\workplace\金融助手插件
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a2074a-aef8-7670-be77-9e47b725e847
+--------
+user
+第五轮 P0 确认（packaging）。读 reviews/round4-packaging.md 与当前代码。只回答两件事：(1) 还有 P0 吗；(2) 第四轮提到的问题是否已修（缓存 schema v2、Sina 财报身份未验证不计证据、脱敏 Bearer/JSON、报告 complete 状态、--locked、空模块判定、旧缓存不可复用）。可跑一次 pytest。写入 reviews/round5-packaging.md，stdout ≤8 行。不联网。
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\huang\.codex\config.toml): `disable_response_storage` is ignored.
+codex
+我会对照第四轮审查记录和当前代码，核验七项修复，结论写入 `reviews/round5-packaging.md`。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command 'git status --short' in D:\workplace\金融助手插件
+ exited 1 in 498ms:
+fatal: not a git repository (or any of the parent directories): .git
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg --files --hidden -g '"'!.git'"' -g '"'!.venv'"' -g '"'!node_modules'"' -g '"'!uv.lock'"' -g '"'!package-lock.json'"' -g '"'!*.svg'"' -g '"'!*.png'"' -g '"'!*.jpg'"' -g '"'!*.jpeg'"' -g '"'!*.ico'"' -g '"'!*.pdf'"' -g '"'!*.xlsx'"'" in D:\workplace\金融助手插件
+ exited 1 in 107ms:
+rg: ./gateway\.pytest_cache: 拒绝访问。 (os error 5)
+金融助手插件-调研与规划-v1.md
+skills\stock-snapshot\SKILL.md
+reviews\round5-ux.log
+reviews\round5-sec.log
+reviews\round5-repro.log
+reviews\round5-product.log
+reviews\round5-packaging.log
+reviews\round5-eng.log
+reviews\round5-data.log
+reviews\round5-adversarial.log
+reviews\round4-ux.md
+reviews\round4-ux.log
+reviews\round4-sec.md
+reviews\round4-sec.log
+reviews\round4-repro.md
+reviews\round4-repro.log
+reviews\round4-product.md
+reviews\round4-product.log
+reviews\round4-packaging.md
+reviews\round4-packaging.log
+reviews\round4-eng.md
+reviews\round4-eng.log
+reviews\round4-data.md
+reviews\round4-data.log
+reviews\round4-adversarial.md
+reviews\round4-adversarial.log
+reviews\round3-ux.md
+reviews\round3-ux.log
+reviews\round3-sec.md
+reviews\round3-sec.log
+reviews\round3-repro.md
+reviews\round3-repro.log
+reviews\round3-product.md
+reviews\round3-product.log
+reviews\round3-packaging.md
+reviews\round3-packaging.log
+reviews\round3-eng.md
+reviews\round3-eng.log
+reviews\round3-data.md
+reviews\round3-data.log
+reviews\round3-adversarial.md
+reviews\round3-adversarial.log
+reviews\round2-ux.md
+reviews\round2-ux.log
+reviews\round2-sec.md
+reviews\round2-sec.log
+reviews\round2-repro.md
+reviews\round2-repro.log
+reviews\round2-product.md
+reviews\round2-product.log
+reviews\round2-packaging.md
+reviews\round2-packaging.log
+reviews\round2-eng.md
+reviews\round2-eng.log
+reviews\round2-data.md
+reviews\round2-data.log
+reviews\round2-adversarial.md
+reviews\round2-adversarial.log
+reviews\round1-ux.md
+reviews\round1-ux.log
+reviews\round1-sec.md
+reviews\round1-sec.log
+reviews\round1-repro.md
+reviews\round1-repro.log
+reviews\round1-product.md
+reviews\round1-product.log
+reviews\round1-packaging.md
+reviews\round1-packaging.log
+reviews\round1-eng.md
+reviews\round1-eng.log
+reviews\round1-data.md
+reviews\round1-data.log
+reviews\round1-adversarial.md
+reviews\round1-adversarial.log
+plugin.json
+LICENSE
+README.md
+reports\600519-live.html
+reports\600519-demo.html
+reviews\prompts\r2-packaging.md
+reviews\prompts\r2-eng.md
+reviews\prompts\r2-data.md
+reviews\prompts\r2-data-lite.md
+reviews\prompts\r2-adversarial.md
+reviews\prompts\product.md
+reviews\prompts\packaging.md
+reviews\prompts\eng.md
+reviews\prompts\data.md
+reviews\prompts\adversarial.md
+reviews\FIXES.md
+reviews\prompts\r3-eng.md
+reviews\prompts\r3-data.md
+reviews\prompts\r3-adversarial.md
+reviews\prompts\r2-ux.md
+reviews\prompts\r2-sec.md
+reviews\prompts\r2-repro.md
+reviews\prompts\r2-product.md
+reviews\prompts\r3-sec.md
+reviews\prompts\r3-repro.md
+reviews\prompts\r3-product.md
+reviews\prompts\r3-packaging.md
+reviews\prompts\r4-adversarial.md
+reviews\prompts\r3-ux.md
+reviews\prompts\r4-eng.md
+reviews\prompts\r4-data.md
+reviews\prompts\r4-packaging.md
+reviews\prompts\r4-product.md
+reviews\prompts\ux.md
+reviews\prompts\sec.md
+reviews\prompts\repro.md
+reviews\prompts\r5-ux.md
+reviews\prompts\r5-sec.md
+reviews\prompts\r5-repro.md
+reviews\prompts\r5-product.md
+reviews\prompts\r5-packaging.md
+reviews\prompts\r5-eng.md
+reviews\prompts\r5-data.md
+reviews\prompts\r5-adversarial.md
+reviews\prompts\r4-ux.md
+reviews\prompts\r4-sec.md
+reviews\prompts\r4-repro.md
+gateway\yanzhi_gateway\__pycache__\__init__.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\utils.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\server.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\report.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\registry.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\provenance.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\crosscheck.cpython-313.pyc
+gateway\yanzhi_gateway\__pycache__\cache.cpython-313.pyc
+gateway\yanzhi_gateway\__init__.py
+gateway\yanzhi_gateway\utils.py
+gateway\yanzhi_gateway\server.py
+gateway\yanzhi_gateway\report.py
+gateway\yanzhi_gateway\registry.py
+gateway\yanzhi_gateway\provenance.py
+gateway\yanzhi_gateway\fixtures\600519.json
+gateway\yanzhi_gateway\crosscheck.py
+gateway\yanzhi_gateway\cache.py
+gateway\yanzhi_gateway\adapters\__pycache__\__init__.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\tushare_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\tencent_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\sina_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\multi.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\fixture.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\cninfo_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\base.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__pycache__\akshare_adapter.cpython-313.pyc
+gateway\yanzhi_gateway\adapters\__init__.py
+gateway\yanzhi_gateway\adapters\tushare_adapter.py
+gateway\yanzhi_gateway\adapters\tencent_adapter.py
+gateway\yanzhi_gateway\adapters\sina_adapter.py
+gateway\yanzhi_gateway\adapters\multi.py
+gateway\yanzhi_gateway\adapters\fixture.py
+gateway\yanzhi_gateway\adapters\cninfo_adapter.py
+gateway\yanzhi_gateway\adapters\base.py
+gateway\yanzhi_gateway\adapters\akshare_adapter.py
+.yanzhi\mcp3.db
+.yanzhi\mcp2.db
+.yanzhi\mcp.db
+.yanzhi\live.db
+.yanzhi\gen.db
+.yanzhi\final-live3.db
+.yanzhi\final-live.db
+.yanzhi\final-fx3.db
+.yanzhi\final-fx2.db
+.yanzhi\final-fx.db
+.yanzhi\final-demo.db
+.yanzhi\f5-live.db
+.yanzhi\f5-demo.db
+.yanzhi\dual2.db
+.yanzhi\dual.db
+.yanzhi\cache.db
+.mcp.json
+.gitignore
+reviews\.round3-uv-cache\.lock
+gateway\pyproject.toml
+reviews\.round3-uv-cache\.gitignore
+gateway\tests\__init__.py
+gateway\tests\test_sources.py
+gateway\tests\test_round1_fixes.py
+gateway\tests\test_report.py
+.yanzhi\tmpq50l19ws\timestamp0.db
+gateway\tests\test_edge.py
+gateway\tests\test_core.py
+reviews\.round3-uv-cache\CACHEDIR.TAG
+reviews\.round3-uv-cache\interpreter-v4\e9e5012c70b2fce1\7052453e28235d29.msgpack
+reviews\.round3-uv-cache\fixture.db
+reviews\.round3-uv-cache\codex-stderr.txt
+commands\stock.md
+commands\report.md
+.codex-plugin\plugin.json
+reviews\.round3-uv-cache\600519-demo-20261123-150748.html
+.codex-plugin\mcp.json
+.yanzhi\r4-live.db
+.yanzhi\r4-demo.db
+.yanzhi\r3-live2.db
+.yanzhi\r3-live.db
+.yanzhi\r3-demo3.db
+.yanzhi\r3-demo2.db
+.yanzhi\r3-demo.db
+.yanzhi\mcp5.db
+.yanzhi\mcp4.db
+.yanzhi\rep-live2.db
+.yanzhi\rep-live.db
+.yanzhi\rep-fixture.db
+.yanzhi\rep-final.db
+.yanzhi\rep-f2.db
+.yanzhi\round3-pytest.db
+.yanzhi\tmpnroy8qxd\tushare.db
+.yanzhi\smoke2.db
+.yanzhi\smoke.db
+reviews\.round3-uv-cache\codex-probe\.mcp.json
+reviews\.round3-uv-cache\mcp-stderr.txt
+reviews\.round3-uv-cache\codex-probe\skills\stock-snapshot\SKILL.md
+.claude-plugin\plugin.json
+.claude-plugin\marketplace.json
+reviews\.round3-uv-cache\codex-probe\.codex-plugin\plugin.json
+reviews\.round3-uv-cache\wheel\.gitignore
+reviews\.round3-uv-cache\codex-probe\.codex-plugin\mcp.json
+reviews\.round3-uv-cache\isolated site-packages\600519-demo-20261123-150843.html
+reviews\.round3-uv-cache\codex-probe\.claude-plugin\plugin.json
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\__init__.py
+reviews\.round3-uv-cache\codex-probe\.claude-plugin\marketplace.json
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\utils.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\server.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\report.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\registry.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\provenance.py
+research\claude-plugins-official-marketplace.json
+reviews\.round3-uv-cache\codex-schema\CommandExecutionRequestApprovalParams.json
+research\05-official-players.md
+reviews\.round3-uv-cache\codex-schema\codex_app_server_protocol.v2.schemas.json
+reviews\.round3-uv-cache\codex-schema\codex_app_server_protocol.schemas.json
+reviews\.round3-uv-cache\codex-schema\ClientRequest.json
+reviews\.round3-uv-cache\codex-schema\ClientNotification.json
+reviews\.round3-uv-cache\codex-schema\ChatgptAuthTokensRefreshResponse.json
+reviews\.round3-uv-cache\codex-schema\ChatgptAuthTokensRefreshParams.json
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\cache.py
+reviews\.round3-uv-cache\codex-schema\AttestationGenerateResponse.json
+reviews\.round3-uv-cache\codex-schema\AttestationGenerateParams.json
+reviews\.round3-uv-cache\codex-schema\ApplyPatchApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\ApplyPatchApprovalParams.json
+reviews\.round3-uv-cache\codex-schema\ExecCommandApprovalParams.json
+reviews\.round3-uv-cache\codex-schema\DynamicToolCallResponse.json
+reviews\.round3-uv-cache\codex-schema\DynamicToolCallParams.json
+reviews\.round3-uv-cache\codex-schema\CurrentTimeReadResponse.json
+reviews\.round3-uv-cache\codex-schema\CurrentTimeReadParams.json
+reviews\.round3-uv-cache\codex-schema\CommandExecutionRequestApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStopResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStopParams.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStartResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionStartParams.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchParams.json
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\fixtures\600519.json
+reviews\.round3-uv-cache\codex-schema\FileChangeRequestApprovalResponse.json
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\crosscheck.py
+reviews\.round3-uv-cache\codex-schema\FileChangeRequestApprovalParams.json
+reviews\.round3-uv-cache\codex-schema\ExecCommandApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\McpServerElicitationRequestParams.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCResponse.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCRequest.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCNotification.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCMessage.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCErrorError.json
+reviews\.round3-uv-cache\codex-schema\JSONRPCError.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\FuzzyFileSearchSessionUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\ServerNotification.json
+reviews\.round3-uv-cache\codex-schema\RequestId.json
+reviews\.round3-uv-cache\codex-schema\PermissionsRequestApprovalResponse.json
+reviews\.round3-uv-cache\codex-schema\PermissionsRequestApprovalParams.json
+reviews\.round3-uv-cache\codex-schema\McpServerElicitationRequestResponse.json
+reviews\.round3-uv-cache\codex-schema\ToolRequestUserInputParams.json
+reviews\.round3-uv-cache\codex-schema\ServerRequest.json
+reviews\.round3-uv-cache\codex-schema\ToolRequestUserInputResponse.json
+reviews\.round3-uv-cache\sdists-v9\.gitignore
+reviews\.round3-uv-cache\codex-schema\v1\InitializeResponse.json
+reviews\.round3-uv-cache\codex-schema\v1\InitializeParams.json
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\__init__.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\tushare_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\tencent_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\fixture.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\sina_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\multi.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\cninfo_adapter.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\base.py
+reviews\.round3-uv-cache\isolated site-packages\yanzhi_gateway\adapters\akshare_adapter.py
+.yanzhi\round3-pytest\test_cache_stale_fallback0\cache.db
+.yanzhi\round3-pytest\test_report_financials_table0\cache.db
+.yanzhi\round3-pytest\test_server_serves_labelled_st0\cache.db
+.yanzhi\round3-pytest\test_cache_respects_ttl0\cache.db
+.yanzhi\round3-pytest\test_server_returns_structured0\cache.db
+.yanzhi\round3-pytest\test_financials_cache_key_sepa0\cache.db
+.yanzhi\round3-pytest\test_fixture_report_is_labelle0\cache.db
+.yanzhi\round3-pytest\test_report_renders_fixture0\cache.db
+.yanzhi\round3-pytest\test_server_rejects_bad_symbol0\cache.db
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsSwitchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigBatchWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecutionOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountRateLimitsUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecTerminateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountLoginCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecTerminateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecResizeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecResizeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CommandExecOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\CollaborationModeListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CollaborationModeListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\CancelLoginAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\CancelLoginAccountParams.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockSetupResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockSetupParams.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockDiscoverResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockDiscoverParams.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockCheckGovCloudRequirementsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\BedrockCheckGovCloudRequirementsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AuthRecoveryNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsInstalledResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\AppsInstalledParams.json
+reviews\.round3-uv-cache\codex-schema\v2\AppListUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AgentMessageDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\AccountSessionsSwitchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackSaveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportProgressNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportHistoryRecordResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportHistoryRecordParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportHistoriesReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthCancelResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigImportCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigDetectResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExternalAgentConfigDetectParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWriteFileResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWriteFileParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWatchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureEnablementSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsWatchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ExperimentalFeatureEnablementSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsUnwatchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ErrorNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\FsUnwatchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsRemoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsRemoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentInfoResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentInfoParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadFileResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentConnectionNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadFileParams.json
+reviews\.round3-uv-cache\codex-schema\v2\EnvironmentAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadDirectoryResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\DeprecationNoticeNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\FsReadDirectoryParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsGetMetadataResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsGetMetadataParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCreateDirectoryResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCreateDirectoryParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCopyResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FsCopyParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FsChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\FileChangePatchUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\FileChangeOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackUploadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackUploadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\FeedbackSaveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ContextCompactedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ConsumeAccountRateLimitResetCreditResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigValueWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConsumeAccountRateLimitResetCreditParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigRequirementsReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigWarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ConfigReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthLoginResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GatewayOAuthChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\GetWorkspaceMessagesResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountTokenUsageResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountSecuritySetupResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountRateLimitsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GetAccountParams.json
+reviews\.round3-uv-cache\codex-schema\v2\GcpSetupResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\GcpSetupParams.json
+reviews\.round3-uv-cache\codex-schema\v2\HooksListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\HooksListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\HookCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\GuardianWarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\HookStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemGuardianApprovalReviewCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ItemGuardianApprovalReviewStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\LogoutAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\LoginAccountResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\LoginAccountParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ListMcpServerStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ListMcpServerStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceRemoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceRemoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceUpgradeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MarketplaceUpgradeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MemoryResetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelSafetyBufferingUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerOauthLoginCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareUpdateTargetsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpToolCallProgressNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerToolCallResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerToolCallParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerStatusUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelReroutedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareUpdateTargetsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareSaveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareSaveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpResourceReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderError.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpResourceReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderConfigWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderConfigWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderCapabilitiesReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelProviderCapabilitiesReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStopParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerEventStreamStopResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareCheckoutResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginShareCheckoutParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSearchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MockExperimentalMethodResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MockExperimentalMethodParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSearchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\MemoryStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReconcileResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\MemoryStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstalledParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerOauthLoginParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PlanDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\PermissionProfileListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReconcileParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PermissionProfileListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableRemoteControlEnableParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGetAccountTokenUsageParams.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableRemoteControlDisableParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstallResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGetAccountRateLimitsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstalledResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGatewayOAuthReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginInstallParams.json
+reviews\.round3-uv-cache\codex-schema\v2\NullableGatewayOAuthLoginParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ModelVerificationNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectMoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectMoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerOauthLoginResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\McpServerRefreshResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectImportResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectImportParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ReasoningSummaryTextDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RawResponseCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ReasoningSummaryPartAddedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectCreateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RawResponseItemCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectCreateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadApproveGuardianDeniedActionResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProjectChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadApproveGuardianDeniedActionParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessWriteStdinResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessWriteStdinParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TerminalInteractionNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\StrictReviewRequiredNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsExtraRootsSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsExtraRootsSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadArchiveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadArchiveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsConfigWriteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ReviewStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadArchivedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsConfigWriteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\SkillsChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ReviewStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlStatusReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlStatusChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlPairingStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlEnableResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SendAddCreditsNudgeEmailResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlDisableResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\SendAddCreditsNudgeEmailParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsRevokeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RolloutCompressResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsRevokeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ServerDiagnosticsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ServerDiagnosticsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\RemoteControlClientsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ReasoningTextDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadForkResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessKillParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadForkParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessExitedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginUninstallResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginUninstallParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDeletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSkillReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDecrementElicitationResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\PluginSkillReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadDecrementElicitationParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPredictionUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadCompactStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPredictionRequestResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadCompactStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPredictionRequestParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadClosedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadNameUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsTerminateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMetadataUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsTerminateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMetadataUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsCleanResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryModeSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadBackgroundTerminalsCleanParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadMemoryModeSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadLoadedListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentRemoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadLoadedListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentRemoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentOwnerListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentOwnerListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessResizePtyParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessOutputDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessKillResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadAttachmentListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessResizePtyResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessSpawnParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ServerRequestResolvedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalSetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalSetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalGetResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalGetParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalClearResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalClearParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGoalClearedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadIncrementElicitationResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadIncrementElicitationParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGuardianReviewResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadGuardianReviewParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadInjectItemsResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadInjectItemsParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemAddedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeErrorNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeClosedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendTextResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendTextParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendSpeechResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendSpeechParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendAudioResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeAppendAudioParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadStateUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadStateUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadStateChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadReadParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueReorderResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueReorderParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueAddResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadQueueAddParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadProjectUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPrepareApprovedPlanResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadPrepareApprovedPlanParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeTranscriptDoneNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeTranscriptDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStopResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStopParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeSdpNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeOutputAudioDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeListVoicesResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadShellCommandResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadShellCommandParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeListVoicesParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSettingsUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSettingsUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSettingsUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemTranscriptDeltaNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSetNameResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSetNameParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRealtimeItemCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ProcessSpawnResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionMoveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionMoveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchOccurrencesResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchOccurrencesParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionCreateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionCreateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSectionChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleCancelResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSearchParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationDeleteResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationDeleteParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationCancelResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationCancelParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadSampleCancelParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSteerResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSteerParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRevertResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnModerationMetadataNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRevertParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnInterruptResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnStartedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnInterruptParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSettingsUpdateResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnDiffUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnSettingsUpdateParams.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnPlanUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTurnsListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\TurnCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnsubscribeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTurnsListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadResumeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnsubscribeParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTokenUsageUpdatedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadResumeResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnarchiveResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTimelineListResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnarchiveParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadTimelineListParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationVerifyResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadUnarchivedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationVerifyParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationStatusResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationStatusParams.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationRpcError.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationEnrollResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxSetupCompletedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadRevertedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\UserVerificationEnrollParams.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxReadinessResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\WarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxSetupStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStatusChangedNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsSandboxSetupStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStartResponse.json
+reviews\.round3-uv-cache\codex-schema\v2\WindowsWorldWritableWarningNotification.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadStartParams.json
+reviews\.round3-uv-cache\codex-schema\v2\ThreadItemsListResponse.json
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg --files -g AGENTS.md -g '"'!uv.lock'"' -g '"'!package-lock.json'"' -g '"'!*.svg'"' -g '"'!*.png'"' -g '"'!*.jpg'"' -g '"'!*.jpeg'"' -g '"'!*.ico'"' -g '"'!*.pdf'"' -g '"'!*.xlsx'"'" in D:\workplace\金融助手插件
+ exited 1 in 102ms:
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Content -LiteralPath 'reviews/round4-packaging.md' -Encoding utf8" in D:\workplace\金融助手插件
+ succeeded in 261ms:
+# 研值 YanZhi 第四轮打包复核
+
+**（1）未发现仍有证据支持的 P0。** 本轮离线核对，未安装插件或依赖。
+
+- **（2）Codex `mcpServers` 绑定成立。** 清单显式指向 `./.codex-plugin/mcp.json`，目标配置声明一个 `yanzhi-data`。第三轮 `plugin/read` 已验证显式绑定的优先级。[清单](../.codex-plugin/plugin.json#L17) · [第三轮证据](round3-packaging.md#L9)
+- **`${PLUGIN_ROOT}` 配置成立。** Codex 的 `${PLUGIN_ROOT}/gateway` 与 Claude 的 `${CLAUDE_PLUGIN_ROOT}/gateway` 各自作为单个 `--project` 参数。Codex 安装后的变量展开与 MCP 握手未实测。[Codex MCP](../.codex-plugin/mcp.json#L8) · [Claude MCP](../.mcp.json#L8)
+- **fixture 入包配置成立。** `600519.json` 位于 Hatchling 选定的 `yanzhi_gateway` 包内，适配器按包内路径读取。本轮核对样本与第三轮通过验证的独立包副本一致，未检验实际 wheel 归档。[构建配置](../gateway/pyproject.toml#L24) · [样本](../gateway/yanzhi_gateway/fixtures/600519.json) · [加载路径](../gateway/yanzhi_gateway/adapters/fixture.py#L11)
+- **`$ARGUMENTS` 成立。** Claude 两条快捷命令都读取 `$ARGUMENTS`，取首个证券代码并保留用户显式提供的市场标识。[速览命令](../commands/stock.md#L6) · [报告命令](../commands/report.md#L6)
+- **README 本地安装命令的语法成立。** 两端 CLI 帮助均接受本地路径。Bash 通过带空格路径的参数检查，Claude PowerShell 写法也传入单个路径，`yanzhi@yanzhi` 与清单匹配。Codex 的 `/plugins` 安装流程未实测。[安装说明](../README.md#L28) · [marketplace](../.claude-plugin/marketplace.json#L2)
+- **`uv --locked` 在两端 MCP 启动与 README 依赖同步中成立。** `uv lock --project gateway --check --offline --no-python-downloads` 通过。README 的离线演示和首次自检仍以未加 `--locked` 的 `uv run --extra akshare` 启动，环境未预热时可能尝试联网同步。[Codex MCP](../.codex-plugin/mcp.json#L6) · [Claude MCP](../.mcp.json#L6) · [锁定同步](../README.md#L64) · [离线演示](../README.md#L91) · [首次自检](../README.md#L167)
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-ChildItem -LiteralPath '.', 'gateway', 'gateway/.venv/Scripts' -Force -ErrorAction SilentlyContinue | Where-Object { "'$_.PSIsContainer -or $_.Name -match '"'"'^(python|pytest).*'"\\.exe"'$|''^AGENTS.md$|''^pyproject.toml$'"' } | Select-Object -ExpandProperty FullName" in D:\workplace\金融助手插件
+ exited 1 in 226ms:
+D:\workplace\金融助手插件\.claude-plugin
+D:\workplace\金融助手插件\.codex-plugin
+D:\workplace\金融助手插件\.venv
+D:\workplace\金融助手插件\.yanzhi
+D:\workplace\金融助手插件\commands
+D:\workplace\金融助手插件\gateway
+D:\workplace\金融助手插件\reports
+D:\workplace\金融助手插件\research
+D:\workplace\金融助手插件\reviews
+D:\workplace\金融助手插件\skills
+D:\workplace\金融助手插件\gateway\.pytest_cache
+D:\workplace\金融助手插件\gateway\tests
+D:\workplace\金融助手插件\gateway\yanzhi_gateway
+D:\workplace\金融助手插件\gateway\pyproject.toml
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -e 'P0|schema|Bearer|Sina|新浪|complete|空模块|旧缓存|--locked' reviews/round4-*.md reviews/FIXES.md reviews/prompts/r5-packaging.md" in D:\workplace\金融助手插件
+ exited 1 in 103ms:
+rg: reviews/round4-*.md: 文件名、目录名或卷标语法不正确。 (os error 123)
+reviews/prompts/r5-packaging.md:1:第五轮 P0 确认（packaging）。读 reviews/round4-packaging.md 与当前代码。只回答两件事：(1) 还有 P0 吗；(2) 第四轮提到的问题是否已修（缓存 schema v2、Sina 财报身份未验证不计证据、脱敏 Bearer/JSON、报告 complete 状态、--locked、空模块判定、旧缓存不可复用）。可跑一次 pytest。写入 reviews/round5-packaging.md，stdout ≤8 行。不联网。
+reviews/FIXES.md:10:| 财报"东财"实际来自新浪，双源同源 | FIXED | 主源改用 `stock_financial_analysis_indicator_em`（东财 F10），副源保留新浪指标 |
+reviews/FIXES.md:14:| 缓存键缺 periods / 源配置 | FIXED | 键含 canonical 证券、源指纹、schema 版本、token 作用域、期数 |
+reviews/FIXES.md:17:| 回包身份不校验 | FIXED | 腾讯/新浪校验报文变量与代码；东财财报校验 SECUCODE；巨潮/Tushare 校验代码 |
+reviews/FIXES.md:29:| 腾讯坏时间回填当天 / 新浪空时间 | FIXED | 腾讯解析失败返回空并拒绝比较；新浪严格解析日期时间 |
+reviews/FIXES.md:32:| 同名源不同 token 复用缓存 | FIXED | 指纹加入 token 的不可逆短哈希与实践 schema 版本 |
+reviews/FIXES.md:33:| 新浪摊薄 EPS 仍叫"基本 EPS" | FIXED | 回退列使用独立 ID 与标签，不参与跨源比较 |
+reviews/FIXES.md:38:| 行情失败仍渲染空表 | FIXED | 失败/空模块单独展示，不渲染空指标表 |
+reviews/FIXES.md:39:| 空模块被判为 complete | FIXED | `section_state` 区分 ok / empty / failed；空模块与降级都降级报告状态 |
+reviews/FIXES.md:51:| 新浪回退口径取错列 | FIXED | 回退元组补上真实列名；摊薄 EPS / 普通 ROE 使用独立 ID 与标签 |
+reviews/FIXES.md:52:| 新浪停牌状态被忽略 | FIXED | 状态字段非 `00` 直接拒绝 |
+reviews/FIXES.md:57:| MCP 启动未使用锁文件 | FIXED | 两端 `uv run --locked`；README 增加预热与离线说明 |
+reviews/FIXES.md:64:| 旧版缓存可在升级后继续提供未验证身份的财报 | FIXED | 缓存 schema 升到 `v2`，旧键全部失效；新缓存只由已校验身份的适配器写入 |
+reviews/FIXES.md:65:| 新浪财报无证券身份却计入双源证据 | FIXED | 标记 `identity_verified=False`：不参与双源比较，只在主源失败时作为显著标注的兜底 |
+reviews/FIXES.md:66:| 脱敏漏 Bearer / JSON 凭据 | FIXED | 先处理 Bearer 与 JSON 键值，再处理通用 key=value；新增回归测试 |
+reviews/FIXES.md:68:| CLI 示例缺 `--locked`、构建后端未锁 | FIXED | README/命令统一 `--locked`，hatchling 加版本区间 |
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n --hidden -g '*.py' -g '*.md' -g '*.json' -g '"'!**/.venv/**'"' -g '"'!**/.pytest_cache/**'"' -e 'SCHEMA_VERSION|schema_version|Bearer|scrub|redact|identity_verified|未验证|complete|--locked|空模块' gateway/yanzhi_gateway gateway/tests README.md .mcp.json .codex-plugin commands skills" in D:\workplace\金融助手插件
+ succeeded in 121ms:
+.mcp.json:7:        "--locked",
+README.md:64:uv sync --locked --extra akshare
+README.md:67:uv sync --locked --extra akshare --extra tushare
+README.md:70:MCP 启动使用 `uv run --locked`，不会在运行时改写锁文件；首次启动仍需要能访问包源来准备环境。若在离线环境部署，请先在实际加载的 `gateway` 副本里执行上面的 `uv sync --locked` 预热，再启动宿主。
+README.md:86:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
+README.md:94:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+README.md:171:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+README.md:174:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter tencent
+README.md:177:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
+README.md:180:命令行会打印 `status: complete / partial / failed`；`failed` 时生成的是诊断页，不是研报。这一步只验证网关与报告，**不代表宿主（Claude Code / Codex）里的插件已安装成功**；宿主侧请用 `/yanzhi:stock` 或 `generate_report` 工具再验一次。
+skills\stock-snapshot\SKILL.md:94:uv run --locked --project "<插件根目录的绝对路径>/gateway" --extra akshare \
+skills\stock-snapshot\SKILL.md:101:- 非 `complete` 状态要先说明哪些模块失败，再给路径。
+commands\report.md:21:uv run --locked --project "<插件根绝对路径>/gateway" --extra akshare yanzhi-report --symbol "<代码>"
+commands\report.md:26:1. 先看 `status`：`complete`（三项齐全）、`partial`（部分模块失败）或 `failed`（诊断页）。
+.codex-plugin\mcp.json:7:        "--locked",
+gateway/yanzhi_gateway\provenance.py:202:            "complete": bool(self.entries) and self.failures == 0,
+gateway/yanzhi_gateway\report.py:239:    """ok | empty | failed — a successful call with nothing to show is not 'complete'."""
+gateway/yanzhi_gateway\report.py:267:        return "partial" if degraded else "complete"
+gateway/yanzhi_gateway\report.py:336:    complete = "是" if state == "complete" else "否"
+gateway/yanzhi_gateway\report.py:399:  本次运行{esc(complete)}完整（失败 {esc(manifest.get("failures", 0))} 次）。模型回答不在摘要范围内。</p>
+gateway/yanzhi_gateway\report.py:757:    return {"complete": 0, "partial": 1, "failed": 2}[state]
+gateway/yanzhi_gateway\server.py:30:SCHEMA_VERSION = "v2"  # bump when cache payload semantics change; v1 entries are untrusted
+gateway/yanzhi_gateway\server.py:43:    return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+gateway/yanzhi_gateway\utils.py:118:    # Specific shapes first: a generic key=value rule would consume "Bearer"
+gateway/yanzhi_gateway\utils.py:120:    text = re.sub(r"(?i)\bbearer\s+[A-Za-z0-9._\-]+", "Bearer ***", text)
+gateway/tests\test_round1_fixes.py:101:    assert snapshot["complete"] is False
+gateway/tests\test_round1_fixes.py:141:def test_sanitize_error_redacts_common_credential_shapes():
+gateway/tests\test_round1_fixes.py:144:    sample = 'Authorization: Bearer abc.def-123 {"token":"sk-live-xyz"} token=plain'
+gateway/tests\test_round1_fixes.py:206:            result.identity_verified = False
+gateway/tests\test_round1_fixes.py:215:def test_cache_key_includes_schema_version():
+gateway/tests\test_round1_fixes.py:216:    from yanzhi_gateway.server import SCHEMA_VERSION, adapter_fingerprint
+gateway/tests\test_round1_fixes.py:221:    assert SCHEMA_VERSION in fingerprint
+gateway/tests\test_round1_fixes.py:222:    assert SCHEMA_VERSION != "v1"
+gateway/yanzhi_gateway\adapters\base.py:24:    identity_verified: bool = True
+gateway/yanzhi_gateway\adapters\multi.py:133:            if not result.identity_verified:
+gateway/yanzhi_gateway\adapters\multi.py:169:            if not other.identity_verified:
+gateway/yanzhi_gateway\adapters\sina_adapter.py:237:                "identity_verified": False,
+gateway/yanzhi_gateway\adapters\sina_adapter.py:239:            identity_verified=False,  # the Sina table carries no security code
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$n=0; Get-Content -LiteralPath '"'gateway/yanzhi_gateway/server.py','gateway/yanzhi_gateway/cache.py' | ForEach-Object { "'$_ }' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 8 -e 'def section_state|def report_state|section_state\\(|report_state\\(|def safe|def sanitize|Bearer' gateway/yanzhi_gateway/report.py gateway/yanzhi_gateway/utils.py" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$n=0; Get-Content -LiteralPath '"'gateway/yanzhi_gateway/adapters/multi.py' | ForEach-Object { '{0,3} {1}' -f (++"'$n), $_ }' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 4 -e 'live|requests|httpx|socket|urlopen|tmp_path|complete|Bearer|identity|schema' gateway/tests/*.py; Get-ChildItem -LiteralPath '.venv/Scripts' -Filter '*.exe' | Select-Object -ExpandProperty Name" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n --glob 'round4-*.md' -e 'P0|schema|Bearer|Sina|新浪|complete|空模块|旧缓存|--locked' reviews" in D:\workplace\金融助手插件
+ succeeded in 164ms:
+gateway/yanzhi_gateway/report.py-230-        "security": sec.canonical,
+gateway/yanzhi_gateway/report.py-231-        "quote": quote,
+gateway/yanzhi_gateway/report.py-232-        "profile": profile,
+gateway/yanzhi_gateway/report.py-233-        "financials": financials,
+gateway/yanzhi_gateway/report.py-234-        "manifest": manifest,
+gateway/yanzhi_gateway/report.py-235-    }
+gateway/yanzhi_gateway/report.py-236-
+gateway/yanzhi_gateway/report.py-237-
+gateway/yanzhi_gateway/report.py:238:def section_state(name: str, section: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py-239-    """ok | empty | failed — a successful call with nothing to show is not 'complete'."""
+gateway/yanzhi_gateway/report.py-240-    if "error" in section:
+gateway/yanzhi_gateway/report.py-241-        return "failed"
+gateway/yanzhi_gateway/report.py-242-    data = section.get("data") or {}
+gateway/yanzhi_gateway/report.py-243-    if name == "quote":
+gateway/yanzhi_gateway/report.py-244-        ok = data.get("price") is not None
+gateway/yanzhi_gateway/report.py-245-    elif name == "profile":
+gateway/yanzhi_gateway/report.py-246-        ok = any(data.get(key) for key in ("name", "industry", "full_name"))
+--
+gateway/yanzhi_gateway/report.py-248-        ok = any(
+gateway/yanzhi_gateway/report.py-249-            value is not None
+gateway/yanzhi_gateway/report.py-250-            for item in (data.get("indicators") or {}).values()
+gateway/yanzhi_gateway/report.py-251-            for value in (item.get("values") or {}).values()
+gateway/yanzhi_gateway/report.py-252-        )
+gateway/yanzhi_gateway/report.py-253-    return "ok" if ok else "empty"
+gateway/yanzhi_gateway/report.py-254-
+gateway/yanzhi_gateway/report.py-255-
+gateway/yanzhi_gateway/report.py:256:def report_state(snapshot: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py-257-    states = [
+gateway/yanzhi_gateway/report.py:258:        section_state(name, snapshot.get(name, {}))
+gateway/yanzhi_gateway/report.py-259-        for name in ("quote", "profile", "financials")
+gateway/yanzhi_gateway/report.py-260-    ]
+gateway/yanzhi_gateway/report.py-261-    if all(state == "ok" for state in states):
+gateway/yanzhi_gateway/report.py-262-        degraded = any(
+gateway/yanzhi_gateway/report.py-263-            (snapshot.get(name, {}).get("provenance") or {}).get("degraded")
+gateway/yanzhi_gateway/report.py-264-            or (snapshot.get(name, {}).get("provenance") or {}).get("cache_state") == "stale"
+gateway/yanzhi_gateway/report.py-265-            for name in ("quote", "profile", "financials")
+gateway/yanzhi_gateway/report.py-266-        )
+--
+gateway/yanzhi_gateway/report.py-275-    for name in ("quote", "profile", "financials"):
+gateway/yanzhi_gateway/report.py-276-        section = snapshot.get(name, {})
+gateway/yanzhi_gateway/report.py-277-        if "error" not in section:
+gateway/yanzhi_gateway/report.py-278-            result.append(section.get("provenance", {}).get("source", ""))
+gateway/yanzhi_gateway/report.py-279-    return result
+gateway/yanzhi_gateway/report.py-280-
+gateway/yanzhi_gateway/report.py-281-
+gateway/yanzhi_gateway/report.py-282-def render_report(snapshot: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py:283:    state = report_state(snapshot)
+gateway/yanzhi_gateway/report.py-284-    if state == "failed":
+gateway/yanzhi_gateway/report.py-285-        return _failure_page(snapshot)
+gateway/yanzhi_gateway/report.py-286-
+gateway/yanzhi_gateway/report.py-287-    quote = snapshot["quote"]
+gateway/yanzhi_gateway/report.py-288-    profile = snapshot["profile"]
+gateway/yanzhi_gateway/report.py-289-    financials = snapshot["financials"]
+gateway/yanzhi_gateway/report.py-290-    manifest = snapshot.get("manifest", {})
+gateway/yanzhi_gateway/report.py-291-    demo = "fixture" in sources_of(snapshot)
+gateway/yanzhi_gateway/report.py-292-
+gateway/yanzhi_gateway/report.py:293:    q_state = section_state("quote", quote)
+gateway/yanzhi_gateway/report.py:294:    p_state = section_state("profile", profile)
+gateway/yanzhi_gateway/report.py:295:    f_state = section_state("financials", financials)
+gateway/yanzhi_gateway/report.py-296-    q_ok, p_ok, f_ok = q_state == "ok", p_state == "ok", f_state == "ok"
+gateway/yanzhi_gateway/report.py-297-
+gateway/yanzhi_gateway/report.py-298-    qd = quote.get("data", {}) if q_ok else {}
+gateway/yanzhi_gateway/report.py-299-    qp = quote.get("provenance", {}) if q_ok else {}
+gateway/yanzhi_gateway/report.py-300-    pd = profile.get("data", {}) if p_ok else {}
+gateway/yanzhi_gateway/report.py-301-    pp = profile.get("provenance", {}) if p_ok else {}
+gateway/yanzhi_gateway/report.py-302-    fd = financials.get("data", {}) if f_ok else {}
+gateway/yanzhi_gateway/report.py-303-    fp = financials.get("provenance", {}) if f_ok else {}
+--
+gateway/yanzhi_gateway/report.py-730-        sec = resolve_symbol(args.symbol)
+gateway/yanzhi_gateway/report.py-731-    except Exception as exc:
+gateway/yanzhi_gateway/report.py-732-        print(f"error: {sanitize_error(exc)}")
+gateway/yanzhi_gateway/report.py-733-        return 2
+gateway/yanzhi_gateway/report.py-734-
+gateway/yanzhi_gateway/report.py-735-    try:
+gateway/yanzhi_gateway/report.py-736-        snapshot = build_snapshot(sec.canonical)
+gateway/yanzhi_gateway/report.py-737-        page = render_report(snapshot)
+gateway/yanzhi_gateway/report.py:738:        state = report_state(snapshot)
+gateway/yanzhi_gateway/report.py-739-        demo = "fixture" in sources_of(snapshot)
+gateway/yanzhi_gateway/report.py-740-        out = Path(args.out) if args.out else (
+gateway/yanzhi_gateway/report.py-741-            Path("reports")
+gateway/yanzhi_gateway/report.py-742-            / f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M}.html"
+gateway/yanzhi_gateway/report.py-743-        )
+gateway/yanzhi_gateway/report.py-744-        out.parent.mkdir(parents=True, exist_ok=True)
+gateway/yanzhi_gateway/report.py-745-        out.write_text(page, encoding="utf-8")
+gateway/yanzhi_gateway/report.py-746-    except Exception as exc:
+--
+gateway/yanzhi_gateway/utils.py-106-        return None
+gateway/yanzhi_gateway/utils.py-107-    if isinstance(value, float) and math.isnan(value):
+gateway/yanzhi_gateway/utils.py-108-        return None
+gateway/yanzhi_gateway/utils.py-109-    text = CONTROL_CHARS.sub(" ", str(value))
+gateway/yanzhi_gateway/utils.py-110-    text = re.sub(r"\s+", " ", text).strip()
+gateway/yanzhi_gateway/utils.py-111-    return text[:limit] if text else None
+gateway/yanzhi_gateway/utils.py-112-
+gateway/yanzhi_gateway/utils.py-113-
+gateway/yanzhi_gateway/utils.py:114:def sanitize_error(exc: BaseException | str, limit: int = 300) -> str:
+gateway/yanzhi_gateway/utils.py-115-    """Remove credentials, query strings and local paths before an error is shown,
+gateway/yanzhi_gateway/utils.py-116-    cached or embedded in a shareable report."""
+gateway/yanzhi_gateway/utils.py-117-    text = str(exc)
+gateway/yanzhi_gateway/utils.py:118:    # Specific shapes first: a generic key=value rule would consume "Bearer"
+gateway/yanzhi_gateway/utils.py-119-    # and leave the credential itself untouched.
+gateway/yanzhi_gateway/utils.py:120:    text = re.sub(r"(?i)\bbearer\s+[A-Za-z0-9._\-]+", "Bearer ***", text)
+gateway/yanzhi_gateway/utils.py-121-    text = re.sub(
+gateway/yanzhi_gateway/utils.py-122-        r'(?i)"(token|api[_-]?key|authorization|secret)"\s*:\s*"[^"]*"',
+gateway/yanzhi_gateway/utils.py-123-        r'"\1":"***"',
+gateway/yanzhi_gateway/utils.py-124-        text,
+gateway/yanzhi_gateway/utils.py-125-    )
+gateway/yanzhi_gateway/utils.py-126-    text = re.sub(
+gateway/yanzhi_gateway/utils.py-127-        r"(?i)\b(token|api[_-]?key|authorization|secret)\b\s*[=:]\s*\S+",
+gateway/yanzhi_gateway/utils.py-128-        r"\1=***",
+
+ succeeded in 219ms:
+  1 """Failover plus cross-check across quote sources.
+  2 
+  3 The first source that answers becomes the primary. Every other source that
+  4 answers is compared field by field, and the result travels in provenance.
+  5 A fallback is always marked degraded with the reason it fell back.
+  6 """
+  7 
+  8 from __future__ import annotations
+  9 
+ 10 from ..crosscheck import compare, compare_financials
+ 11 from ..utils import sanitize_error
+ 12 from .base import AdapterError, AdapterResult, DataAdapter
+ 13 
+ 14 PRICE_FIELDS = ("price", "change_pct", "open", "high", "low", "prev_close")
+ 15 
+ 16 
+ 17 def _comparable_quotes(primary: dict, secondary: dict) -> tuple[dict, dict]:
+ 18     """Drop fields whose definitions differ so they are not reported as agreement."""
+ 19     a, b = dict(primary), dict(secondary)
+ 20     if a.get("pe_kind") != "dynamic" or b.get("pe_kind") != "dynamic":
+ 21         a.pop("pe_dynamic", None)
+ 22         b.pop("pe_dynamic", None)
+ 23     if a.get("price_kind") != b.get("price_kind"):
+ 24         for field in PRICE_FIELDS:
+ 25             a.pop(field, None)
+ 26             b.pop(field, None)
+ 27     return a, b
+ 28 
+ 29 
+ 30 class MultiSourceAdapter(DataAdapter):
+ 31     name = "multi"
+ 32 
+ 33     def __init__(self, primary: DataAdapter, secondaries: list[DataAdapter]) -> None:
+ 34         self.primary = primary
+ 35         self.secondaries = secondaries
+ 36         self.sources = [primary, *secondaries]
+ 37 
+ 38     def get_quote(self, symbol: str) -> AdapterResult:
+ 39         failures: list[str] = []
+ 40         served: AdapterResult | None = None
+ 41         serving: DataAdapter | None = None
+ 42 
+ 43         for source in self.sources:
+ 44             try:
+ 45                 served = source.get_quote(symbol)
+ 46                 serving = source
+ 47                 break
+ 48             except AdapterError as exc:
+ 49                 failures.append(f"{source.name}: {sanitize_error(exc)}")
+ 50 
+ 51         if served is None or serving is None:
+ 52             raise AdapterError("all quote sources failed: " + " | ".join(failures))
+ 53 
+ 54         cross_check: dict | None = None
+ 55         fallback: dict | None = None
+ 56         for source in self.sources:
+ 57             if source is serving:
+ 58                 continue
+ 59             try:
+ 60                 other = source.get_quote(symbol)
+ 61             except AdapterError as exc:
+ 62                 fallback = fallback or {
+ 63                     "status": "unavailable",
+ 64                     "secondary_source": source.name,
+ 65                     "reason": sanitize_error(exc),
+ 66                 }
+ 67                 continue
+ 68             a, b = _comparable_quotes(served.data, other.data)
+ 69             candidate = compare(
+ 70                 a,
+ 71                 b,
+ 72                 primary_as_of=served.as_of,
+ 73                 secondary_as_of=other.as_of,
+ 74             )
+ 75             candidate["secondary_source"] = source.name
+ 76             candidate["secondary_endpoint"] = other.endpoint
+ 77             candidate["secondary_as_of"] = other.as_of
+ 78             acceptable = candidate["status"] in {"ok", "conflict"} or (
+ 79                 candidate["status"] == "partial" and not candidate.get("time_note")
+ 80             )
+ 81             if acceptable:
+ 82                 cross_check = candidate
+ 83                 break
+ 84             fallback = fallback or candidate
+ 85 
+ 86         if cross_check is None:
+ 87             cross_check = fallback or {
+ 88                 "status": "unavailable",
+ 89                 "reason": "no second source configured",
+ 90             }
+ 91 
+ 92         served.cross_check = cross_check
+ 93         if failures:
+ 94             served.degraded = True
+ 95             served.degraded_reason = (
+ 96                 f"primary source failed, served by {serving.name}: " + " | ".join(failures)
+ 97             )
+ 98         return served
+ 99 
+100     def get_profile(self, symbol: str) -> AdapterResult:
+101         failures: list[str] = []
+102         for source in self.sources:
+103             try:
+104                 served = source.get_profile(symbol)
+105             except AdapterError as exc:
+106                 failures.append(f"{source.name}: {sanitize_error(exc)}")
+107                 continue
+108             if failures:
+109                 served.degraded = True
+110                 served.degraded_reason = (
+111                     f"profile served by {source.name}; earlier sources failed: "
+112                     + " | ".join(failures)
+113                 )
+114             served.cross_check = {
+115                 "status": "unavailable",
+116                 "reason": "profile fields are not cross-checked yet",
+117             }
+118             return served
+119         raise AdapterError("all profile sources failed: " + " | ".join(failures))
+120 
+121     def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+122         failures: list[str] = []
+123         served: AdapterResult | None = None
+124         serving: DataAdapter | None = None
+125         unverified: tuple[DataAdapter, AdapterResult] | None = None
+126 
+127         for source in self.sources:
+128             try:
+129                 result = source.get_financials(symbol, periods)
+130             except AdapterError as exc:
+131                 failures.append(f"{source.name}: {sanitize_error(exc)}")
+132                 continue
+133             if not result.identity_verified:
+134                 unverified = unverified or (source, result)
+135                 continue
+136             served = result
+137             serving = source
+138             break
+139 
+140         if served is None or serving is None:
+141             if unverified is not None:
+142                 source, result = unverified
+143                 result.degraded = True
+144                 result.degraded_reason = (
+145                     f"所有可验证身份的财报源均失败；使用 {source.name} 数据，"
+146                     "但其回包无法验证证券身份，请谨慎参考。"
+147                 )
+148                 result.cross_check = {
+149                     "status": "unavailable",
+150                     "reason": f"{source.name} 回包无法验证证券身份，未计入双源证据",
+151                 }
+152                 return result
+153             raise AdapterError("all financial sources failed: " + " | ".join(failures))
+154 
+155         cross_check: dict | None = None
+156         fallback: dict | None = None
+157         for source in self.sources:
+158             if source is serving:
+159                 continue
+160             try:
+161                 other = source.get_financials(symbol, periods)
+162             except AdapterError as exc:
+163                 fallback = fallback or {
+164                     "status": "unavailable",
+165                     "secondary_source": source.name,
+166                     "reason": sanitize_error(exc),
+167                 }
+168                 continue
+169             if not other.identity_verified:
+170                 fallback = {
+171                     "status": "unavailable",
+172                     "secondary_source": source.name,
+173                     "reason": "回包无法验证证券身份，未计入双源证据",
+174                 }
+175                 continue
+176             candidate = compare_financials(served.data, other.data)
+177             candidate["secondary_source"] = source.name
+178             candidate["secondary_endpoint"] = other.endpoint
+179             candidate["secondary_as_of"] = other.as_of
+180             acceptable = candidate["status"] in {"ok", "conflict"} or (
+181                 candidate["status"] == "partial" and not candidate.get("time_note")
+182             )
+183             if acceptable:
+184                 cross_check = candidate
+185                 break
+186             fallback = fallback or candidate
+187 
+188         if cross_check is None:
+189             cross_check = fallback or {
+190                 "status": "unavailable",
+191                 "reason": "no second source configured",
+192             }
+193 
+194         served.cross_check = cross_check
+195         if failures:
+196             served.degraded = True
+197             served.degraded_reason = (
+198                 f"primary source failed, served by {serving.name}: " + " | ".join(failures)
+199             )
+200         return served
+
+ succeeded in 312ms:
+"""MCP server for the YanZhi data gateway.
+
+One server instead of five: adapters, cache, provenance and run manifests live
+behind a small set of tools. Every response carries where its numbers came from
+and what the run could verify.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from typing import Any, Callable
+
+from mcp.server.mcpserver import MCPServer
+
+from .adapters.base import AdapterError, AdapterResult
+from .cache import SqliteCache
+from .provenance import Provenance, RunManifest, make_envelope, now_cst
+from .registry import get_adapter
+from .utils import SymbolError, resolve_symbol, sanitize_error
+
+mcp = MCPServer("yanzhi-data")
+
+_cache = SqliteCache()
+_manifest = RunManifest()
+_adapter = get_adapter()
+
+TTL = {"quote": 60, "profile": 86_400, "financials": 21_600}
+STALE_MAX = {"quote": 86_400, "profile": 604_800, "financials": 2_592_000}
+SCHEMA_VERSION = "v2"  # bump when cache payload semantics change; v1 entries are untrusted
+
+
+def adapter_fingerprint(adapter) -> str:
+    """Cache identity: route, adapter classes, schema version, credential scope.
+
+    Names alone are not enough: two same-named routes with different classes or
+    credentials must not share cached data or old validation evidence.
+    """
+    sources = getattr(adapter, "sources", None) or [adapter]
+    route = ">".join(source.name for source in sources)
+    token = os.environ.get("YANZHI_TUSHARE_TOKEN") or ""
+    token_scope = f"|tk:{hashlib.sha256(token.encode()).hexdigest()[:8]}" if token else ""
+    return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+
+
+def _payload_matches(payload: dict[str, Any], code: str) -> bool:
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        return False
+    symbol = data.get("symbol")
+    if symbol is not None and str(symbol) != code:
+        return False
+    return bool(payload.get("source")) and bool(payload.get("as_of") is not None)
+
+
+def _cache_key(kind: str, canonical: str, variant: str) -> str:
+    key = f"{kind}:{canonical}:{adapter_fingerprint(_adapter)}"
+    return key + (f":{variant}" if variant else "")
+
+
+def _serve(
+    tool: str,
+    kind: str,
+    symbol: str,
+    loader: Callable[[], AdapterResult],
+    args: dict[str, Any],
+    variant: str = "",
+) -> dict[str, Any]:
+    sec = resolve_symbol(symbol)
+    key = _cache_key(kind, sec.canonical, variant)
+    adapter_degraded = getattr(_adapter, "degraded", False)
+    adapter_reason = getattr(_adapter, "degraded_reason", "")
+    cache_state = "miss"
+    stale_age = 0.0
+
+    cached = _cache.get(key)
+    if cached is not None and not _payload_matches(cached, sec.code):
+        cached = None
+    if cached is not None:
+        payload = cached
+        cache_state = "hit"
+    else:
+        try:
+            result = loader()
+        except AdapterError as exc:
+            stale = _cache.get_stale(key)
+            age = stale[1] if stale else 0.0
+            if stale is None or not _payload_matches(stale[0], sec.code) or age > STALE_MAX[kind]:
+                raise
+            payload, stale_age = stale
+            cache_state = "stale"
+            payload = {
+                **payload,
+                "degraded": True,
+                "degraded_reason": (
+                    f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+                    "数字已过期，请勿当作实时行情。"
+                ),
+            }
+        else:
+            payload = {
+                "data": result.data,
+                "source": result.source,
+                "endpoint": result.endpoint,
+                "as_of": result.as_of,
+                "unit": result.unit,
+                "fields": result.fields,
+                "cross_check": result.cross_check or {},
+                "degraded": result.degraded,
+                "degraded_reason": result.degraded_reason,
+                "fetched_at": now_cst(),
+            }
+            _cache.put(key, payload, TTL[kind], result.source)
+
+    prov = Provenance(
+        source=payload["source"],
+        endpoint=payload["endpoint"],
+        symbol=sec.code,
+        as_of=payload["as_of"],
+        fetched_at=payload.get("fetched_at", now_cst()),
+        unit=payload.get("unit", ""),
+        fields=payload.get("fields", {}),
+        cache_hit=cache_state != "miss",
+        cache_state=cache_state,
+        stale_age_s=round(stale_age, 1),
+        returned_at=now_cst(),
+        degraded=adapter_degraded or bool(payload.get("degraded")),
+        degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
+        cross_check=payload.get("cross_check") or {},
+    )
+    envelope = make_envelope(payload["data"], prov)
+    _manifest.record(tool, {"symbol": sec.canonical, **args}, envelope)
+    return envelope
+
+
+def _error(tool: str, symbol: str, args: dict[str, Any], exc: Exception) -> dict[str, Any]:
+    code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
+    _manifest.record_error(tool, {"symbol": symbol, **args}, code)
+    return {
+        "error": sanitize_error(exc),
+        "error_code": code,
+        "symbol": symbol,
+        "hint": "把失败原因告诉用户，不要用记忆补全缺失数字。",
+    }
+
+
+@mcp.tool()
+def get_quote(symbol: str) -> dict[str, Any]:
+    """A股最新行情（价格、涨跌幅、成交额、换手率、PE/PB、市值）。
+
+    symbol 支持 600519 / SH600519 / 600519.SH。返回 data + provenance；
+    provenance.cross_check 说明两源核对结果，content_hash 用于数据比对。
+    """
+    try:
+        sec = resolve_symbol(symbol)
+        return _serve(
+            "get_quote",
+            "quote",
+            sec.canonical,
+            lambda: _adapter.get_quote(sec.canonical),
+            args={},
+        )
+    except (SymbolError, AdapterError) as exc:
+        return _error("get_quote", symbol, {}, exc)
+
+
+@mcp.tool()
+def get_profile(symbol: str) -> dict[str, Any]:
+    """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
+    try:
+        sec = resolve_symbol(symbol)
+        return _serve(
+            "get_profile",
+            "profile",
+            sec.canonical,
+            lambda: _adapter.get_profile(sec.canonical),
+            args={},
+        )
+    except (SymbolError, AdapterError) as exc:
+        return _error("get_profile", symbol, {}, exc)
+
+
+@mcp.tool()
+def get_financials(symbol: str, periods: int = 4) -> dict[str, Any]:
+    """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+    try:
+        sec = resolve_symbol(symbol)
+        n = max(1, min(int(periods), 12))
+        return _serve(
+            "get_financials",
+            "financials",
+            sec.canonical,
+            lambda: _adapter.get_financials(sec.canonical, n),
+            args={"periods": n},
+            variant=f"p{n}",
+        )
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("get_financials", symbol, {"periods": periods}, exc)
+
+
+@mcp.tool()
+def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+    """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
+
+    默认写入 ~/.yanzhi/reports。该工具让 Claude Code 与 Codex 都不必依赖 shell 路径变量。
+    """
+    try:
+        sec = resolve_symbol(symbol)
+    except SymbolError as exc:
+        return _error("generate_report", symbol, {}, exc)
+
+    from datetime import datetime
+
+    from pathlib import Path
+
+    from . import report as report_mod
+
+    snapshot = report_mod.build_snapshot(sec.canonical)
+    page = report_mod.render_report(snapshot)
+    state = report_mod.report_state(snapshot)
+    demo = "fixture" in report_mod.sources_of(snapshot)
+    base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "reports"
+    base.mkdir(parents=True, exist_ok=True)
+    filename = f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M%S}.html"
+    path = base / filename
+    path.write_text(page, encoding="utf-8")
+    manifest = snapshot.get("manifest", {})
+    return {
+        "status": state,
+        "demo": demo,
+        "path": str(path),
+        "run_id": manifest.get("run_id", ""),
+        "data_digest": manifest.get("data_digest", ""),
+        "evidence_digest": manifest.get("evidence_digest", ""),
+    }
+
+
+@mcp.tool()
+def get_run_manifest() -> dict[str, Any]:
+    """本次运行的调用清单：run_id、data_digest（数据）、evidence_digest（含校验结论）、失败数。"""
+    return _manifest.to_dict()
+
+
+@mcp.tool()
+def reset_run_manifest() -> dict[str, Any]:
+    """开始一次新的运行：清空清单并生成新的 run_id。"""
+    _manifest.reset()
+    return {"ok": True, "run_id": _manifest.run_id}
+
+
+def main() -> None:
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()
+"""Local TTL cache backed by SQLite. Keeps repeat runs cheap and fast."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import time
+from pathlib import Path
+from typing import Any
+
+
+def default_cache_path() -> Path:
+    env = os.environ.get("YANZHI_CACHE")
+    if env:
+        return Path(env)
+    return Path.home() / ".yanzhi" / "cache.db"
+
+
+class SqliteCache:
+    def __init__(self, path: str | Path | None = None) -> None:
+        self.path = str(path or default_cache_path())
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        with self._conn() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS cache (
+                    key        TEXT PRIMARY KEY,
+                    payload    TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    ttl        REAL NOT NULL,
+                    source     TEXT NOT NULL
+                )
+                """
+            )
+
+    def _conn(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.path, timeout=5)
+
+    def get(self, key: str, now: float | None = None) -> dict[str, Any] | None:
+        now = time.time() if now is None else now
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT payload, created_at, ttl FROM cache WHERE key = ?", (key,)
+            ).fetchone()
+        if row is None:
+            return None
+        payload, created_at, ttl = row
+        if ttl >= 0 and now - created_at > ttl:
+            return None
+        return _decode(payload)
+
+    def get_stale(self, key: str) -> tuple[dict[str, Any], float] | None:
+        """Return an expired entry and its age in seconds, for labelled fallback."""
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT payload, created_at FROM cache WHERE key = ?", (key,)
+            ).fetchone()
+        if row is None:
+            return None
+        payload, created_at = row
+        decoded = _decode(payload)
+        if decoded is None:
+            return None
+        return decoded, max(0.0, time.time() - created_at)
+
+    def put(self, key: str, payload: dict[str, Any], ttl: float, source: str) -> None:
+        # Never let an older observation overwrite a newer one for the same key.
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO cache (key, payload, created_at, ttl, source) "
+                "VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET "
+                "payload = excluded.payload, created_at = excluded.created_at, "
+                "ttl = excluded.ttl, source = excluded.source "
+                "WHERE excluded.created_at >= cache.created_at",
+                (
+                    key,
+                    json.dumps(payload, ensure_ascii=False),
+                    time.time(),
+                    ttl,
+                    source,
+                ),
+            )
+
+    def clear(self) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM cache")
+
+
+def _decode(raw: str) -> dict[str, Any] | None:
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    if not isinstance(value.get("data"), dict) or not value.get("as_of"):
+        return None
+    return value
+
+ succeeded in 172ms:
+reviews\round4-ux.md:3:**(1) P0**　未发现剩余 P0。演示报价在 320 × 568 首屏和 A4 打印首页均有明确标识。 [第三轮评审](round3-ux.md)
+reviews\round4-ux.md:8:- **失败和空模块｜部分成立。** 离线模拟时，行情失败有明确提示并省略行情表，其他模块保留。原始错误仍重复，全失败的重试提示仍排在原始错误之后。空财报的报告状态为 `partial`，正文仍称「本次运行是完整」。 [模块判定](../gateway/yanzhi_gateway/report.py#L238) · [正文状态](../gateway/yanzhi_gateway/report.py#L399) · [失败诊断](../gateway/yanzhi_gateway/report.py#L694)
+reviews\round4-sec.md:3:**P0：未发现。** 离线复核第三轮记录和当前代码，本地 47 项测试通过。Claude Code 和 Codex 宿主端到端启动及 CLI 回退由宿主生成命令的行为未实测。
+reviews\round4-sec.md:6:- **错误脱敏不成立。** Bearer 和 JSON token 格式仍会保留凭据原值。离线用合成值确认换源错误进入 MCP 返回、HTML 和 SQLite，非法证券代码也会原样回显并进入运行清单。 [脱敏](../gateway/yanzhi_gateway/utils.py#L114-L128) · [换源](../gateway/yanzhi_gateway/adapters/multi.py#L38-L95) · [网关](../gateway/yanzhi_gateway/server.py#L101-L144)
+reviews\round4-sec.md:9:- **直连禁跳转成立。** 腾讯、新浪直连行情在离线模拟中均拒绝 301、302、303、307、308，只发起一次请求。AKShare 与 Tushare 的 SDK 请求仍可跟随跳转。 [腾讯](../gateway/yanzhi_gateway/adapters/tencent_adapter.py#L23-L54) · [新浪](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L26-L78) · [第三轮 SDK 证据](round3-sec.md#r3-p1-03-sdk-请求仍能越出配置的数据源边界)
+reviews\round4-sec.md:10:- **锁定启动部分成立。** 两个宿主的 MCP 配置及 skill 回退均用 `--locked`，`uv lock --offline --check` 通过。`/report` 回退及 README 的若干 CLI 示例仍缺 `--locked`，隔离构建的 `hatchling` 仍未锁定。 [Claude](../.mcp.json#L3-L15) · [Codex](../.codex-plugin/mcp.json#L3-L15) · [skill](../skills/stock-snapshot/SKILL.md#L91-L95) · [命令](../commands/report.md#L18-L22) · [示例](../README.md#L84-L95) · [构建配置](../gateway/pyproject.toml#L20-L22)
+reviews\round4-repro.md:3:## 1. 还有 P0 吗
+reviews\round4-repro.md:5:**本次可复现性复核未发现 P0。** 首轮的摘要碰撞未复现。固定主源价格 100，次源价格从 100 改为 75，交叉校验从 `ok` 变为 `conflict`，`data_digest` 保持相同，`evidence_digest` 从 `523ac4991732…` 变为 `49ca950bfb6a…`。两轮结果一致。 [第三轮记录](round3-repro.md) · [首轮反例](round1-repro.md#p0-1-同一-digest-可以对应相反的校验结论)
+reviews\round4-product.md:3:**（1）未发现 P0。** 结论限于本轮产品复核。离线对照第三轮、README、Skill 和两份 15:15 的样例，并用模拟回包复核分母和冲突。宿主安装与实际聊天输出未实测。 [第三轮](round3-product.md)
+reviews\round4-eng.md:3:## 1. 是否还有 P0
+reviews\round4-eng.md:11:| 东财财报剔除空身份行 | **对第三轮的空值反例成立。** 使用空缓存重放相同报文，首次响应和随后的热命中都只返回中报 EPS 1。全空身份报错；若混入空字符串，整批报错。旧缓存的升级问题见上。 [东财身份过滤](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L143) |
+reviews\round4-data.md:3:## (1) P0
+reviews\round4-data.md:5:**还有 P0-1。** 新浪财报回包没有可核验的证券身份，网关直接写入请求代码。离线复现了无身份的 EPS 99 被当作 600519 的回退财报，以及无身份的匹配值被计入双源证据。同一身份问题也能经旧版东财缓存延续。合成旧版 `v1` 缓存后，MCP 直接命中并返回修复前可写入的 EPS 99。 [第三轮报告](round3-data.md) · [新浪财报](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L151) · [本机 AkShare 解析器](../.venv/Lib/site-packages/akshare/stock/issue/stock_finance_sina.py#L282) · [多源财报](../gateway/yanzhi_gateway/adapters/multi.py#L121) · [缓存版本与校验](../gateway/yanzhi_gateway/server.py#L30)
+reviews\round4-data.md:11:- **新浪回退列已修，显式停牌被拒绝。** 摊薄 EPS 和普通 ROE 从实际列名取值，分别输出为 `eps_diluted` 和 `roe_simple`。状态 `03` 和其他非空非 `00` 值会拒绝，状态缺失或为空时仍可返回 `intraday`。 [回退列](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L207) · [行情状态](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L93)
+reviews\round4-adversarial.md:3:## 1. P0
+reviews\round4-adversarial.md:5:**未发现 P0。** 沿用第三轮分级，本轮没有复现无需特殊前提即可造成大范围静默误报或不可逆动作的路径。全程离线，项目虚拟环境中的 47 项现有测试通过，并用合成回包、临时 SQLite、并发网关调用和 HTML 解析器复核下列结论。
+reviews\round4-adversarial.md:11:| 错误证券 | 部分挡住 | 显式错市场和腾讯、新浪的错代码回包会拒绝。东财行情按六位代码绑定，未核验回包市场。东财、巨潮公司资料缺代码时仍会把其他公司的名称归给请求证券，新浪财报也会挂接无独立身份的表格。 [证券解析](../gateway/yanzhi_gateway/utils.py#L71-L87) · [东财行情与公司资料](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L48-L115) · [巨潮](../gateway/yanzhi_gateway/adapters/cninfo_adapter.py#L25-L37) · [新浪财报](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L151-L188) |
+reviews\round4-adversarial.md:12:| 空身份行 | 部分挡住 | 东财财报和 Tushare 已剔除 `SECUCODE`／`ts_code` 为 null 的行。混入日期更新的空身份行未抢占 EPS 或收盘价，Tushare 收入表也只采用有身份的行。公司资料和新浪财报仍可采纳无身份数据，同键缓存缺 `data.symbol` 也实测命中。 [东财筛行](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L143-L156) · [Tushare 筛行](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L261-L271) · [缓存校验](../gateway/yanzhi_gateway/server.py#L46-L53) |
+reviews\round4-adversarial.md:13:| 停牌 | 部分挡住 | 新浪正价且状态为 `03` 时已拒绝，缺状态仍可通过。默认路线的东财正价、零量额样本即使带停牌标记，新浪同时返回 `03`，报告仍把东财报价标为「最新价」。 [新浪状态](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L93-L107) · [东财报价](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L48-L81) · [报告价签](../gateway/yanzhi_gateway/report.py#L305-L311) |
+reviews\round4-adversarial.md:14:| 负价 | 原反例已挡，仍有缺口 | 腾讯、新浪、东财的负最新价和 Tushare 的负收盘价都被拒绝。Tushare 仍可返回负开盘价和负最低价，缓存中的 `price=-10` 仍可命中并渲染。 [Tushare 日线](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L63-L98) · [缓存校验](../gateway/yanzhi_gateway/server.py#L46-L53) · [报告数值](../gateway/yanzhi_gateway/report.py#L462-L488) |
+reviews\round4-adversarial.md:17:| 报告注入 | 已知 HTML 结构注入已挡住，诊断泄露仍在 | 新浪拒绝带标签的日期。公司名、校验原因和上游错误中的惰性标签在普通页和失败页都作为文本显示。合成错误 `Authorization: Bearer DEMO_ONLY_R4` 的值仍进入诊断页。模型对第三方文本的行为未测。 [新浪日期](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L124-L134) · [校验原因转义](../gateway/yanzhi_gateway/report.py#L200-L215) · [失败页](../gateway/yanzhi_gateway/report.py#L685-L702) · [错误脱敏](../gateway/yanzhi_gateway/utils.py#L114-L128) |
+reviews\round4-packaging.md:3:**（1）未发现仍有证据支持的 P0。** 本轮离线核对，未安装插件或依赖。
+reviews\round4-packaging.md:10:- **`uv --locked` 在两端 MCP 启动与 README 依赖同步中成立。** `uv lock --project gateway --check --offline --no-python-downloads` 通过。README 的离线演示和首次自检仍以未加 `--locked` 的 `uv run --extra akshare` 启动，环境未预热时可能尝试联网同步。[Codex MCP](../.codex-plugin/mcp.json#L6) · [Claude MCP](../.mcp.json#L6) · [锁定同步](../README.md#L64) · [离线演示](../README.md#L91) · [首次自检](../README.md#L167)
+
+ succeeded in 300ms:
+rg: gateway/tests/*.py: IO error for operation on gateway/tests/*.py: 文件名、目录名或卷标语法不正确。 (os error 123)
+cffi-gen-src.exe
+curl-cffi.exe
+f2py.exe
+httpx2.exe
+idna.exe
+jsonschema.exe
+mcp.exe
+normalizer.exe
+numpy-config.exe
+py.test.exe
+pygmentize.exe
+pytest.exe
+python.exe
+pythonw.exe
+pywin32_postinstall.exe
+pywin32_testall.exe
+tqdm.exe
+uvicorn.exe
+wsdump.exe
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n --glob '*.py' -e '\\.get\\(|requests|httpx|socket|urlopen|tmp_path|complete|Bearer|identity|schema|def test_' gateway/tests" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n --hidden -g '*.md' -g '*.json' -g '*.toml' -e 'uv run|uv sync|hatchling|mcpServers|PLUGIN_ROOT|def ' README.md commands skills .claude-plugin .codex-plugin .mcp.json gateway/pyproject.toml; rg -n -m 6 -e '"'^version|name = "mcp"|name = "yanzhi-gateway"|name = "hatchling"'"' gateway/uv.lock" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Content -LiteralPath 'reviews/round4-data.md','reviews/round4-eng.md','reviews/prompts/r4-packaging.md','reviews/FIXES.md' | Select-Object -Last 96" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 4 -e 'def get_adapter|SinaAdapter|degraded_reason|本次运行|report_state\\(|status:|_failure_page\\(' gateway/yanzhi_gateway/registry.py gateway/yanzhi_gateway/report.py gateway/yanzhi_gateway/adapters/sina_adapter.py" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Content -LiteralPath '.venv/pyvenv.cfg'; Get-Item -LiteralPath '.git','reviews/round5-packaging.md' -Force -ErrorAction SilentlyContinue | Select-Object Name,Mode" in D:\workplace\金融助手插件
+ succeeded in 230ms:
+gateway/tests\test_sources.py:39:def test_tencent_parses_and_converts_units(monkeypatch):
+gateway/tests\test_sources.py:69:def test_sina_parses_units(monkeypatch):
+gateway/tests\test_sources.py:82:def test_compare_ok():
+gateway/tests\test_sources.py:95:def test_compare_conflict():
+gateway/tests\test_sources.py:104:def test_compare_refuses_cross_day():
+gateway/tests\test_sources.py:139:def test_multi_fails_over_and_labels_degraded():
+gateway/tests\test_sources.py:148:def test_multi_cross_checks_sources():
+gateway/tests\test_sources.py:157:def test_multi_reports_conflict():
+gateway/tests\test_sources.py:176:def test_compare_financials_ok_and_partial():
+gateway/tests\test_sources.py:202:def test_compare_financials_conflict():
+gateway/tests\test_sources.py:212:def test_compare_financials_skips_different_definitions():
+gateway/tests\test_sources.py:231:def test_multi_financials_uses_second_source():
+gateway/tests\test_sources.py:260:def test_to_ts_code():
+gateway/tests\test_round1_fixes.py:29:def test_resolve_symbol_preserves_and_validates_exchange():
+gateway/tests\test_round1_fixes.py:46:def test_tencent_rejects_payload_for_another_security(monkeypatch):
+gateway/tests\test_round1_fixes.py:55:def test_sina_rejects_payload_for_another_security(monkeypatch):
+gateway/tests\test_round1_fixes.py:66:def test_data_digest_ignores_call_order_but_evidence_digest_sees_validation():
+gateway/tests\test_round1_fixes.py:95:def test_manifest_records_failures():
+gateway/tests\test_round1_fixes.py:101:    assert snapshot["complete"] is False
+gateway/tests\test_round1_fixes.py:105:def test_compare_date_only_vs_aware_does_not_raise():
+gateway/tests\test_round1_fixes.py:118:def test_index_codes_are_rejected():
+gateway/tests\test_round1_fixes.py:127:def test_evidence_digest_tracks_checked_coverage():
+gateway/tests\test_round1_fixes.py:141:def test_sanitize_error_redacts_common_credential_shapes():
+gateway/tests\test_round1_fixes.py:144:    sample = 'Authorization: Bearer abc.def-123 {"token":"sk-live-xyz"} token=plain'
+gateway/tests\test_round1_fixes.py:151:def test_cross_note_reason_is_escaped():
+gateway/tests\test_round1_fixes.py:177:def test_unverified_financial_source_is_not_counted_as_evidence():
+gateway/tests\test_round1_fixes.py:206:            result.identity_verified = False
+gateway/tests\test_round1_fixes.py:215:def test_cache_key_includes_schema_version():
+gateway/tests\test_round1_fixes.py:225:def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
+gateway/tests\test_round1_fixes.py:227:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_edge.py:27:def test_all_sources_fail_raises():
+gateway/tests\test_edge.py:33:def test_server_returns_structured_error(monkeypatch, tmp_path):
+gateway/tests\test_edge.py:35:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_edge.py:42:def test_server_rejects_bad_symbol(monkeypatch, tmp_path):
+gateway/tests\test_edge.py:44:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_edge.py:50:def test_symbol_normalization_rejects_short_codes():
+gateway/tests\test_edge.py:57:def test_multisource_reuses_last_error_reason():
+gateway/tests\test_edge.py:64:def test_report_survives_profile_and_financial_errors():
+gateway/tests\test_edge.py:81:def test_quote_payload_missing_price_is_rejected(monkeypatch):
+gateway/tests\test_report.py:9:def _fixture_server(monkeypatch, tmp_path):
+gateway/tests\test_report.py:11:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_report.py:14:def test_report_renders_fixture(monkeypatch, tmp_path):
+gateway/tests\test_report.py:15:    _fixture_server(monkeypatch, tmp_path)
+gateway/tests\test_report.py:27:def test_report_escapes_company_name():
+gateway/tests\test_report.py:43:def test_report_shows_conflict_table():
+gateway/tests\test_report.py:75:def test_report_error_page_does_not_invent_data():
+gateway/tests\test_report.py:89:def test_financials_cache_key_separates_period_counts(monkeypatch, tmp_path):
+gateway/tests\test_report.py:90:    _fixture_server(monkeypatch, tmp_path)
+gateway/tests\test_report.py:96:def test_report_financials_table(monkeypatch, tmp_path):
+gateway/tests\test_report.py:97:    _fixture_server(monkeypatch, tmp_path)
+gateway/tests\test_core.py:26:def test_hash_is_key_order_independent():
+gateway/tests\test_core.py:30:def test_envelope_hash_ignores_fetch_time():
+gateway/tests\test_core.py:37:def test_manifest_digest_is_reproducible():
+gateway/tests\test_core.py:47:def test_manifest_digest_ignores_cache_state():
+gateway/tests\test_core.py:58:def test_cache_respects_ttl(tmp_path):
+gateway/tests\test_core.py:59:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests\test_core.py:62:    assert cache.get("k") == payload
+gateway/tests\test_core.py:63:    assert cache.get("k", now=10**12) is None
+gateway/tests\test_core.py:66:def test_cache_stale_fallback(tmp_path):
+gateway/tests\test_core.py:67:    cache = SqliteCache(tmp_path / "cache.db")
+gateway/tests\test_core.py:76:def test_server_serves_labelled_stale_data(monkeypatch, tmp_path):
+gateway/tests\test_core.py:85:    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+gateway/tests\test_core.py:94:    srv._cache.put(key, srv._cache.get(key), 0, "fixture")
+gateway/tests\test_core.py:103:def test_fixture_adapter_end_to_end():
+gateway/tests\test_core.py:117:def test_fixture_envelope_is_json_serializable():
+gateway/tests\test_core.py:123:def test_normalize_symbol():
+gateway/tests\test_core.py:129:def test_to_number_handles_nan_and_none():
+
+ succeeded in 217ms:
+.mcp.json:2:  "mcpServers": {
+.mcp.json:9:        "${CLAUDE_PLUGIN_ROOT}/gateway",
+gateway/pyproject.toml:21:requires = ["hatchling>=1.18,<2"]
+gateway/pyproject.toml:22:build-backend = "hatchling.build"
+README.md:55:Codex 的 MCP 根变量是 `${PLUGIN_ROOT}`，与 Claude 的 `${CLAUDE_PLUGIN_ROOT}` 不同。仓库已在 `.codex-plugin/plugin.json` 中绑定 [.codex-plugin/mcp.json](.codex-plugin/mcp.json)；若仍未能挂载，把该文件 `--project` 后的路径改为**实际安装副本**里 `gateway` 的绝对路径，不要修改根 `.mcp.json`（那是 Claude 的）。Codex 端整体尚未实机验证，请把报错附到 issue。
+README.md:64:uv sync --locked --extra akshare
+README.md:67:uv sync --locked --extra akshare --extra tushare
+README.md:70:MCP 启动使用 `uv run --locked`，不会在运行时改写锁文件；首次启动仍需要能访问包源来准备环境。若在离线环境部署，请先在实际加载的 `gateway` 副本里执行上面的 `uv sync --locked` 预热，再启动宿主。
+README.md:86:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
+README.md:94:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+README.md:171:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+README.md:174:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter tencent
+README.md:177:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
+README.md:190:- `.mcp.json` 使用 `${CLAUDE_PLUGIN_ROOT}`，Claude Code 可用；Codex 的插件根变量尚未实测。
+.codex-plugin\plugin.json:17:  "mcpServers": "./.codex-plugin/mcp.json",
+.codex-plugin\mcp.json:2:  "mcpServers": {
+.codex-plugin\mcp.json:9:        "${PLUGIN_ROOT}/gateway",
+skills\stock-snapshot\SKILL.md:94:uv run --locked --project "<插件根目录的绝对路径>/gateway" --extra akshare \
+commands\report.md:21:uv run --locked --project "<插件根绝对路径>/gateway" --extra akshare yanzhi-report --symbol "<代码>"
+1:version = 1
+22:version = "0.0.14"
+31:version = "1.18.88"
+61:version = "1.20.39"
+88:version = "1.20.65"
+121:version = "0.8.0"
+
+ succeeded in 144ms:
+gateway/yanzhi_gateway/report.py-191-        return f"{f:.2f}"
+gateway/yanzhi_gateway/report.py-192-    return fmt_money(f)
+gateway/yanzhi_gateway/report.py-193-
+gateway/yanzhi_gateway/report.py-194-
+gateway/yanzhi_gateway/report.py:195:def pill(status: str) -> str:
+gateway/yanzhi_gateway/report.py-196-    cls = status if status in {"ok", "partial", "conflict"} else "muted"
+gateway/yanzhi_gateway/report.py-197-    return f'<span class="pill {cls}">{esc(STATUS_LABEL.get(status, status))}</span>'
+gateway/yanzhi_gateway/report.py-198-
+gateway/yanzhi_gateway/report.py-199-
+--
+gateway/yanzhi_gateway/report.py-252-        )
+gateway/yanzhi_gateway/report.py-253-    return "ok" if ok else "empty"
+gateway/yanzhi_gateway/report.py-254-
+gateway/yanzhi_gateway/report.py-255-
+gateway/yanzhi_gateway/report.py:256:def report_state(snapshot: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py-257-    states = [
+gateway/yanzhi_gateway/report.py-258-        section_state(name, snapshot.get(name, {}))
+gateway/yanzhi_gateway/report.py-259-        for name in ("quote", "profile", "financials")
+gateway/yanzhi_gateway/report.py-260-    ]
+--
+gateway/yanzhi_gateway/report.py-279-    return result
+gateway/yanzhi_gateway/report.py-280-
+gateway/yanzhi_gateway/report.py-281-
+gateway/yanzhi_gateway/report.py-282-def render_report(snapshot: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py:283:    state = report_state(snapshot)
+gateway/yanzhi_gateway/report.py-284-    if state == "failed":
+gateway/yanzhi_gateway/report.py:285:        return _failure_page(snapshot)
+gateway/yanzhi_gateway/report.py-286-
+gateway/yanzhi_gateway/report.py-287-    quote = snapshot["quote"]
+gateway/yanzhi_gateway/report.py-288-    profile = snapshot["profile"]
+gateway/yanzhi_gateway/report.py-289-    financials = snapshot["financials"]
+--
+gateway/yanzhi_gateway/report.py-319-    for label, prov in (("行情", qp), ("公司信息", pp), ("财报", fp)):
+gateway/yanzhi_gateway/report.py-320-        if prov.get("degraded"):
+gateway/yanzhi_gateway/report.py-321-            warn_banners.append(
+gateway/yanzhi_gateway/report.py-322-                f'<div class="banner warn"><strong>{esc(label)}：</strong>{esc(short_reason(prov))}'
+gateway/yanzhi_gateway/report.py:323:                f'<details><summary>技术详情</summary>{esc(prov.get("degraded_reason"))}</details></div>'
+gateway/yanzhi_gateway/report.py-324-            )
+gateway/yanzhi_gateway/report.py-325-
+gateway/yanzhi_gateway/report.py-326-    quote_html = _quote_table(qd, qp, price_label, qp.get("cross_check") or {}) if q_ok else ""
+gateway/yanzhi_gateway/report.py-327-    profile_html = _profile_block(pd, pp, p_state, profile.get("error"))
+--
+gateway/yanzhi_gateway/report.py-366-
+gateway/yanzhi_gateway/report.py-367-  <div class="grid">
+gateway/yanzhi_gateway/report.py-368-    <div class="card"><div class="k">行情校验</div><div class="v">{pill((qp.get("cross_check") or {}).get("status", "unavailable"))}</div><div class="note">{cross_note(qp.get("cross_check") or {})}</div></div>
+gateway/yanzhi_gateway/report.py-369-    <div class="card"><div class="k">财报校验</div><div class="v">{pill((fp.get("cross_check") or {}).get("status", "unavailable"))}</div><div class="note">{cross_note(fp.get("cross_check") or {})}</div></div>
+gateway/yanzhi_gateway/report.py:370:    <div class="card"><div class="k">本次运行</div><div class="v mono">{esc(run_id)}</div><div class="note">数据摘要 {esc(data_digest)} · 证据摘要 {esc(evidence_digest)}</div></div>
+gateway/yanzhi_gateway/report.py-371-  </div>
+gateway/yanzhi_gateway/report.py-372-
+gateway/yanzhi_gateway/report.py-373-  {cross_html}
+gateway/yanzhi_gateway/report.py-374-
+--
+gateway/yanzhi_gateway/report.py-387-
+gateway/yanzhi_gateway/report.py-388-  <h2>数据出处</h2>
+gateway/yanzhi_gateway/report.py-389-  <div class="scroll" tabindex="0" role="region" aria-label="数据出处明细">
+gateway/yanzhi_gateway/report.py-390-  <table>
+gateway/yanzhi_gateway/report.py:391:    <caption>本次运行的全部工具调用。内容哈希用于数据比对，不含抓取时刻与缓存状态。</caption>
+gateway/yanzhi_gateway/report.py-392-    <thead><tr><th scope="col">工具</th><th scope="col">来源</th><th scope="col">数据时间</th><th scope="col">缓存</th><th scope="col">内容哈希</th></tr></thead>
+gateway/yanzhi_gateway/report.py-393-    <tbody>{_provenance_rows(manifest)}</tbody>
+gateway/yanzhi_gateway/report.py-394-  </table>
+gateway/yanzhi_gateway/report.py-395-  </div>
+gateway/yanzhi_gateway/report.py-396-  <p class="note">数据摘要（data_digest）只覆盖数据、来源与数据时间：同样的数据与参数，反序或缓存冷热都应得到同一值。
+gateway/yanzhi_gateway/report.py:397:  证据摘要（evidence_digest）记录本次运行实际核对了什么：核对范围、冲突值、次源及时点、降级与过期状态。
+gateway/yanzhi_gateway/report.py-398-  因此它用于审计本次结论，**不是跨时间稳定的标识**；跨运行比较请用 data_digest。
+gateway/yanzhi_gateway/report.py:399:  本次运行是否完整：{esc(complete)}（失败 {esc(manifest.get("failures", 0))} 次）。模型回答不在摘要范围内。</p>
+gateway/yanzhi_gateway/report.py-400-
+gateway/yanzhi_gateway/report.py-401-  <footer>
+gateway/yanzhi_gateway/report.py-402-    {"本页使用本地演示数据。" if demo else "数据来自公开接口，可能存在延迟、口径差异或缺失；交叉校验与降级状态已如实展示。"}
+gateway/yanzhi_gateway/report.py-403-    本页由研值 YanZhi 生成于 {esc(datetime.now().strftime("%Y-%m-%d %H:%M"))}。
+--
+gateway/yanzhi_gateway/report.py-409-"""
+gateway/yanzhi_gateway/report.py-410-
+gateway/yanzhi_gateway/report.py-411-
+gateway/yanzhi_gateway/report.py-412-def short_reason(prov: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py:413:    reason = str(prov.get("degraded_reason") or "")
+gateway/yanzhi_gateway/report.py-414-    if "primary source failed" in reason:
+gateway/yanzhi_gateway/report.py-415-        return f"主源不可用，本页采用 {prov.get('source')} 数据"
+gateway/yanzhi_gateway/report.py-416-    if "实时源失败" in reason:
+gateway/yanzhi_gateway/report.py-417-        return "实时源失败，使用过期缓存"
+--
+gateway/yanzhi_gateway/report.py-690-        )
+gateway/yanzhi_gateway/report.py-691-    return "".join(rows) or '<tr><td colspan="5">无调用记录</td></tr>'
+gateway/yanzhi_gateway/report.py-692-
+gateway/yanzhi_gateway/report.py-693-
+gateway/yanzhi_gateway/report.py:694:def _failure_page(snapshot: dict[str, Any]) -> str:
+gateway/yanzhi_gateway/report.py-695-    modules = []
+gateway/yanzhi_gateway/report.py-696-    for label, name in (("行情", "quote"), ("公司信息", "profile"), ("财报", "financials")):
+gateway/yanzhi_gateway/report.py-697-        section = snapshot.get(name, {})
+gateway/yanzhi_gateway/report.py-698-        if "error" in section:
+--
+gateway/yanzhi_gateway/report.py-734-
+gateway/yanzhi_gateway/report.py-735-    try:
+gateway/yanzhi_gateway/report.py-736-        snapshot = build_snapshot(sec.canonical)
+gateway/yanzhi_gateway/report.py-737-        page = render_report(snapshot)
+gateway/yanzhi_gateway/report.py:738:        state = report_state(snapshot)
+gateway/yanzhi_gateway/report.py-739-        demo = "fixture" in sources_of(snapshot)
+gateway/yanzhi_gateway/report.py-740-        out = Path(args.out) if args.out else (
+gateway/yanzhi_gateway/report.py-741-            Path("reports")
+gateway/yanzhi_gateway/report.py-742-            / f"{sec.code}-{'demo-' if demo else ''}{datetime.now():%Y%m%d-%H%M}.html"
+gateway/yanzhi_gateway/report.py-743-        )
+gateway/yanzhi_gateway/report.py-744-        out.parent.mkdir(parents=True, exist_ok=True)
+gateway/yanzhi_gateway/report.py-745-        out.write_text(page, encoding="utf-8")
+gateway/yanzhi_gateway/report.py-746-    except Exception as exc:
+gateway/yanzhi_gateway/report.py:747:        print("status: failed")
+gateway/yanzhi_gateway/report.py-748-        print(f"error: {sanitize_error(exc)}")
+gateway/yanzhi_gateway/report.py-749-        return 2
+gateway/yanzhi_gateway/report.py-750-
+gateway/yanzhi_gateway/report.py-751-    manifest = snapshot.get("manifest", {})
+gateway/yanzhi_gateway/report.py:752:    print(f"status: {state}" + (" (demo)" if demo else ""))
+gateway/yanzhi_gateway/report.py-753-    print(f"report: {out.resolve()}")
+gateway/yanzhi_gateway/report.py-754-    print(f"data_digest: {str(manifest.get('data_digest', ''))[:12]}")
+gateway/yanzhi_gateway/report.py-755-    print(f"evidence_digest: {str(manifest.get('evidence_digest', ''))[:12]}")
+gateway/yanzhi_gateway/report.py-756-    print(f"run_id: {manifest.get('run_id', '')}")
+--
+gateway/yanzhi_gateway/adapters/sina_adapter.py-63-    "bvps_adjusted": {"primary": "每股净资产_调整后(元)"},
+gateway/yanzhi_gateway/adapters/sina_adapter.py-64-}
+gateway/yanzhi_gateway/adapters/sina_adapter.py-65-
+gateway/yanzhi_gateway/adapters/sina_adapter.py-66-
+gateway/yanzhi_gateway/adapters/sina_adapter.py:67:class SinaAdapter(DataAdapter):
+gateway/yanzhi_gateway/adapters/sina_adapter.py-68-    name = "sina"
+gateway/yanzhi_gateway/adapters/sina_adapter.py-69-
+gateway/yanzhi_gateway/adapters/sina_adapter.py-70-    def _fetch(self, symbol: str) -> str:
+gateway/yanzhi_gateway/adapters/sina_adapter.py-71-        sec = resolve_symbol(symbol)
+--
+gateway/yanzhi_gateway/registry.py-9-from .adapters.multi import MultiSourceAdapter
+gateway/yanzhi_gateway/registry.py-10-from .adapters.tencent_adapter import TencentAdapter
+gateway/yanzhi_gateway/registry.py-11-
+gateway/yanzhi_gateway/registry.py-12-
+gateway/yanzhi_gateway/registry.py:13:def get_adapter(name: str | None = None) -> DataAdapter:
+gateway/yanzhi_gateway/registry.py-14-    choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+gateway/yanzhi_gateway/registry.py-15-
+gateway/yanzhi_gateway/registry.py-16-    if choice == "fixture":
+gateway/yanzhi_gateway/registry.py-17-        return FixtureAdapter()
+--
+gateway/yanzhi_gateway/registry.py-19-    if choice == "tencent":
+gateway/yanzhi_gateway/registry.py-20-        return TencentAdapter()
+gateway/yanzhi_gateway/registry.py-21-
+gateway/yanzhi_gateway/registry.py-22-    if choice == "sina":
+gateway/yanzhi_gateway/registry.py:23:        from .adapters.sina_adapter import SinaAdapter
+gateway/yanzhi_gateway/registry.py-24-
+gateway/yanzhi_gateway/registry.py:25:        return SinaAdapter()
+gateway/yanzhi_gateway/registry.py-26-
+gateway/yanzhi_gateway/registry.py-27-    if choice == "akshare":
+gateway/yanzhi_gateway/registry.py-28-        from .adapters.akshare_adapter import AkshareAdapter
+gateway/yanzhi_gateway/registry.py-29-
+--
+gateway/yanzhi_gateway/registry.py-45-        AkshareAdapter()._ak()
+gateway/yanzhi_gateway/registry.py-46-    except Exception as exc:
+gateway/yanzhi_gateway/registry.py-47-        fallback = FixtureAdapter()
+gateway/yanzhi_gateway/registry.py-48-        fallback.degraded = True
+gateway/yanzhi_gateway/registry.py:49:        fallback.degraded_reason = (
+gateway/yanzhi_gateway/registry.py-50-            f"akshare unavailable ({exc}). Serving fixture data for demo/tests; "
+gateway/yanzhi_gateway/registry.py-51-            "numbers are NOT live market data."
+gateway/yanzhi_gateway/registry.py-52-        )
+gateway/yanzhi_gateway/registry.py-53-        return fallback
+gateway/yanzhi_gateway/registry.py-54-
+gateway/yanzhi_gateway/registry.py-55-    from .adapters.cninfo_adapter import CninfoAdapter
+gateway/yanzhi_gateway/registry.py:56:    from .adapters.sina_adapter import SinaAdapter
+gateway/yanzhi_gateway/registry.py-57-
+gateway/yanzhi_gateway/registry.py-58-    secondaries: list[DataAdapter] = [
+gateway/yanzhi_gateway/registry.py-59-        TencentAdapter(),
+gateway/yanzhi_gateway/registry.py:60:        SinaAdapter(),
+gateway/yanzhi_gateway/registry.py-61-        CninfoAdapter(),
+gateway/yanzhi_gateway/registry.py-62-    ]
+gateway/yanzhi_gateway/registry.py-63-    if os.environ.get("YANZHI_TUSHARE_TOKEN"):
+gateway/yanzhi_gateway/registry.py-64-        from .adapters.tushare_adapter import TushareAdapter
+
+ succeeded in 219ms:
+# 研值 YanZhi 工程复核 · 第四轮
+
+## 1. 是否还有 P0
+
+**有。第三轮受污染的东财财报缓存可在升级后继续归到请求证券名下。** 第三轮和当前实现均使用 `v1` 缓存键。当前热读与过期回退只检查结果载荷，缓存中的 `data.symbol` 又是从请求填充的，无法证明原财报行的身份。用第三轮记录中的身份检查逻辑和同一个 SQLite 文件复现了该问题。请求 `600519.SH`，上游返回有身份的 2026 年中报 EPS 1 和缺身份的三季报 EPS 123。旧逻辑写入三季报后，当前网关热读仍返回 EPS 123。把缓存推进到 TTL 之后并令上游失败，`stale` 回退再次返回 EPS 123。财报缓存从写入起最多可用于 30 天内的过期回退。 [第三轮复现](round3-eng.md) · [第三轮缓存版本记录](round3-eng.log#L670) · [当前缓存键](../gateway/yanzhi_gateway/server.py#L28) · [热读与过期回退](../gateway/yanzhi_gateway/server.py#L46) · [东财结果使用请求代码](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L189)
+
+## 2. 五项修复是否成立
+
+| 项目 | 结论与证据 |
+| --- | --- |
+| 东财财报剔除空身份行 | **对第三轮的空值反例成立。** 使用空缓存重放相同报文，首次响应和随后的热命中都只返回中报 EPS 1。全空身份报错；若混入空字符串，整批报错。旧缓存的升级问题见上。 [东财身份过滤](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L143) |
+| Tushare 统一身份过滤与 `daily_basic` 同日校验 | **身份过滤成立，同日校验部分成立。** 离线验证 `daily`、`daily_basic`、`stock_basic`、`fina_indicator`、`income` 均从混合响应中剔除空值身份，拒绝缺身份列、全空身份和异证券。正常同日的 PE 22 被采用，单条前一交易日 PE 55 被丢弃。日期判断只比较首个匹配证券行的字符串，异日前置会使后续同日行被丢弃。另用主表 `trade_date=None`、辅表缺 `trade_date` 复现两侧都变成 `"None"`，结果仍带 PE 55 和 `as_of="None--"`。 [日线与估值](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L59) · [公司资料](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L129) · [财报主表](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L158) · [利润表](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L210) · [身份过滤函数](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L261) |
+| 缓存 upsert 不旧覆盖新 | **不成立。** SQLite 比较写入时的 `time.time()`，行情观测时间 `as_of` 未进入比较。先写 10:00 的价格 200，再写迟到的 09:59 价格 100，热读实测返回 100。 [upsert](../gateway/yanzhi_gateway/cache.py#L67) |
+| 时点未知降级 | **行情核对层成立。** 同日一侧仅有日期、两侧仅有日期或两侧时点均为空时，价格一致均实测返回 `partial` 和 `time_note`，价格徽标为灰色「价格已核对（时点未知）」。报告整体状态另按模块可用性与来源降级决定。东财行情仍用请求日填 `as_of`，模拟 11 月 23 日盘前收到上一交易日报价，与 11 月 20 日收盘同价数据仍返回 `as_of_mismatch`。 [时点解析与核对结果](../gateway/yanzhi_gateway/crosscheck.py#L124) · [价格徽标](../gateway/yanzhi_gateway/report.py#L421) · [报告状态](../gateway/yanzhi_gateway/report.py#L256) · [东财行情时点](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L77) |
+| flow 字段 5 秒规则 | **已知时差时成立，未知时点仍可误报。** 实测恰好 5 秒仍比成交量、成交额、换手率，5.001 秒和 30 秒只比本样本中的价格。单边只有日期或时点为空时，同一组累计值差异仍产生三项 `conflict`，因为时差未知时三个字段仍参与比较。 [5 秒阈值与冲突判定](../gateway/yanzhi_gateway/crosscheck.py#L140) |
+
+在 `gateway` 设 `PYTHONPATH=.` 后运行一次 `../.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider`，退出码 1，结果为 **38 passed, 9 errors in 2.88s**。9 项均在 `tmp_path` 初始化时遇到默认临时目录的 `WinError 5`，测试主体未运行。表中反例另用禁用网络连接的离线替身报文和独立 SQLite 文件核实。
+第四轮确认。只回答：(1) 还有 P0 吗；(2) Codex mcpServers 绑定、${PLUGIN_ROOT}、fixture 入包、$ARGUMENTS、README 本地安装命令、uv --locked 是否成立。读 reviews/round3-packaging.md 与清单/README。不要实际安装。写入 reviews/round4-packaging.md，stdout ≤10 行。8 分钟，不联网。
+# 审查修复台账
+
+三轮、每轮 8 个独立审查进程（Codex CLI，干净上下文），只读仓库并按维度复核；审查报告在 `reviews/round{1,2,3}-*.md`。
+
+## 第一轮 → 第二轮之间修复
+
+| 问题 | 状态 | 做法 |
+|---|---|---|
+| 演示数据被当成真实行情 | FIXED | 报告标题、页首横幅、价格标签、文件名、页脚全部带「演示」；skill 首行强制声明 |
+| 财报"东财"实际来自新浪，双源同源 | FIXED | 主源改用 `stock_financial_analysis_indicator_em`（东财 F10），副源保留新浪指标 |
+| 财报按名称模糊匹配，摊薄/加权混比 | FIXED | 改为 canonical 指标 ID + definition 字符串；口径不同进 `skipped`，不参与比较 |
+| digest 不覆盖校验结论 | FIXED | 拆成 `data_digest`（数据）与 `evidence_digest`（校验证据） |
+| 调用顺序改变 digest | FIXED | digest 对条目做规范排序；重复调用保留 |
+| 缓存键缺 periods / 源配置 | FIXED | 键含 canonical 证券、源指纹、schema 版本、token 作用域、期数 |
+| stale 回退无上限、丢原抓取时间 | FIXED | 按数据类型设上限，保留 `fetched_at` 与 `stale_age_s` |
+| 证券身份被丢弃（`SH000001` 变平安银行） | FIXED | `resolve_symbol` 保留显式交易所、校验 A 股号段、拒绝 B 股/指数/基金 |
+| 回包身份不校验 | FIXED | 腾讯/新浪校验报文变量与代码；东财财报校验 SECUCODE；巨潮/Tushare 校验代码 |
+| 报告 HTML 注入面 | FIXED | 数据、名称、错误、校验 reason 全部转义 |
+| 命令参数注入 | PARTIAL | 改为保留后缀 + 引号 + 生成器派生文件名；宿主层结构化 argv 仍待宿主能力 |
+| tushare token 明文落盘 | FIXED | 改用 `ts.pro_api(token=…)`，不再 `set_token()`；HTTP 风险写入文档 |
+
+## 第二轮 → 第三轮之间修复
+
+| 问题 | 状态 | 做法 |
+|---|---|---|
+| 日期与带时区时间相减抛 TypeError | FIXED | 只有带「T」的时间参与相减；单边缺失降为 `partial` 并给 `time_note` |
+| 399 指数被当成股票 | FIXED | 按沪深北股票号段白名单校验 |
+| 时点未知仍显示"已核对" | FIXED | 单边缺时分 → `partial`；价格徽标与状态分开展示 |
+| 腾讯坏时间回填当天 / 新浪空时间 | FIXED | 腾讯解析失败返回空并拒绝比较；新浪严格解析日期时间 |
+| 缓存旧观测覆盖新观测 | FIXED | SQLite upsert 仅在 `created_at` 不更旧时覆盖 |
+| 缓存内容无结构校验 | FIXED | 读取时校验 data/as_of/source 与证券代码，损坏按 miss 处理 |
+| 同名源不同 token 复用缓存 | FIXED | 指纹加入 token 的不可逆短哈希与实践 schema 版本 |
+| 新浪摊薄 EPS 仍叫"基本 EPS" | FIXED | 回退列使用独立 ID 与标签，不参与跨源比较 |
+| Tushare ROE 口径未确认却标加权 | FIXED | 改为 `roe_unverified`，仅展示不比较 |
+| 财报日期过滤后列表错位 | FIXED | 先按有效日期过滤行，再写入报告期 |
+| 同一期一方空值漏报 | FIXED | 单向 None 记入 `period_gap`，状态降为 partial |
+| 冲突表缺来源与时点 | FIXED | caption 写明主源/次源与时点 |
+| 行情失败仍渲染空表 | FIXED | 失败/空模块单独展示，不渲染空指标表 |
+| 空模块被判为 complete | FIXED | `section_state` 区分 ok / empty / failed；空模块与降级都降级报告状态 |
+| 旧版演示文件残留 | FIXED | 移除历史产物，只保留带完整演示标识的文件 |
+| 代码插件 MCP 变量不兼容 | PARTIAL | 增加 `.codex-plugin/mcp.json`（`${PLUGIN_ROOT}`）并在清单绑定；Codex 实机未验 |
+| wheel 缺 fixture | FIXED | fixture 移入包内 `yanzhi_gateway/fixtures/` |
+
+## 第三轮 → 第四轮之间修复
+
+| 问题 | 状态 | 做法 |
+|---|---|---|
+| 东财财报无 SECUCODE 的行仍被采用 | FIXED | 先剔除非本证券与空身份行，再提取指标；空结果报错 |
+| Tushare 各端点身份过滤不彻底 | FIXED | 统一 `_only_security`：要求 ts_code 列、拒绝异证券、丢弃空身份 |
+| Tushare 把前一交易日估值挂到当日收盘 | FIXED | `daily_basic.trade_date` 必须等于主表交易日，否则丢弃估值字段 |
+| 新浪回退口径取错列 | FIXED | 回退元组补上真实列名；摊薄 EPS / 普通 ROE 使用独立 ID 与标签 |
+| 新浪停牌状态被忽略 | FIXED | 状态字段非 `00` 直接拒绝 |
+| 时点未知仍显示绿色「已核对」 | FIXED | 徽标改为「价格已核对（时点未知）」，状态降为 partial |
+| 30 秒内成交量正常变化被报冲突 | FIXED | 时差 > 5 秒时跳过成交量/成交额/换手率比较 |
+| 腾讯 PE 以 `pe_dynamic` 暴露未知口径 | FIXED | 改名为 `pe_unverified`，报告显示「口径待确认」 |
+| 安装命令含不可执行占位符 | FIXED | 改为 `$PWD` / `(Get-Location).Path`，并说明仅保证本地安装 |
+| MCP 启动未使用锁文件 | FIXED | 两端 `uv run --locked`；README 增加预热与离线说明 |
+| 财报行头单位与单元格不一致 | FIXED | 金额行头写「元，按亿/万换算」 |
+
+## 第四轮 → 第五轮之间修复
+
+| 问题 | 状态 | 做法 |
+|---|---|---|
+| 旧版缓存可在升级后继续提供未验证身份的财报 | FIXED | 缓存 schema 升到 `v2`，旧键全部失效；新缓存只由已校验身份的适配器写入 |
+| 新浪财报无证券身份却计入双源证据 | FIXED | 标记 `identity_verified=False`：不参与双源比较，只在主源失败时作为显著标注的兜底 |
+| 脱敏漏 Bearer / JSON 凭据 | FIXED | 先处理 Bearer 与 JSON 键值，再处理通用 key=value；新增回归测试 |
+| 空/降级模块仍称“完整” | FIXED | 报告“是否完整”改用 `section_state` 推导，不再只看调用失败数 |
+| CLI 示例缺 `--locked`、构建后端未锁 | FIXED | README/命令统一 `--locked`，hatchling 加版本区间 |
+
+## 仍未解决（已披露）
+
+- Codex 端实机安装与 MCP 根变量展开未验证。
+- 分析级重放：模型回答、提示词、模型版本不在摘要范围。
+- 单次分析成本 < ¥1 未实测。
+- 运行清单为进程级，同进程并发运行可能交错。
+- 本地 SQLite 缓存无内容签名，无法防本机篡改。
+- 数据源逐项再分发授权未核验；Tushare SDK 使用 HTTP 端点。
+- 同日不同快照的容差仍是固定相对阈值，未按字段波动建模。
+
+ exited 1 in 214ms:
+home = D:\code_language\python\python3.13
+implementation = CPython
+uv = 0.11.15
+version_info = 3.13.7
+include-system-site-packages = false
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 6 -e 'def get_profile|def get_financials|identity_verified|cross_check|degraded' gateway/yanzhi_gateway/adapters/sina_adapter.py; rg -n --hidden -g '*.md' -g '*.py' -e 'YANZHI_ADAPTER|--adapter.*sina' README.md commands skills gateway/yanzhi_gateway" in D:\workplace\金融助手插件
+ succeeded in 114ms:
+142-                "price": {"index": I_PRICE, "unit": "CNY"},
+143-                "volume": {"index": I_VOLUME, "unit": "shares"},
+144-                "amount": {"index": I_AMOUNT, "unit": "CNY"},
+145-            },
+146-        )
+147-
+148:    def get_profile(self, symbol: str) -> AdapterResult:
+149-        raise AdapterError("sina adapter does not provide company profiles")
+150-
+151:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+152-        sec = resolve_symbol(symbol)
+153-        try:
+154-            import akshare as ak  # noqa: PLC0415 - optional dependency
+155-        except Exception as exc:
+156-            raise AdapterError("akshare is not installed") from exc
+157-
+--
+231-            endpoint="akshare:stock_financial_analysis_indicator",
+232-            as_of=period_list[0] if period_list else "",
+233-            unit="CNY",
+234-            fields={
+235-                "period_type": "累计（年初至报告期末）",
+236-                "reporting_scope": "以源站为准",
+237:                "identity_verified": False,
+238-            },
+239:            identity_verified=False,  # the Sina table carries no security code
+240-        )
+241-
+242-
+243-def _has_data(rows, column: str) -> bool:
+244-    return any(to_number(row.get(column)) is not None for _, row in rows)
+245-
+README.md:147:| `YANZHI_ADAPTER` | `auto`（默认）/ `akshare` / `tencent` / `sina` / `tushare` / `fixture` |
+README.md:164:YANZHI_ADAPTER=fixture yanzhi-gateway
+gateway/yanzhi_gateway\report.py:722:        help="override YANZHI_ADAPTER for this run",
+gateway/yanzhi_gateway\report.py:727:        os.environ["YANZHI_ADAPTER"] = args.adapter
+gateway/yanzhi_gateway\registry.py:14:    choice = (name or os.environ.get("YANZHI_ADAPTER") or "auto").lower()
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Content -LiteralPath 'reviews/round4-data.md' -Encoding utf8; rg -n -e 'P0' reviews/round3-packaging.md reviews/round3-data.md reviews/prompts/packaging.md" in D:\workplace\金融助手插件
+ succeeded in 161ms:
+# 第四轮金融数据复核
+
+## (1) P0
+
+**还有 P0-1。** 新浪财报回包没有可核验的证券身份，网关直接写入请求代码。离线复现了无身份的 EPS 99 被当作 600519 的回退财报，以及无身份的匹配值被计入双源证据。同一身份问题也能经旧版东财缓存延续。合成旧版 `v1` 缓存后，MCP 直接命中并返回修复前可写入的 EPS 99。 [第三轮报告](round3-data.md) · [新浪财报](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L151) · [本机 AkShare 解析器](../.venv/Lib/site-packages/akshare/stock/issue/stock_finance_sina.py#L282) · [多源财报](../gateway/yanzhi_gateway/adapters/multi.py#L121) · [缓存版本与校验](../gateway/yanzhi_gateway/server.py#L30)
+
+## (2) 指定复核项
+
+- **东财财报空身份行已剔除。** 新回包中的 `SECUCODE=None` 在提取前过滤，复现中仅保留正确代码的半年报 EPS 2.1。空串和纯空白字符串会触发整批拒收。 [东财适配器](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L145)
+- **Tushare `daily_basic` 同日约束成立。** 首个通过证券身份校验的候选行必须与收盘日的 `trade_date` 完全相同才会附加估值等字段。首行异日或日期缺失时字段留空，即使后面还有同日行。 [Tushare 适配器](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L72)
+- **新浪回退列已修，显式停牌被拒绝。** 摊薄 EPS 和普通 ROE 从实际列名取值，分别输出为 `eps_diluted` 和 `roe_simple`。状态 `03` 和其他非空非 `00` 值会拒绝，状态缺失或为空时仍可返回 `intraday`。 [回退列](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L207) · [行情状态](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L93)
+- **时点未知仅部分降级。** 一侧只有日期或两侧都缺时点时，一致结果降为 `partial` 并附 `time_note`，HTML 的价格标记变灰，多源继续尝试下一源。字段仍计入 `checked`，数值差异仍可产生 `conflict` 并提前结束多源核对。 [比较器](../gateway/yanzhi_gateway/crosscheck.py#L140) · [多源行情](../gateway/yanzhi_gateway/adapters/multi.py#L77) · [价格标记](../gateway/yanzhi_gateway/report.py#L421)
+- **Flow 5 秒规则只对可计算时差的回包成立。** 同日且两侧有可解析时点时，恰好 5 秒仍比较成交量、成交额和换手率，5.001 秒及 30 秒均跳过这三项，超过默认 300 秒跳过整组。任一侧时点未知时仍可比较这三项并触发冲突。 [比较器](../gateway/yanzhi_gateway/crosscheck.py#L140)
+
+现有 47 个测试通过，上述边界使用受控回包和临时缓存离线验证。
+reviews/prompts/packaging.md:13:输出 reviews/round1-packaging.md，P0/P1/P2，每条含位置、失败场景、修法。stdout ≤25 行。15 分钟，不要联网。
+reviews/round3-data.md:3:以[第二轮报告](round2-data.md)为基线逐条评定。47 个现有测试离线通过，另用受控回包复现下列问题，并只读检查了已有的 `.yanzhi/r3-live2.db`。全程未做联网探测。正文只列仍有实际影响的 P0/P1。
+reviews/round3-data.md:5:## P0
+reviews/round3-data.md:7:- **P0-1 · PARTIAL｜财报仍可把身份未验证的行归给请求标的。** 东财要求 `SECUCODE` 列存在，但检查前用 `dropna()` 排除了缺身份的行，提取指标时又保留这些行。离线将正确代码的半年报和 `SECUCODE=None` 的三季报混合，后者 EPS 99 被发布为 `600519` 的最新 EPS。新浪 SDK 只返回日期和指标表，网关直接填入请求代码，既能用作财报回退，也能为主源生成双源证据。Tushare `fina_indicator` 同样忽略空代码，`income` 和 `daily_basic` 在整列代码缺失时仍接受数据。 [东财适配器](../gateway/yanzhi_gateway/adapters/akshare_adapter.py#L145) · [新浪适配器](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L146) · [本机新浪解析器](../.venv/Lib/site-packages/akshare/stock/issue/stock_finance_sina.py#L282) · [Tushare 行情](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L71) · [Tushare 财报](../gateway/yanzhi_gateway/adapters/tushare_adapter.py#L165)
+reviews/round3-packaging.md:3:未发现仍有实际影响的 P0。剩余 3 项 P1，涉及安装说明、锁定启动及可选依赖、共享研报的 CLI 回退。
+reviews/round3-packaging.md:5:## 第二轮 P0/P1 逐项复核
+reviews/round3-packaging.md:9:| P0.1 Codex MCP 绑定与根变量 | FIXED | `mcpServers` 显式指向 `./.codex-plugin/mcp.json`。Codex 用 `${PLUGIN_ROOT}`，Claude 用 `${CLAUDE_PLUGIN_ROOT}`，项目路径各自占一个 `args` 元素。Codex 本地读取原清单发现一个 `yanzhi-data`，用不同服务名复测时只发现显式绑定文件里的服务。[Codex 清单](../.codex-plugin/plugin.json#L17) · [Codex MCP](../.codex-plugin/mcp.json#L5) · [Claude MCP](../.mcp.json#L5) |
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 6 -e 'def sanitize_error|return text|CONTROL_CHARS' gateway/yanzhi_gateway/utils.py; rg -n -e 'sanitize_error|str\\(exc\\)|\\{exc\\}' gateway/yanzhi_gateway" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "Get-Content -LiteralPath 'gateway/pyproject.toml','.codex-plugin/mcp.json','.mcp.json' -Encoding utf8; Get-Command uv -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source" in D:\workplace\金融助手插件
+ succeeded in 149ms:
+10-
+11-class SymbolError(ValueError):
+12-    pass
+13-
+14-
+15-MARKET_ALIASES = {"SH": "SH", "SS": "SH", "SZ": "SZ", "BJ": "BJ", "BSE": "BJ"}
+16:CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
+17-
+18-
+19-@dataclass(frozen=True)
+20-class Security:
+21-    code: str
+22-    market: str
+--
+103-def clean_text(value: Any, limit: int = 200) -> str | None:
+104-    """Normalise a third-party string: strip control chars, collapse spaces, cap length."""
+105-    if value is None:
+106-        return None
+107-    if isinstance(value, float) and math.isnan(value):
+108-        return None
+109:    text = CONTROL_CHARS.sub(" ", str(value))
+110-    text = re.sub(r"\s+", " ", text).strip()
+111:    return text[:limit] if text else None
+112-
+113-
+114:def sanitize_error(exc: BaseException | str, limit: int = 300) -> str:
+115-    """Remove credentials, query strings and local paths before an error is shown,
+116-    cached or embedded in a shareable report."""
+117-    text = str(exc)
+118-    # Specific shapes first: a generic key=value rule would consume "Bearer"
+119-    # and leave the credential itself untouched.
+120-    text = re.sub(r"(?i)\bbearer\s+[A-Za-z0-9._\-]+", "Bearer ***", text)
+--
+128-        r"\1=***",
+129-        text,
+130-    )
+131-    text = re.sub(r"(?i)(https?://[^\s?]+)\?[^\s]*", r"\1?***", text)
+132-    text = re.sub(r"[A-Za-z]:\\[^\s'\"]+", "<path>", text)
+133-    text = re.sub(r"/(?:home|Users|tmp)/[^\s'\"]+", "<path>", text)
+134:    text = CONTROL_CHARS.sub(" ", text)
+135-    text = re.sub(r"\s+", " ", text).strip()
+136:    return text[:limit]
+137-
+138-
+139-def to_number(value: Any) -> float | int | None:
+140-    """Coerce numpy/pandas values to plain JSON numbers; NaN -> None."""
+141-    if value is None:
+142-        return None
+gateway/yanzhi_gateway\server.py:20:from .utils import SymbolError, resolve_symbol, sanitize_error
+gateway/yanzhi_gateway\server.py:96:                    f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
+gateway/yanzhi_gateway\server.py:140:        "error": sanitize_error(exc),
+gateway/yanzhi_gateway\adapters\multi.py:11:from ..utils import sanitize_error
+gateway/yanzhi_gateway\adapters\multi.py:49:                failures.append(f"{source.name}: {sanitize_error(exc)}")
+gateway/yanzhi_gateway\adapters\multi.py:65:                    "reason": sanitize_error(exc),
+gateway/yanzhi_gateway\adapters\multi.py:106:                failures.append(f"{source.name}: {sanitize_error(exc)}")
+gateway/yanzhi_gateway\adapters\multi.py:131:                failures.append(f"{source.name}: {sanitize_error(exc)}")
+gateway/yanzhi_gateway\adapters\multi.py:166:                    "reason": sanitize_error(exc),
+gateway/yanzhi_gateway\adapters\akshare_adapter.py:46:            raise AdapterError(f"eastmoney spot failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\akshare_adapter.py:99:            raise AdapterError(f"eastmoney profile failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\akshare_adapter.py:142:            raise AdapterError(f"eastmoney financials failed: {exc}") from exc
+gateway/yanzhi_gateway\report.py:17:from .utils import resolve_symbol, sanitize_error
+gateway/yanzhi_gateway\report.py:732:        print(f"error: {sanitize_error(exc)}")
+gateway/yanzhi_gateway\report.py:748:        print(f"error: {sanitize_error(exc)}")
+gateway/yanzhi_gateway\utils.py:114:def sanitize_error(exc: BaseException | str, limit: int = 300) -> str:
+gateway/yanzhi_gateway\utils.py:117:    text = str(exc)
+gateway/yanzhi_gateway\adapters\tushare_adapter.py:43:                raise AdapterError(f"tushare init failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\tushare_adapter.py:58:            raise AdapterError(f"tushare daily failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\tushare_adapter.py:127:            raise AdapterError(f"tushare stock_basic failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\tushare_adapter.py:157:            raise AdapterError(f"tushare fina_indicator failed: {exc}") from exc
+gateway/yanzhi_gateway\registry.py:50:            f"akshare unavailable ({exc}). Serving fixture data for demo/tests; "
+gateway/yanzhi_gateway\adapters\cninfo_adapter.py:24:            raise AdapterError(f"cninfo stock_profile failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\sina_adapter.py:78:            raise AdapterError(f"sina quote request failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\sina_adapter.py:164:            raise AdapterError(f"sina financial indicator failed: {exc}") from exc
+gateway/yanzhi_gateway\adapters\tencent_adapter.py:54:            raise AdapterError(f"tencent quote request failed: {exc}") from exc
+
+ succeeded in 220ms:
+[project]
+name = "yanzhi-gateway"
+version = "0.1.0"
+description = "Single data gateway for the YanZhi A-share research plugin"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "mcp>=2.0,<3"
+]
+
+[project.optional-dependencies]
+akshare = ["akshare>=1.16,<2"]
+tushare = ["tushare>=1.4,<2"]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+yanzhi-gateway = "yanzhi_gateway.server:main"
+yanzhi-report = "yanzhi_gateway.report:main"
+
+[build-system]
+requires = ["hatchling>=1.18,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["yanzhi_gateway"]
+{
+  "mcpServers": {
+    "yanzhi-data": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "--project",
+        "${PLUGIN_ROOT}/gateway",
+        "--extra",
+        "akshare",
+        "yanzhi-gateway"
+      ],
+      "env": {
+        "YANZHI_ADAPTER": "auto"
+      }
+    }
+  }
+}
+{
+  "mcpServers": {
+    "yanzhi-data": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}/gateway",
+        "--extra",
+        "akshare",
+        "yanzhi-gateway"
+      ],
+      "env": {
+        "YANZHI_ADAPTER": "auto"
+      }
+    }
+  }
+}
+C:\users\huang\.local\bin\uv.exe
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 3 -e 'def build_snapshot|"'^def main|''^def cross_note'"' gateway/yanzhi_gateway/report.py; rg -n -e 'cache_key|_cache.get\\(|_cache.get_stale|_cache.put\\(|def generate_report|report_state' gateway/yanzhi_gateway/server.py; rg -n -e 'WHERE key' gateway/yanzhi_gateway/cache.py; rg -n -e '\\b(hatchling|yanzhi-gateway)\\b' gateway/uv.lock" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -C 3 -e 'def get_financials|columns|start_year|日期' gateway/yanzhi_gateway/adapters/sina_adapter.py; rg -n -C 2 -e 'seal|provenance|partial|empty|degraded' gateway/tests/test_report.py" in D:\workplace\金融助手插件
+ succeeded in 180ms:
+148-    def get_profile(self, symbol: str) -> AdapterResult:
+149-        raise AdapterError("sina adapter does not provide company profiles")
+150-
+151:    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+152-        sec = resolve_symbol(symbol)
+153-        try:
+154-            import akshare as ak  # noqa: PLC0415 - optional dependency
+155-        except Exception as exc:
+156-            raise AdapterError("akshare is not installed") from exc
+157-
+158:        start_year = str(datetime.now().year - 3)
+159-        try:
+160-            df = ak.stock_financial_analysis_indicator(
+161:                symbol=sec.code, start_year=start_year
+162-            )
+163-        except Exception as exc:
+164-            raise AdapterError(f"sina financial indicator failed: {exc}") from exc
+--
+166-            raise AdapterError(f"sina returned no financial indicators for {sec.canonical}")
+167-
+168-        valid: list[tuple[object, str]] = []
+169:        for index, value in df["日期"].items():
+170-            try:
+171-                text = (
+172-                    value.strftime("%Y%m%d")
+30-        "quote": {
+31-            "data": {"name": "<script>alert(1)</script>", "price": 10.0},
+32:            "provenance": {"source": "x", "as_of": "2026-11-23"},
+33-        },
+34:        "profile": {"data": {"name": "<script>alert(1)</script>"}, "provenance": {}},
+35:        "financials": {"data": {}, "provenance": {}},
+36-        "manifest": {"digest": "abc"},
+37-    }
+--
+46-        "quote": {
+47-            "data": {"name": "测试", "price": 10.0, "change_pct": 1.0},
+48:            "provenance": {
+49-                "source": "primary",
+50-                "as_of": "2026-11-23",
+--
+63-            },
+64-        },
+65:        "profile": {"data": {}, "provenance": {}},
+66:        "financials": {"data": {}, "provenance": {}},
+67-        "manifest": {"digest": "abc"},
+68-    }
+
+ succeeded in 227ms:
+197-    return f'<span class="pill {cls}">{esc(STATUS_LABEL.get(status, status))}</span>'
+198-
+199-
+200:def cross_note(cross: dict[str, Any]) -> str:
+201-    status = cross.get("status", "unavailable")
+202-    checked = len(cross.get("checked") or [])
+203-    missing = len(cross.get("missing") or [])
+--
+215-    return esc(str(cross.get("reason") or "未配置第二源"))
+216-
+217-
+218:def build_snapshot(symbol: str) -> dict[str, Any]:
+219-    """Call the gateway exactly like the assistant would, then package the run."""
+220-    from . import server  # imported late so --adapter can set env first
+221-
+--
+712-</main></body></html>"""
+713-
+714-
+715:def main(argv: list[str] | None = None) -> int:
+716-    parser = argparse.ArgumentParser(description="Generate a YanZhi HTML report")
+717-    parser.add_argument("--symbol", required=True, help="A-share code, e.g. 600519")
+718-    parser.add_argument("--out", help="output path (default: reports/<code>-<time>.html)")
+56:def _cache_key(kind: str, canonical: str, variant: str) -> str:
+70:    key = _cache_key(kind, sec.canonical, variant)
+76:    cached = _cache.get(key)
+86:            stale = _cache.get_stale(key)
+113:            _cache.put(key, payload, TTL[kind], result.source)
+202:def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
+220:    state = report_mod.report_state(snapshot)
+44:                "SELECT payload, created_at, ttl FROM cache WHERE key = ?", (key,)
+57:                "SELECT payload, created_at FROM cache WHERE key = ?", (key,)
+2552:name = "yanzhi-gateway"
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -m 4 -e '--basetemp|pytest_temp|WinError 5|mkdtemp' reviews -g 'round4-*.log' -g 'round4-*.md' --max-columns 240" in D:\workplace\金融助手插件
+ succeeded in 101ms:
+reviews\round4-sec.log:2591:    status = pytest.main([\"-q\", \"-p\", \"no:cacheprovider\", \"--basetemp\", str(Path(folder, \"pytest\")), \"gateway/tests\"])
+reviews\round4-repro.log:2182:E   PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-repro.log:2258:E   PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-repro.log:2334:E   PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-repro.log:2410:E   PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-eng.log:357:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-eng.log:477:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-eng.log:597:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-eng.log:717:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-data.log:3008:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-data.log:3128:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-data.log:3248:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-data.log:3368:E       PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\huang\\AppData\\Local\\Temp\\pytest-of-huang'
+reviews\round4-eng.md:17:[Omitted long matching line]
+reviews\round4-adversarial.log:2155:[Omitted long matching line]
+reviews\round4-adversarial.log:4044:[Omitted long matching line]
+
+codex
+已确认 `v2` 缓存键同时用于热读和过期回退，README 的 CLI 示例也已补齐 `--locked`。我会用离线用例复核报告状态和凭据脱敏的边界。
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$env:UV_NO_PROGRESS = '"'1'
+& uv --no-cache lock --project gateway --check --offline --no-python-downloads 2>&1 | Select-Object -First 6
+exit "'$LASTEXITCODE' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$env:PYTHONPATH = (Resolve-Path -LiteralPath '"'gateway').Path
+"'$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '"'1'
+"'$env:PYTHONDONTWRITEBYTECODE = '"'1'
+"'$env:YANZHI_ADAPTER = '"'fixture'
+@'
+import contextlib
+import io
+import os
+import socket
+import tempfile
+from pathlib import Path
+
+import pytest
+
+def offline(*args, **kwargs):
+    raise RuntimeError(\"Network disabled for packaging review\")
+
+socket.socket.connect = offline
+socket.socket.connect_ex = offline
+socket.getaddrinfo = offline
+
+with tempfile.TemporaryDirectory(prefix=\"round5-packaging-\", dir=Path(\".yanzhi\").resolve()) as tmp:
+    os.environ[\"YANZHI_CACHE\"] = str(Path(tmp) / \"cache.db\")
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        status = pytest.main([\"-q\", \"-p\", \"no:cacheprovider\", \"--basetemp\", str(Path(tmp) / \"pytest\"), \"gateway/tests\"])
+    lines = [line for line in output.getvalue().splitlines() if line.strip()]
+    print(\"\\n\".join(lines[-(1 if status == 0 else 6):]))
+    raise SystemExit(status)
+'@ | & '.venv/Scripts/python.exe' -
+exit "'$LASTEXITCODE' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$env:PYTHONPATH = (Resolve-Path -LiteralPath '"'gateway').Path
+"'$env:PYTHONDONTWRITEBYTECODE = '"'1'
+"'$env:YANZHI_ADAPTER = '"'fixture'
+"'$env:PYTHONIOENCODING = '"'utf-8'
+@'
+import copy
+import os
+import socket
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+def offline(*args, **kwargs):
+    raise RuntimeError(\"Network disabled for packaging review\")
+
+socket.socket.connect = offline
+socket.socket.connect_ex = offline
+socket.getaddrinfo = offline
+
+with tempfile.TemporaryDirectory(prefix=\"round5-probe-\", dir=Path(\".yanzhi\").resolve()) as tmp:
+    os.environ[\"YANZHI_CACHE\"] = str(Path(tmp) / \"cache.db\")
+    from yanzhi_gateway import report, server
+    from yanzhi_gateway.adapters.base import AdapterError
+    from yanzhi_gateway.registry import get_adapter
+    from yanzhi_gateway.utils import sanitize_error
+
+    state = report.build_snapshot(\"600519\")
+    assert report.report_state(state) == \"complete\"
+    empty = copy.deepcopy(state)
+    empty[\"financials\"][\"data\"][\"indicators\"] = {\"eps\": {\"values\": {\"2026-06-30\": None}}}
+    assert report.section_state(\"financials\", empty[\"financials\"]) == \"empty\"
+    assert empty[\"manifest\"][\"complete\"] is True
+    assert report.report_state(empty) == \"partial\"
+    assert \"本次运行是否完整：否\" in report.render_report(empty)
+    degraded = copy.deepcopy(state)
+    degraded[\"financials\"][\"provenance\"][\"degraded\"] = True
+    assert report.report_state(degraded) == \"partial\"
+    assert \"本次运行是否完整：否\" in report.render_report(degraded)
+    print(\"Report completion probe passed\")
+
+    import pandas as pd
+    server._adapter = get_adapter(\"sina\")
+    sys.modules[\"akshare\"] = SimpleNamespace(stock_financial_analysis_indicator=lambda **kw: pd.DataFrame({\"日期\": [\"2026-06-30\"], \"基本每股收益(元)\": [99]}))
+    key = server._cache_key(\"financials\", \"600519.SH\", \"p3\")
+    legacy = key.replace(\"@v2\", \"@v1\")
+    payload = {\"data\": {\"symbol\": \"600519\", \"legacy\": True}, \"endpoint\": \"probe\", \"source\": \"sina\", \"as_of\": \"2026-06-30\"}
+    server._cache.put(legacy, payload, 3600, \"sina\")
+    fresh = server.get_financials(\"600519\", 3)
+    prov = fresh[\"provenance\"]
+    assert prov[\"cache_state\"] == \"miss\" and \"legacy\" not in fresh[\"data\"]
+    assert prov[\"fields\"][\"identity_verified\"] is False and not prov[\"degraded\"]
+    assert server.get_financials(\"600519\", 3)[\"provenance\"][\"cache_state\"] == \"hit\"
+    server._cache.clear()
+    server._cache.put(legacy, payload, 0, \"sina\")
+    def fail(*args, **kwargs):
+        raise AdapterError(\"Synthetic provider failure\")
+    server._adapter.get_financials = fail
+    assert server.get_financials(\"600519\", 3)[\"error_code\"] == \"SOURCE_ERROR\"
+    print(\"v1 hot/stale exclusion passed; direct Sina unverified without degradation and reusable in v2\")
+
+    assert \"DEMO\" not in sanitize_error('Authorization: Bearer DEMO.a-123 {\"token\":\"DEMO\"}')
+    bearer_suffix_visible = \"DEMO_TAIL\" in sanitize_error(\"Authorization: Bearer [REDACTED_SECRET]\")
+    json_suffix_visible = \"DEMO_TAIL\" in sanitize_error(r'{\"token\":\"prefix\\\"DEMO_TAIL\"}')
+    print(f\"R4 redaction sample passed; Bearer suffix visible={bearer_suffix_visible}, JSON escaped-quote suffix visible={json_suffix_visible}\")
+'@ | & '.venv/Scripts/python.exe' -
+exit "'$LASTEXITCODE' in D:\workplace\金融助手插件
+ exited 2 in 215ms:
+uv.exe : error: Failed to discover managed Python installations
+At line:3 char:1
++ & uv --no-cache lock --project gateway --check --offline --no-python- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: Failed t...n installations:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Caused by: Failed to read Python installation directory
+  Caused by: failed to read directory `C:\Users\huang\AppData\Roaming\uv\python`: 拒绝访问。 (os error 5)
+
+ exited 1 in 1232ms:
+Traceback (most recent call last):
+  File "<stdin>", line 30, in <module>
+AssertionError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\workplace\\金融助手插件\\.yanzhi\\round5-probe-c6317kad\\cache.db'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 16, in <module>
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "D:\code_language\python\python3.13\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code_language\python\python3.13\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'D:\\workplace\\金融助手插件\\.yanzhi\\round5-probe-c6317kad\\cache.db'
+
+ succeeded in 1931ms:
+50 passed in 1.08s
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$env:PYTHONPATH = (Resolve-Path -LiteralPath '"'gateway').Path
+"'$env:PYTHONDONTWRITEBYTECODE = '"'1'
+"'$env:YANZHI_ADAPTER = '"'fixture'
+@'
+
+import contextlib
+import copy
+import gc
+import os
+import socket
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+def offline(*args, **kwargs):
+    raise RuntimeError(\"Network disabled\")
+
+socket.socket.connect = offline
+socket.socket.connect_ex = offline
+socket.getaddrinfo = offline
+
+def run(tmp):
+    os.environ[\"YANZHI_CACHE\"] = str(Path(tmp) / \"cache.db\")
+    from yanzhi_gateway import report, server
+    from yanzhi_gateway.adapters.base import AdapterError
+    from yanzhi_gateway.registry import get_adapter
+    from yanzhi_gateway.utils import sanitize_error
+    import pandas as pd
+
+    state = report.build_snapshot(\"600519\")
+    empty = copy.deepcopy(state)
+    empty[\"financials\"][\"data\"][\"indicators\"] = {\"eps\": {\"values\": {\"2026-06-30\": None}}}
+    degraded = copy.deepcopy(state)
+    degraded[\"financials\"][\"provenance\"][\"degraded\"] = True
+    no = \"\\u672c\\u6b21\\u8fd0\\u884c\\u662f\\u5426\\u5b8c\\u6574\\uff1a\\u5426\"
+    assert report.report_state(state) == \"complete\", \"fixture\"
+    assert report.section_state(\"financials\", empty[\"financials\"]) == \"empty\", \"empty section\"
+    assert empty[\"manifest\"][\"complete\"] is True, \"manifest\"
+    assert report.report_state(empty) == \"partial\", \"empty status\"
+    assert no in report.render_report(empty), \"empty HTML\"
+    assert report.report_state(degraded) == \"partial\" and no in report.render_report(degraded), \"degraded HTML\"
+    print(\"Report completion and empty/degraded rendering passed\")
+
+    server._adapter = get_adapter(\"sina\")
+    sys.modules[\"akshare\"] = SimpleNamespace(stock_financial_analysis_indicator=lambda **kw: pd.DataFrame({\"\\u65e5\\u671f\": [\"2026-06-30\"], \"\\u57fa\\u672c\\u6bcf\\u80a1\\u6536\\u76ca(\\u5143)\": [99]}))
+    key = server._cache_key(\"financials\", \"600519.SH\", \"p3\")
+    legacy = key.replace(\"@v2\", \"@v1\")
+    payload = {\"data\": {\"symbol\": \"600519\", \"legacy\": True}, \"endpoint\": \"probe\", \"source\": \"sina\", \"as_of\": \"2026-06-30\"}
+    server._cache.put(legacy, payload, 3600, \"sina\")
+    fresh = server.get_financials(\"600519\", 3)
+    prov = fresh[\"provenance\"]
+    assert prov[\"cache_state\"] == \"miss\" and \"legacy\" not in fresh[\"data\"], \"legacy hot\"
+    assert prov[\"fields\"][\"identity_verified\"] is False and not prov[\"degraded\"], \"direct Sina\"
+    assert server.get_financials(\"600519\", 3)[\"provenance\"][\"cache_state\"] == \"hit\", \"v2 hot\"
+    server._cache.clear()
+    server._cache.put(legacy, payload, 0, \"sina\")
+    def fail(*args, **kwargs):
+        raise AdapterError(\"Synthetic provider failure\")
+    server._adapter.get_financials = fail
+    assert server.get_financials(\"600519\", 3)[\"error_code\"] == \"SOURCE_ERROR\", \"legacy stale\"
+    print(\"v1 hot/stale exclusion passed; direct Sina remains unverified, not degraded, and v2-cacheable\")
+
+    assert \"DEMO\" not in sanitize_error('Authorization: Bearer DEMO.a-123 {\"token\":\"DEMO\"}')
+    bearer = \"DEMO_TAIL\" in sanitize_error(\"Authorization: Bearer [REDACTED_SECRET]\")
+    json_escaped = \"DEMO_TAIL\" in sanitize_error(r'{\"token\":\"prefix\\\"DEMO_TAIL\"}')
+    print(f\"R4 redaction sample passed; Bearer suffix visible={bearer}, JSON escaped-quote suffix visible={json_escaped}\")
+
+with tempfile.TemporaryDirectory(prefix=\"round5-probe-\", dir=Path(\".yanzhi\").resolve()) as tmp:
+    error = None
+    try:
+        run(tmp)
+    except Exception as exc:
+        error = f\"{type(exc).__name__}: {exc}\"
+    gc.collect()
+    if error:
+        print(error)
+        raise SystemExit(1)
+
+'@ | & '.venv/Scripts/python.exe' -
+exit "'$LASTEXITCODE' in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$env:UV_NO_PROGRESS = '"'1'
+"'$pythonPath = (Resolve-Path -LiteralPath '"'.venv/Scripts/python.exe').Path
+& uv --no-cache lock --project gateway --check --offline --no-python-downloads --no-managed-python --python "'$pythonPath 2>&1 | ForEach-Object { $_.ToString() } | Select-Object -First 8
+exit $LASTEXITCODE' in D:\workplace\金融助手插件
+ succeeded in 1684ms:
+Report completion and empty/degraded rendering passed
+v1 hot/stale exclusion passed; direct Sina remains unverified, not degraded, and v2-cacheable
+R4 redaction sample passed; Bearer suffix visible=True, JSON escaped-quote suffix visible=True
+
+ succeeded in 384ms:
+Using CPython 3.13.7 interpreter at: .venv\Scripts\python.exe
+Resolved 84 packages in 1ms
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$probeDir = '"'D:/workplace/金融助手插件/.yanzhi/round5-probe-c6317kad'
+"'$cacheFile = Join-Path $probeDir '"'cache.db'
+if (Test-Path -LiteralPath "'$cacheFile) { Remove-Item -LiteralPath $cacheFile }
+if (Test-Path -LiteralPath $probeDir) { [System.IO.Directory]::Delete($probeDir, $false) }' in D:\workplace\金融助手插件
+ succeeded in 107ms:
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -A 49 -e 'def test_unverified_financial_source' gateway/tests/test_round1_fixes.py; rg -n -e 'complete =|本次运行是否完整|return \"partial\"|cache_state.*stale|def _failure_page|本次运行.*完整' gateway/yanzhi_gateway/report.py reports/600519-demo.html reports/600519-live.html --max-columns 180" in D:\workplace\金融助手插件
+ succeeded in 169ms:
+177:def test_unverified_financial_source_is_not_counted_as_evidence():
+178-    from yanzhi_gateway.adapters.base import AdapterResult, DataAdapter
+179-    from yanzhi_gateway.adapters.multi import MultiSourceAdapter
+180-    from yanzhi_gateway.crosscheck import FIN_INDICATORS
+181-
+182-    class Verified(DataAdapter):
+183-        name = "verified"
+184-
+185-        def get_financials(self, symbol, periods=4):
+186-            return AdapterResult(
+187-                data={
+188-                    "periods": ["20250930"],
+189-                    "indicators": {
+190-                        "eps_basic": {
+191-                            "definition": FIN_INDICATORS["eps_basic"]["definition"],
+192-                            "values": {"20250930": 1.0},
+193-                        }
+194-                    },
+195-                },
+196-                source="verified",
+197-                endpoint="x",
+198-                as_of="2025-09-30",
+199-            )
+200-
+201-    class Unverified(Verified):
+202-        name = "unverified"
+203-
+204-        def get_financials(self, symbol, periods=4):
+205-            result = super().get_financials(symbol, periods)
+206-            result.identity_verified = False
+207-            return result
+208-
+209-    adapter = MultiSourceAdapter(Verified(), [Unverified()])
+210-    result = adapter.get_financials("600519")
+211-    assert result.cross_check["status"] == "unavailable"
+212-    assert "身份" in result.cross_check["reason"]
+213-
+214-
+215-def test_cache_key_includes_schema_version():
+216-    from yanzhi_gateway.server import SCHEMA_VERSION, adapter_fingerprint
+217-    from yanzhi_gateway.adapters.fixture import FixtureAdapter
+218-
+219-    fingerprint = adapter_fingerprint(FixtureAdapter())
+220-    assert fingerprint.endswith("]")
+221-    assert SCHEMA_VERSION in fingerprint
+222-    assert SCHEMA_VERSION != "v1"
+223-
+224-
+225-def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
+226-    monkeypatch.setattr(srv, "_adapter", FixtureAdapter())
+reports/600519-live.html:126:  本次运行是否完整：否（失败 0 次）。模型回答不在摘要范围内。</p>
+reports/600519-demo.html:126:  本次运行是完整（失败 0 次）。模型回答不在摘要范围内。</p>
+gateway/yanzhi_gateway/report.py:264:            or (snapshot.get(name, {}).get("provenance") or {}).get("cache_state") == "stale"
+gateway/yanzhi_gateway/report.py:336:    complete = "是" if state == "complete" else "否"
+gateway/yanzhi_gateway/report.py:399:  本次运行是否完整：{esc(complete)}（失败 {esc(manifest.get("failures", 0))} 次）。模型回答不在摘要范围内。</p>
+gateway/yanzhi_gateway/report.py:694:def _failure_page(snapshot: dict[str, Any]) -> str:
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -e 'def section_state|def report_state|def sanitize_error|identity_verified|def _cache_key|cache.get\\(|cache.get_stale\\(|cache.put\\(|SCHEMA_VERSION|hatchling|--locked|choice == \"sina\"' gateway/yanzhi_gateway gateway/pyproject.toml README.md .mcp.json .codex-plugin/mcp.json commands/report.md skills/stock-snapshot/SKILL.md" in D:\workplace\金融助手插件
+ succeeded in 98ms:
+commands/report.md:21:uv run --locked --project "<插件根绝对路径>/gateway" --extra akshare yanzhi-report --symbol "<代码>"
+skills/stock-snapshot/SKILL.md:94:uv run --locked --project "<插件根目录的绝对路径>/gateway" --extra akshare \
+README.md:64:uv sync --locked --extra akshare
+README.md:67:uv sync --locked --extra akshare --extra tushare
+README.md:70:MCP 启动使用 `uv run --locked`，不会在运行时改写锁文件；首次启动仍需要能访问包源来准备环境。若在离线环境部署，请先在实际加载的 `gateway` 副本里执行上面的 `uv sync --locked` 预热，再启动宿主。
+README.md:86:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
+README.md:94:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+README.md:171:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter fixture
+README.md:174:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519 --adapter tencent
+README.md:177:uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
+.codex-plugin/mcp.json:7:        "--locked",
+gateway/pyproject.toml:21:requires = ["hatchling>=1.18,<2"]
+gateway/pyproject.toml:22:build-backend = "hatchling.build"
+.mcp.json:7:        "--locked",
+gateway/yanzhi_gateway\utils.py:114:def sanitize_error(exc: BaseException | str, limit: int = 300) -> str:
+gateway/yanzhi_gateway\server.py:30:SCHEMA_VERSION = "v2"  # bump when cache payload semantics change; v1 entries are untrusted
+gateway/yanzhi_gateway\server.py:43:    return f"{adapter.name}@{SCHEMA_VERSION}[{route}{token_scope}]"
+gateway/yanzhi_gateway\server.py:56:def _cache_key(kind: str, canonical: str, variant: str) -> str:
+gateway/yanzhi_gateway\server.py:76:    cached = _cache.get(key)
+gateway/yanzhi_gateway\server.py:86:            stale = _cache.get_stale(key)
+gateway/yanzhi_gateway\server.py:113:            _cache.put(key, payload, TTL[kind], result.source)
+gateway/yanzhi_gateway\report.py:238:def section_state(name: str, section: dict[str, Any]) -> str:
+gateway/yanzhi_gateway\report.py:256:def report_state(snapshot: dict[str, Any]) -> str:
+gateway/yanzhi_gateway\adapters\base.py:24:    identity_verified: bool = True
+gateway/yanzhi_gateway\adapters\multi.py:133:            if not result.identity_verified:
+gateway/yanzhi_gateway\adapters\multi.py:169:            if not other.identity_verified:
+gateway/yanzhi_gateway\adapters\sina_adapter.py:237:                "identity_verified": False,
+gateway/yanzhi_gateway\adapters\sina_adapter.py:239:            identity_verified=False,  # the Sina table carries no security code
+
+apply patch
+patch: completed
+D:\workplace\金融助手插件\reviews\round5-packaging.md
+diff --git a/reviews/round5-packaging.md b/reviews/round5-packaging.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b80dc85e0d038e67a6eeae9d7fc48093db13a94
+--- /dev/null
++++ b/reviews/round5-packaging.md
+@@ -0,0 +1,15 @@
++# 研值 YanZhi 第五轮打包复核
++
++## 1. 还有 P0 吗
++
++**打包范围内未发现 P0。** 离线运行一次 `pytest`，50 项通过。离线锁文件检查通过，宿主安装与 MCP 握手仍待实测。 [第四轮打包复核](round4-packaging.md)
++
++## 2. 第四轮问题是否已修
++
++- **缓存 schema v2｜已修。** 网关在适配器指纹中使用 `v2`，读取和写入采用同一版本化缓存键。 [缓存版本](../gateway/yanzhi_gateway/server.py#L30) · [缓存键](../gateway/yanzhi_gateway/server.py#L56)
++- **Sina 未验证身份的财报不计双源证据｜已修。** 多源跳过这种回包的比对，可验证源均无结果时才带身份告警降级返回。显式选择 `sina` 时仍可返回并缓存该财报，身份标记在 `provenance.fields`，未设置 `degraded`。 [身份标记](../gateway/yanzhi_gateway/adapters/sina_adapter.py#L234) · [多源财报](../gateway/yanzhi_gateway/adapters/multi.py#L121) · [单源配置](../gateway/yanzhi_gateway/registry.py#L22) · [缓存写入](../gateway/yanzhi_gateway/server.py#L100)
++- **Bearer 和 JSON 凭据脱敏｜部分已修。** 第四轮的常见格式用例通过。合成用例中，含 `+` 的 Bearer 凭据和含转义引号的 JSON 字符串仍会留下凭据后缀。 [脱敏代码](../gateway/yanzhi_gateway/utils.py#L114) · [回归用例](../gateway/tests/test_round1_fixes.py#L141)
++- **报告 `complete` 状态｜已修。** HTML、CLI、MCP 使用同一报告状态。离线验证空财报和降级财报均为 `partial`，HTML 均显示「本次运行是否完整：否」。 [状态判定](../gateway/yanzhi_gateway/report.py#L256) · [HTML](../gateway/yanzhi_gateway/report.py#L399) · [CLI](../gateway/yanzhi_gateway/report.py#L735) · [MCP](../gateway/yanzhi_gateway/server.py#L218)
++- **`--locked`｜已修。** 双宿主 MCP 配置、README 启动示例、报告命令和 skill 回退均已带 `--locked`。构建后端 `hatchling` 设有版本区间，具体版本仍可在区间内变化。 [Codex](../.codex-plugin/mcp.json#L7) · [Claude](../.mcp.json#L7) · [README](../README.md#L86) · [命令](../commands/report.md#L21) · [Skill](../skills/stock-snapshot/SKILL.md#L94) · [构建配置](../gateway/pyproject.toml#L20)
++- **空模块判定｜已修。** 行情缺价格、公司资料缺名称和行业、财报无非空指标均判为 `empty`。有其他可用模块时报告为 `partial`，所有模块均不可用时为 `failed`。 [模块与报告判定](../gateway/yanzhi_gateway/report.py#L238)
++- **旧缓存不可复用｜已修。** 同一 SQLite 文件中，未过期 `v1` 条目读不到，上游失败时也不会回退到过期 `v1` 条目。两条路径均已用合成旧条目验证。 [网关读缓存](../gateway/yanzhi_gateway/server.py#L70) · [SQLite 精确键查询](../gateway/yanzhi_gateway/cache.py#L40)
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$report = Get-Content -LiteralPath '"'reviews/round5-packaging.md' -Encoding utf8; "'$heads = @($report | Where-Object { $_ -match '"'"'^## '"' }); "'$items = @($report | Where-Object { $_ -match '"'"'^- '"\\*\\*' }); if ("'$heads.Count -ne 2 -or $items.Count -ne 7 -or $report -notmatch '"'50 项通过') { throw 'Review verification failed' }; 'reviews/round5-packaging.md: 2 sections, 7 findings, test result present'" in D:\workplace\金融助手插件
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command "rg -n -A 16 'def report_state' gateway/yanzhi_gateway/report.py" in D:\workplace\金融助手插件
+ succeeded in 96ms:
+256:def report_state(snapshot: dict[str, Any]) -> str:
+257-    states = [
+258-        section_state(name, snapshot.get(name, {}))
+259-        for name in ("quote", "profile", "financials")
+260-    ]
+261-    if all(state == "ok" for state in states):
+262-        degraded = any(
+263-            (snapshot.get(name, {}).get("provenance") or {}).get("degraded")
+264-            or (snapshot.get(name, {}).get("provenance") or {}).get("cache_state") == "stale"
+265-            for name in ("quote", "profile", "financials")
+266-        )
+267-        return "partial" if degraded else "complete"
+268-    if all(state != "ok" for state in states):
+269-        return "failed"
+270-    return "partial"
+271-
+272-
+
+ exited 1 in 185ms:
+Review verification failed
+At line:2 char:279
++ ... port -notmatch '50 项通过') { throw 'Review verification failed' }; 'rev ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Review verification failed:String) [], RuntimeException
+    + FullyQualifiedErrorId : Review verification failed
+ 
+
+exec
+"C:\\Users\\huang\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -NoProfile -Command '$report = Get-Content -LiteralPath '"'reviews/round5-packaging.md' -Encoding utf8; "'$heads = @($report | Where-Object { $_ -match '"'"'^## '"' }); "'$items = @($report | Where-Object { $_ -match '"'"'^- '"\\*\\*' }); if ("'$heads.Count -ne 2 -or $items.Count -ne 7 -or ($report -join [Environment]::NewLine) -notmatch '"'50 项通过') { throw 'Review verification failed' }; 'reviews/round5-packaging.md: 2 sections, 7 findings, test result present'" in D:\workplace\金融助手插件
+ succeeded in 127ms:
+reviews/round5-packaging.md: 2 sections, 7 findings, test result present
+
+codex
+1. **打包范围内未发现 P0。** 离线 pytest 50 项通过，锁文件检查通过。宿主安装和 MCP 握手未实测。
+2. **六项已修。** 缓存 schema v2、Sina 未验证财报不计双源证据、报告 `complete` 状态、`--locked`、空模块判定、旧缓存隔离。显式单用 Sina 时，未验证财报仍可返回并缓存。
+   **脱敏部分已修。** 常见格式通过，含 `+` 的 Bearer 凭据和含转义引号的 JSON 凭据仍会泄露后缀。
+
+[round5-packaging.md](/D:/workplace/金融助手插件/reviews/round5-packaging.md)
+tokens used
+69,439
+1. **打包范围内未发现 P0。** 离线 pytest 50 项通过，锁文件检查通过。宿主安装和 MCP 握手未实测。
+2. **六项已修。** 缓存 schema v2、Sina 未验证财报不计双源证据、报告 `complete` 状态、`--locked`、空模块判定、旧缓存隔离。显式单用 Sina 时，未验证财报仍可返回并缓存。
+   **脱敏部分已修。** 常见格式通过，含 `+` 的 Bearer 凭据和含转义引号的 JSON 凭据仍会泄露后缀。
+
+[round5-packaging.md](/D:/workplace/金融助手插件/reviews/round5-packaging.md)

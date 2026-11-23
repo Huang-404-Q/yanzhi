@@ -1,0 +1,6 @@
+- **P1｜东财请求参数被当作回包身份证据。** 冷缓存请求 `600519.SH`，东财原始 JSON 返回 `data.code=000858` 及该股至少 3 根有效 K 线，新浪失败。本机 AkShare 1.20.65 用请求代码填充 `股票代码`，适配器据此通过校验，`get_risk` 把 `000858` 的指标归给 `600519`，且 `history_identity_verified=true`。见 `stock_hist_em.py:989–1007`、`history_adapter.py:57–75,95–100`、`server.py:601–609`。
+- **P1｜新浪单源被描述成有数值佐证。** 冷缓存下让东财失败、新浪返回至少 3 条有效日线，交叉校验为 `unavailable`，`history_identity_verified=false`。适配器仍标 `numeric_overlap`，Skill 还要求输出「身份由数值一致性佐证」。见 `history_adapter.py:38–75`、`skills/risk-scan/SKILL.md:16–17`。
+- **P1｜缺收盘价会把 21 日收益报成 20 日收益。** 以 `days=250` 请求，东财回包的最近 22 个交易日中，第 1 日收盘 100，第 3 日缺收盘，其余均为 200。过滤后下标回溯到第 1 日，返回 `+100%`，真正的 20 日起点是第 2 日，收益为 `0%`。同一缺口两侧的价格也被用于计算单日收益。见 `commands/risk.md:11`、`history_adapter.py:100–113`、`server.py:582–598`。
+- **P1｜公开的最大回撤公式使用了窗口终点才出现的峰值。** 收盘依次为 `100、110、120`，按工具与模板公布的「期间最高」取全窗峰值 120，算得 `−16.6667%`，工具按逐日截至当日的峰值算得 `0%`。见 `skills/risk-scan/SKILL.md:39`、`server.py:591–595,616`。
+- **P1｜250 日重叠区间漏查仍返回 `ok`。** 双源各回同一组 250 个交易日，最近 60 日一致，第 100 日收盘分别为 50 和 100。适配器只遍历东财末 60 行，`get_risk` 仍向报告传递 `ok`，而第 100 日收盘参与风险计算。见 `history_adapter.py:164–195`、`server.py:582–609`、`skills/risk-scan/SKILL.md:17`。
+- **P1｜缺少身份字段的旧缓存被风险结果标为已核验。** 命中同证券 `d250` 历史缓存，保留来源、日期及至少 3 条有效日线，令 `fields={}`。`get_history` 标记降级并提示身份无法核验，`get_risk` 却返回 `history_identity_verified=true`。见 `server.py:130–135,198–226,601–605`。
