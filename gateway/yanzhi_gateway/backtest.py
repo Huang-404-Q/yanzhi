@@ -12,6 +12,7 @@ No look-ahead: a position taken at close i only earns returns after close i.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 STRATEGIES = ("buy_hold", "ma_cross")
@@ -38,10 +39,20 @@ def run_backtest(
 ) -> dict[str, Any]:
     if strategy not in STRATEGIES:
         raise ValueError(f"unsupported strategy: {strategy}")
+    if not math.isfinite(fee_bps) or fee_bps < 0:
+        raise ValueError("fee_bps must be a finite non-negative number")
     # Missing/zero closes are trading halts, not "no move". Compressing them
     # would turn a two-day gap into one day's return and mis-date every later
     # execution, so refuse the window instead of silently dropping rows.
-    invalid = [str(row.get("date")) for row in rows if row.get("close") is None or row.get("close") <= 0]
+    invalid = []
+    for row in rows:
+        try:
+            value = float(row.get("close"))
+        except (TypeError, ValueError):
+            invalid.append(str(row.get("date")))
+            continue
+        if not math.isfinite(value) or value <= 0:
+            invalid.append(str(row.get("date")))
     if invalid:
         sample = "、".join(invalid[:5]) + ("…" if len(invalid) > 5 else "")
         raise ValueError(f"窗口内存在缺失/无效收盘价（{sample}），无法按交易日回测")
@@ -124,10 +135,14 @@ def run_backtest(
             equity *= 1 - fee
         held = 1
         entry_date, entry_price = dates[0], closes[0]
-    equity_curve = [equity]
+    equity_curve = [1.0]
+    if strategy == "buy_hold":
+        # Record the post-entry mark so the entry fee appears as a drawdown even
+        # if the next bar rallies above the starting capital.
+        equity_curve.append(equity)
+    prev_mark = 1.0
 
     for i in range(1, n):
-        before = equity
         # The close-to-close move belongs to the position held BEFORE today's
         # trade; today's trade happens at today's close and earns nothing yet.
         equity *= 1 + held * (closes[i] / closes[i - 1] - 1)
@@ -142,7 +157,11 @@ def run_backtest(
                 close_trade(dates[i], closes[i], open_trade=False)
                 entry_date = entry_price = None
             held = target
-        daily_returns.append(equity / before - 1)
+        # The first sample is measured from initial capital, so an entry fee
+        # paid at the first close is part of the return series (and Sharpe),
+        # not hidden by taking the post-fee equity as the starting mark.
+        daily_returns.append(equity / prev_mark - 1)
+        prev_mark = equity
         equity_curve.append(equity)
 
     if held == 1 and entry_date is not None and entry_price:
@@ -150,7 +169,15 @@ def run_backtest(
 
     total = equity_curve[-1] - 1
     growth_days = max(1, n - 1)
-    cagr = (equity_curve[-1]) ** (252 / growth_days) - 1 if equity_curve[-1] > 0 else -1
+    cagr: float | None
+    if equity_curve[-1] > 0:
+        try:
+            cagr = (equity_curve[-1]) ** (252 / growth_days) - 1
+        except OverflowError:
+            # Extremely short windows with extreme moves can overflow annualising.
+            cagr = None
+    else:
+        cagr = -1
     # Start the peak at the initial capital, so an entry fee is a real drawdown
     # rather than being hidden by taking the post-fee equity as the high-water mark.
     peak, max_dd = 1.0, 0.0
@@ -180,7 +207,7 @@ def run_backtest(
         "window": {"start": dates[0], "end": dates[-1], "observations": n},
         "metrics": {
             "total_return_pct": round(total * 100, 4),
-            "cagr_pct": round(cagr * 100, 4),
+            "cagr_pct": round(cagr * 100, 4) if cagr is not None else None,
             "max_drawdown_pct": round(max_dd * 100, 4),
             "sharpe": round(sharpe, 4) if sharpe is not None else None,
             "exposure_pct": round(exposure * 100, 4),

@@ -1,0 +1,3 @@
+﻿- P1｜`buy_hold` 夏普漏计首笔建仓费。输入为按交易日升序的收盘价 `[100, 101, 101, 101, 101]`，`strategy="buy_hold"`，`fee_bps=200`。
+- 期望用初始资金 1 计算四段净收益 `[-1.02%, 0, 0, 0]`，夏普为 `-9.1652`。实际以扣费后净值作为首段分母，四段收益为 `[+1%, 0, 0, 0]`，夏普为 `+9.1652`，同期总净收益为 `-1.02%`。
+- 位置：`gateway/yanzhi_gateway/backtest.py:122–145`（首笔扣费及收益采样）、`gateway/yanzhi_gateway/backtest.py:160–172`（夏普）、`gateway/yanzhi_gateway/server.py:778`（公示公式）。

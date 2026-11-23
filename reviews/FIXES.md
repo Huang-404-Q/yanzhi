@@ -163,6 +163,33 @@
 | 仅 1 个同日收盘可比仍报 ok | 新增 `one_sided_close`；单侧缺收盘降为 partial，且不构成身份验证 |
 | 回测清单条目丢失参数与历史来源 | 派生条目记录 strategy/fast/slow/days/fee_bps/history_source，`data_digest` 可区分参数 |
 
+## strategy-backtest 第三轮（4 份有效报告）
+
+| 问题 | 做法 |
+|---|---|
+| 盘中未收盘的当日日线被当收盘成交 | 历史适配器在 15:05 前剔除当天行；补盘中/收盘后两路测试 |
+| 主源漏掉第二源有数据的交易日仍算 ok | `_compare_history` 新增 `primary_missing`；状态降 partial、身份不成立，回测直接拒绝并列出缺口日期 |
+| 过期缓存里的另一只股票被当成本股已验证数据 | stale 候选同样执行 `_payload_matches` 证券校验；补错码缓存回归测试 |
+| 双源实时冲突被过期缓存掩盖 | stale 回包保留 `live_cross_check` / `live_source` / `live_error`，并纳入 `evidence_hash` |
+| 夏普漏计入场手续费，出现“总收益负、夏普正” | 首个日收益样本从初始资金 1 起算；补 −1.02% / 夏普 −9.17 测试 |
+| `days>500` 被静默截成 500 | 明确报错，不再截短 |
+| 历史实得样本少于请求却不提示 | 回包新增 `requested_days` / `history_shortfall_days` 与降级原因，清单记录实际 observations |
+
+## strategy-backtest 第三轮补充（5–8 号报告）
+
+| 问题 | 做法 |
+|---|---|
+| 演示回测可按真实模板输出 | skill 模板首行加入「演示数据」占位；command 明确 `data.demo=true` 时必写 |
+| 两源共缺交易日被说成「次日成交」 | 全部文案改为「下一根可用日线（通常次日，源站漏行会顺延）」，并披露两源共缺无法从回包发现 |
+| MCP 把参数错误当成功返回 | 工具注册层把 `{"error": ...}` 转为 `CallToolResult(isError=true, structuredContent=...)`；原始函数保留给内部调用与测试 |
+| 失败回测不在归档里 | `_error` 同时记录带原始参数的失败调用；补归档测试 |
+| 身份核对状态改变 `data_digest` | `demo` / `history_identity_verified` 不参与派生内容哈希，只进 `evidence_digest` |
+| 非有限手续费写出 NaN | 网关与引擎都校验 `math.isfinite`，引擎拒绝 NaN 收盘价 |
+| 盘中缓存跨过收盘仍命中 | 15:05 后若历史缓存写于当日收盘前则按未命中处理，强制刷新一次 |
+| 主源缺最新收盘日 | `primary_missing` 不再限制在主源末日内，第二源更新的已完成日也会触发 |
+| 盘中先截尾再删当日导致少一天 | 先删未收盘当日，再取最后 N 根 |
+| 极端收益年化溢出抛异常 | CAGR 溢出返回 `null`，不抛未捕获异常 |
+
 ## 发布前工程项
 
 | 项目 | 结果 |

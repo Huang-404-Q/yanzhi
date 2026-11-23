@@ -8,21 +8,53 @@ and what the run could verify.
 from __future__ import annotations
 
 import hashlib
+import json
+import math
 import os
+from datetime import datetime
+from functools import wraps
 from typing import Any, Callable
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import CallToolResult, TextContent
 
 from .adapters.announcement_adapter import AnnouncementAdapter
 from .adapters.base import AdapterError, AdapterResult
 from .adapters.history_adapter import HistoryAdapter
 from .backtest import run_backtest as compute_backtest
 from .cache import SqliteCache
-from .provenance import Provenance, RunManifest, make_envelope, now_cst
+from .provenance import CST, Provenance, RunManifest, make_envelope, now_cst
 from .registry import get_adapter
 from .utils import SymbolError, resolve_symbol, sanitize_error
 
 mcp = MCPServer("yanzhi-data")
+
+
+def _mcp_tool(fn):
+    """Register an MCP tool that reports structured errors as tool errors.
+
+    Returning {"error": ...} normally would be a successful tool result on the
+    wire (isError=false); clients would treat bad parameters as data. The
+    original function stays the module-level name so internal callers and tests
+    still get the dict.
+    """
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        result = fn(*args, **kwargs)
+        if isinstance(result, dict) and result.get("error"):
+            return CallToolResult(
+                content=[
+                    TextContent(
+                        type="text", text=json.dumps(result, ensure_ascii=False)
+                    )
+                ],
+                structuredContent=result,
+                isError=True,
+            )
+        return result
+
+    mcp.tool()(wrapper)
+    return fn
 
 _cache = SqliteCache()
 _manifests: dict[str, RunManifest] = {}
@@ -99,7 +131,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v7"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v8"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
@@ -120,6 +152,26 @@ def _security_id(value: Any) -> str | None:
         return resolve_symbol(str(value or "")).canonical
     except SymbolError:
         return None
+
+
+def _history_cache_crossed_close(
+    payload: dict[str, Any], now: datetime | None = None
+) -> bool:
+    """True when a history cache was written before a close that has since passed.
+
+    A 14:50 fetch legitimately ends at yesterday; after 15:05 the same payload is
+    no longer the latest close, even though its TTL has not expired.
+    """
+    current = now or datetime.now(CST)
+    if current.weekday() >= 5 or (current.hour, current.minute) < (15, 5):
+        return False
+    fetched = str(payload.get("fetched_at") or "")
+    try:
+        fetched_at = datetime.fromisoformat(fetched).astimezone(CST)
+    except ValueError:
+        return False
+    today_close = current.replace(hour=15, minute=5, second=0, microsecond=0)
+    return fetched_at < today_close
 
 
 def _payload_matches(payload: dict[str, Any], code: str) -> bool:
@@ -158,7 +210,10 @@ def _serve(
     stale_age = 0.0
 
     cached = _cache.get(key)
-    if cached is not None and not _payload_matches(cached, sec.code):
+    if cached is not None and (
+        not _payload_matches(cached, sec.code)
+        or (kind == "history" and _history_cache_crossed_close(cached))
+    ):
         cached = None
     if cached is not None:
         payload = cached
@@ -180,6 +235,7 @@ def _serve(
                     f"实时源失败（{sanitize_error(exc)}）；返回 {int(age)} 秒前的缓存，"
                     "数字已过期，请勿当作实时行情。"
                 ),
+                "live_error": sanitize_error(exc),
             }
         else:
             identity_note = "" if result.identity_verified else "数据源回包无法验证证券身份，仅作参考。"
@@ -191,6 +247,7 @@ def _serve(
             stale = _cache.get_stale(key) if not result.identity_verified else None
             prefer_stale = (
                 stale is not None
+                and _payload_matches(stale[0], sec.code)
                 and stale[1] <= STALE_MAX[kind]
                 and (stale[0].get("fields") or {}).get("identity_verified", False)
             )
@@ -200,7 +257,14 @@ def _serve(
                 payload = {
                     **payload,
                     "degraded": True,
-                    "degraded_reason": "已验证来源失败，使用过期缓存；未采用身份未验证的新数据。",
+                    "degraded_reason": (
+                        "实时源本轮未能验证身份，使用过期缓存；"
+                        "当次实时比对结果保留在 live_cross_check，未用于数据。"
+                    ),
+                    # Keep this attempt's live evidence even though its data was
+                    # not adopted: evidence_digest must not hide a live conflict.
+                    "live_cross_check": result.cross_check or {},
+                    "live_source": result.source,
                 }
             else:
                 payload = {
@@ -254,6 +318,9 @@ def _serve(
         degraded=adapter_degraded or bool(payload.get("degraded")),
         degraded_reason=adapter_reason or payload.get("degraded_reason", ""),
         cross_check=payload.get("cross_check") or {},
+        live_cross_check=payload.get("live_cross_check") or {},
+        live_source=payload.get("live_source", ""),
+        live_error=payload.get("live_error", ""),
     )
     envelope = make_envelope(payload["data"], prov)
     recorded_args = {"symbol": sec.canonical, **args}
@@ -267,8 +334,19 @@ def _error(
 ) -> dict[str, Any]:
     code = "SYMBOL_ERROR" if isinstance(exc, SymbolError) else "SOURCE_ERROR"
     recorded_symbol = _security_id(symbol) or symbol
-    _manifest_for(run_id).record_error(
-        tool, {"symbol": recorded_symbol, **args}, code
+    recorded_args = {"symbol": recorded_symbol, **args}
+    _manifest_for(run_id).record_error(tool, recorded_args, code)
+    # Failed calls are part of the run too: keep the original arguments and the
+    # error so an archive can explain a run that produced no numbers.
+    _record_payload(
+        run_id,
+        tool,
+        recorded_args,
+        {
+            "error": sanitize_error(exc),
+            "error_code": code,
+            "symbol": recorded_symbol,
+        },
     )
     return {
         "error": sanitize_error(exc),
@@ -278,7 +356,7 @@ def _error(
     }
 
 
-@mcp.tool()
+@_mcp_tool
 def get_quote(symbol: str, run_id: str = "") -> dict[str, Any]:
     """A股最新行情（价格、涨跌幅、成交额、换手率、PE/PB、市值）。
 
@@ -299,7 +377,7 @@ def get_quote(symbol: str, run_id: str = "") -> dict[str, Any]:
         return _error("get_quote", symbol, {}, exc, run_id=run_id)
 
 
-@mcp.tool()
+@_mcp_tool
 def get_profile(symbol: str, run_id: str = "") -> dict[str, Any]:
     """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
     try:
@@ -316,7 +394,7 @@ def get_profile(symbol: str, run_id: str = "") -> dict[str, Any]:
         return _error("get_profile", symbol, {}, exc, run_id=run_id)
 
 
-@mcp.tool()
+@_mcp_tool
 def get_financials(symbol: str, periods: int = 4, run_id: str = "") -> dict[str, Any]:
     """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
     try:
@@ -335,7 +413,7 @@ def get_financials(symbol: str, periods: int = 4, run_id: str = "") -> dict[str,
         return _error("get_financials", symbol, {"periods": periods}, exc, run_id=run_id)
 
 
-@mcp.tool()
+@_mcp_tool
 def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any]:
     """A股日线历史（东财为主、新浪兜底，重叠区间交叉校验）。成交量单位为股。"""
     try:
@@ -354,7 +432,7 @@ def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any
         return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
 
 
-@mcp.tool()
+@_mcp_tool
 def get_announcements(symbol: str, days: int = 90, run_id: str = "") -> dict[str, Any]:
     """A股公司公告（巨潮资讯，回包带证券代码校验）。"""
     try:
@@ -383,6 +461,7 @@ def _derived_envelope(
     formulas: dict[str, str],
     run_id: str,
     args: dict[str, Any] | None = None,
+    hash_exclude: tuple[str, ...] = (),
     identity_verified: bool = False,
     degraded: bool = False,
     degraded_reason: str = "",
@@ -409,13 +488,13 @@ def _derived_envelope(
         },
     )
     recorded_args = {"symbol": resolve_symbol(symbol).canonical, **(args or {})}
-    envelope = make_envelope(data, prov)
+    envelope = make_envelope(data, prov, hash_exclude=hash_exclude)
     _manifest_for(run_id).record(tool, recorded_args, envelope)
     _record_payload(run_id, tool, recorded_args, envelope)
     return envelope
 
 
-@mcp.tool()
+@_mcp_tool
 def get_valuation(symbol: str, run_id: str = "") -> dict[str, Any]:
     """静态估值推导：静态 PE、PB 与盈利收益率，公式与输入全部公开。"""
     try:
@@ -609,7 +688,7 @@ def get_valuation(symbol: str, run_id: str = "") -> dict[str, Any]:
     return envelope
 
 
-@mcp.tool()
+@_mcp_tool
 def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
     """价格风险推导：年化波动率、最大回撤、区间收益与平均换手率。"""
     try:
@@ -701,7 +780,7 @@ def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
     )
 
 
-@mcp.tool()
+@_mcp_tool
 def run_backtest(
     symbol: str,
     strategy: str = "ma_cross",
@@ -719,11 +798,13 @@ def run_backtest(
         fast = int(fast)
         slow = int(slow)
         fee_bps = float(fee_bps)
-        if fee_bps < 0 or fee_bps > 200:
-            raise ValueError("fee_bps 应在 0–200 之间")
+        if not math.isfinite(fee_bps) or fee_bps < 0 or fee_bps > 200:
+            raise ValueError("fee_bps 应在 0–200 之间且必须是有限数")
         days = int(days)
         if days < 5:
             raise ValueError("days 至少为 5（回测窗口过短）")
+        if days > 500:
+            raise ValueError("days 上限为 500；更长窗口请分段或降低 days，不会静默截短")
         if strategy == "ma_cross":
             if slow + 2 > 500:
                 raise ValueError("ma_cross 的 slow 过大，超出 500 日窗口")
@@ -732,13 +813,26 @@ def run_backtest(
                     f"回测窗口过短：ma_cross 需要 days > slow + 1，"
                     f"当前 days={days}、slow={slow}；不会自动扩大你给的窗口"
                 )
-        n = min(days, 500)
+        n = days
         history = get_history(sec.canonical, n, run_id=run_id)
     except (SymbolError, ValueError) as exc:
-        return _error("run_backtest", symbol, {"strategy": strategy}, exc, run_id=run_id)
+        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=run_id)
     if "error" in history:
         return _error(
-            "run_backtest", symbol, {"strategy": strategy}, AdapterError(history["error"]), run_id=run_id
+            "run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, AdapterError(history["error"]), run_id=run_id
+        )
+    missing_days = history["data"].get("primary_missing_days") or []
+    if missing_days:
+        sample = "、".join(map(str, missing_days[:5])) + ("…" if len(missing_days) > 5 else "")
+        return _error(
+            "run_backtest",
+            symbol,
+            {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps},
+            ValueError(
+                f"主源历史缺少 {len(missing_days)} 个交易日（{sample}），"
+                "无法按交易日回测；不会把缺口压成一日收益"
+            ),
+            run_id=run_id,
         )
 
     try:
@@ -750,17 +844,25 @@ def run_backtest(
             fee_bps=fee_bps,
         )
     except ValueError as exc:
-        return _error("run_backtest", symbol, {"strategy": strategy}, exc, run_id=run_id)
+        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=run_id)
 
     hprov = history["provenance"]
     is_demo = hprov.get("source") == "fixture"
     identity_ok = bool((hprov.get("fields") or {}).get("identity_verified", False)) and not is_demo
+    observed = len(history["data"].get("days") or [])
+    shortfall = max(0, n - observed)
     result["symbol"] = sec.code
     result["history_identity_verified"] = identity_ok
     result["demo"] = is_demo
+    result["requested_days"] = n
+    result["history_shortfall_days"] = shortfall
     reasons = []
     if is_demo:
         reasons.append("演示数据（fixture），非真实行情；仅用于流程演示")
+    if shortfall:
+        reasons.append(
+            f"历史只返回 {observed}/{n} 个交易日，按实际样本回测（不足部分未补造）"
+        )
     if hprov.get("degraded"):
         reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))
     if not identity_ok and not is_demo:
@@ -773,10 +875,10 @@ def run_backtest(
         as_of=hprov["as_of"],
         formulas={
             "total_return_pct": "(策略净值末值 − 1) × 100",
-            "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1",
+            "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1；极端收益导致溢出时为空",
             "max_drawdown_pct": "min(净值 / 从初始净值 1 起算的滚动峰值 − 1) × 100；入场手续费计入回撤",
             "sharpe": "日收益均值 / 日收益标准差 × √252，无风险利率按 0；不足 2 段或标准差为 0 时为空",
-            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 收盘信号、次日收盘成交；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
+            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 收盘信号、下一根可用日线收盘成交（通常次日，源站漏行会顺延）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
             "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；ret_pct 为毛收益，open_position 为未平仓估值且未扣卖出费",
         },
         run_id=run_id,
@@ -785,9 +887,11 @@ def run_backtest(
             "fast": fast,
             "slow": slow,
             "days": n,
+            "observations": observed,
             "fee_bps": fee_bps,
             "history_source": hprov.get("source"),
         },
+        hash_exclude=("history_identity_verified", "demo"),
         identity_verified=identity_ok,
         degraded=bool(reasons) or hprov.get("cache_state") == "stale",
         degraded_reason="；".join(reasons),
@@ -797,7 +901,7 @@ def run_backtest(
     )
 
 
-@mcp.tool()
+@_mcp_tool
 def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
     """生成自包含 HTML 研报，返回文件路径、状态与两个摘要。
 
@@ -835,7 +939,7 @@ def generate_report(symbol: str, out_dir: str = "") -> dict[str, Any]:
     }
 
 
-@mcp.tool()
+@_mcp_tool
 def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, Any]:
     """本次运行的调用清单与摘要。
 
@@ -878,7 +982,7 @@ def get_run_manifest(expected_run_id: str = "", symbol: str = "") -> dict[str, A
     return data
 
 
-@mcp.tool()
+@_mcp_tool
 def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
     """导出一次运行的全部工具返回与证据为 JSON，供事后审计/复算。
 
@@ -913,7 +1017,7 @@ def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
     }
 
 
-@mcp.tool()
+@_mcp_tool
 def reset_run_manifest() -> dict[str, Any]:
     """开始一次新的运行：生成独立清单与 run_id；后续工具调用请把它传回 run_id。"""
     manifest = _start_run()

@@ -63,6 +63,7 @@ class HistoryAdapter(DataAdapter):
             and not cross_check.get("conflicts")
             and int(cross_check.get("price_checked") or 0) >= 1
             and int(cross_check.get("one_sided_close") or 0) == 0
+            and not cross_check.get("primary_missing")
         )
         if not identity_verified:
             degraded = True
@@ -80,7 +81,8 @@ class HistoryAdapter(DataAdapter):
                 "symbol": sec.code,
                 "days": primary,
                 "missing_close_days": missing_close,
-                "return_basis": "最近 N 个有收盘价的交易日；缺收盘日已剔除，跨缺口收益不计入波动率",
+                "primary_missing_days": cross_check.get("primary_missing") or [],
+                "return_basis": "最近 N 个已收盘交易日；盘中未收盘的当日行已剔除，缺收盘日保留标记而不插值",
             },
             source=source,
             endpoint=endpoint,
@@ -139,7 +141,7 @@ class HistoryAdapter(DataAdapter):
                     "turnover": to_number(row.get("换手率")),
                 }
             )
-        return _clean_rows(rows)
+        return _drop_partial_today(_clean_rows(rows))[-days:]
 
     def _sina(self, sec, days: int) -> list[dict]:
         try:
@@ -166,7 +168,7 @@ class HistoryAdapter(DataAdapter):
                     "turnover": _turnover(row.get("turnover")),
                 }
             )
-        return _clean_rows(rows)
+        return _drop_partial_today(_clean_rows(rows))[-days:]
 
     def get_quote(self, symbol: str) -> AdapterResult:
         raise AdapterError("history adapter only supports daily history")
@@ -184,6 +186,21 @@ def _turnover(value):
         return None
     # Sina reports turnover as a fraction of float shares, including values > 1.
     return round(number * 100, 4)
+
+
+def _drop_partial_today(rows: list[dict], now: datetime | None = None) -> list[dict]:
+    """Drop today's bar while the session is still open.
+
+    Intraday history endpoints can return today's unfinished bar; treating its
+    current price as a close would let the backtest "execute" at a close that
+    has not happened yet.
+    """
+    current = now or datetime.now(CST)
+    if (current.hour, current.minute) < (15, 5) and rows:
+        today = current.date().isoformat()
+        if rows[-1].get("date") == today:
+            return rows[:-1]
+    return rows
 
 
 def _clean_rows(rows: list[dict]) -> list[dict]:
@@ -239,15 +256,25 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
                         "tolerance_pct": round(tol * 100, 2),
                     }
                 )
+    # A date the second source has inside the primary's range but the primary
+    # omits means the primary series has a hole; backtest windows must not
+    # silently compress it into one interval.
+    em_dates = {row["date"] for row in em}
+    first = em[0]["date"]
+    # No upper bound: a second source with a newer completed close means the
+    # primary is missing the latest day, which would end the backtest early.
+    primary_missing = sorted(d for d in by_date if d >= first and d not in em_dates)
     reason_parts = []
     if conflicts:
         status = "conflict"
     elif price_checked:
-        status = "partial" if (missing or one_sided_close) else "ok"
+        status = "partial" if (missing or one_sided_close or primary_missing) else "ok"
         if missing:
             reason_parts.append(f"{len(missing)} 个主源日期在第二源缺失")
         if one_sided_close:
             reason_parts.append(f"{one_sided_close} 个重叠日只有一侧有收盘价")
+        if primary_missing:
+            reason_parts.append(f"主源缺少 {len(primary_missing)} 个第二源有数据的交易日")
         reason_parts.append(f"核对 {price_checked} 个同日收盘价")
     elif checked:
         # Volumes/amounts may match while every close is absent on one side;
@@ -264,6 +291,7 @@ def _compare_history(em: list[dict], sina: list[dict]) -> dict:
         "price_checked": price_checked,
         "flow_checked": flow_checked,
         "one_sided_close": one_sided_close,
+        "primary_missing": primary_missing,
         "conflicts": conflicts,
         "missing": missing,
     }

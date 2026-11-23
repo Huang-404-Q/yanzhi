@@ -517,6 +517,24 @@ def test_backtest_tool_uses_fixture_history(monkeypatch, tmp_path):
     assert history["provenance"]["fields"]["identity_verified"] is False
 
 
+def test_failed_backtest_is_archived_with_its_arguments(monkeypatch, tmp_path):
+    import json
+
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    run_id = srv.reset_run_manifest()["run_id"]
+    result = srv.run_backtest("600519", strategy="buy_hold", days=4, run_id=run_id)
+    assert "error" in result
+    exported = srv.export_run_archive(run_id, str(tmp_path))
+    payload = json.loads(open(exported["path"], encoding="utf-8").read())
+    assert exported["tool_calls"] == 1
+    call = payload["calls"][0]
+    assert call["tool"] == "run_backtest"
+    assert call["args"]["days"] == 4
+    assert call["envelope"]["error_code"] == "SOURCE_ERROR"
+
+
 def test_export_run_archive_writes_calls(monkeypatch, tmp_path):
     import json
 

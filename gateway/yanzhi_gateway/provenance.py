@@ -51,13 +51,27 @@ class Provenance:
     degraded: bool = False
     degraded_reason: str = ""
     cross_check: dict[str, Any] = field(default_factory=dict)
+    # A stale fallback keeps this attempt's live evidence even when its data was
+    # rejected, so evidence_digest can distinguish "sources failed" from
+    # "sources disagreed" without adopting unverified numbers.
+    live_cross_check: dict[str, Any] = field(default_factory=dict)
+    live_source: str = ""
+    live_error: str = ""
 
 
-def make_envelope(data: dict[str, Any], prov: Provenance) -> dict[str, Any]:
-    """Wrap data with its provenance and a stable content hash."""
+def make_envelope(
+    data: dict[str, Any], prov: Provenance, hash_exclude: tuple[str, ...] = ()
+) -> dict[str, Any]:
+    """Wrap data with its provenance and a stable content hash.
+
+    `hash_exclude` is for evidence-only flags carried in the data for the host's
+    convenience (e.g. identity/demo): they belong to evidence_digest, not to the
+    reproducibility digest of the data itself.
+    """
+    hashed = {key: value for key, value in data.items() if key not in hash_exclude}
     content_hash = sha256_json(
         {
-            "data": data,
+            "data": hashed,
             "source": prov.source,
             "symbol": prov.symbol,
             "as_of": prov.as_of,
@@ -82,6 +96,9 @@ def evidence_hash(provenance: dict[str, Any]) -> str:
         "identity_verified": bool(
             (provenance.get("fields") or {}).get("identity_verified", False)
         ),
+        "live_error": provenance.get("live_error") or "",
+        "live_source": provenance.get("live_source") or "",
+        "live_cross_check": provenance.get("live_cross_check") or {},
         "cross_check": {
             "status": cross.get("status"),
             "reason": cross.get("reason"),

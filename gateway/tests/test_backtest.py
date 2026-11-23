@@ -38,6 +38,21 @@ def test_entry_fee_counts_as_drawdown():
     assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-2.0)
 
 
+def test_entry_fee_drawdown_survives_a_rally():
+    # 0.98 after the entry fee, then +10%: peak 1.078 must not erase the -2% dip.
+    result = run_backtest(_rows([100, 110, 110, 110, 110]), strategy="buy_hold", fee_bps=200)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(7.8, abs=1e-4)
+    assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-2.0)
+
+
+def test_entry_fee_is_in_the_sharpe_sample():
+    # First interval: +1% price move minus 2% entry fee = -1.02%; total is also
+    # -1.02%, so Sharpe must be negative, not +9.17.
+    result = run_backtest(_rows([100, 101, 101, 101, 101]), strategy="buy_hold", fee_bps=200)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-1.02, abs=1e-4)
+    assert result["metrics"]["sharpe"] == pytest.approx(-9.1652, abs=1e-3)
+
+
 def test_sell_day_move_belongs_to_the_old_position():
     # Buy at close 12, sell at close 8: the 9→8 move before the sale is held.
     result = run_backtest(
@@ -91,6 +106,28 @@ def test_float_equal_averages_do_not_trigger_a_trade():
     assert result["metrics"]["exposure_pct"] == pytest.approx(0.0)
 
 
+def test_cagr_overflow_is_reported_as_null():
+    result = run_backtest(
+        _rows([0.01, 0.01, 0.01, 0.01, 1000.0]), strategy="buy_hold", fee_bps=0
+    )
+    assert result["metrics"]["cagr_pct"] is None
+    assert result["metrics"]["total_return_pct"] > 0
+
+
+def test_non_finite_fee_is_rejected():
+    with pytest.raises(ValueError, match="finite"):
+        run_backtest(_rows([10, 11, 12]), strategy="buy_hold", fee_bps=float("nan"))
+
+
+def test_registered_mcp_tool_marks_errors_as_errors():
+    from yanzhi_gateway import server as srv
+
+    tool = srv.mcp._tool_manager.get_tool("run_backtest")
+    result = tool.fn(symbol="600519.SH", strategy="buy_hold", days=4)
+    assert result.is_error is True
+    assert "days" in result.content[0].text
+
+
 def test_rejects_bad_input():
     with pytest.raises(ValueError):
         run_backtest(_rows([1, 2, 3]), strategy="ma_cross", fast=3, slow=2)
@@ -111,6 +148,32 @@ def test_gateway_refuses_short_window(monkeypatch, tmp_path):
     assert "error" in result
     assert "窗口过短" in result["error"]
     assert "不会自动扩大" in result["error"]
+
+
+def test_gateway_rejects_days_over_the_cap(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.fixture import FixtureAdapter
+    from yanzhi_gateway.cache import SqliteCache
+
+    monkeypatch.setattr(srv, "_history_adapter", FixtureAdapter())
+    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+    result = srv.run_backtest("600519", strategy="buy_hold", days=501)
+    assert "error" in result
+    assert "上限" in result["error"]
+
+
+def test_short_history_is_reported_not_hidden(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.fixture import FixtureAdapter
+    from yanzhi_gateway.cache import SqliteCache
+
+    monkeypatch.setattr(srv, "_history_adapter", FixtureAdapter())
+    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+    result = srv.run_backtest("600519", strategy="buy_hold", days=20)
+    assert result["data"]["window"]["observations"] == 12
+    assert result["data"]["requested_days"] == 20
+    assert result["data"]["history_shortfall_days"] == 8
+    assert "只返回 12/20" in result["provenance"]["degraded_reason"]
 
 
 def test_fixture_env_routes_history(monkeypatch):
@@ -140,6 +203,216 @@ def test_history_identity_needs_a_close_comparison():
     assert cross["price_checked"] == 0
     assert cross["one_sided_close"] == 2
     assert "收盘价" in cross["reason"]
+
+
+def test_primary_missing_trading_day_is_detected():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": "2026-01-05", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+        {"date": "2026-01-07", "close": 12.0, "volume": 120.0, "amount": 1200.0},
+    ]
+    sina = [
+        {"date": "2026-01-05", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+        {"date": "2026-01-06", "close": 11.0, "volume": 110.0, "amount": 1100.0},
+        {"date": "2026-01-07", "close": 12.0, "volume": 120.0, "amount": 1200.0},
+    ]
+    cross = _compare_history(em, sina)
+    assert cross["status"] == "partial"
+    assert cross["primary_missing"] == ["2026-01-06"]
+    assert "缺少" in cross["reason"]
+
+
+def test_newer_secondary_close_counts_as_primary_missing():
+    from yanzhi_gateway.adapters.history_adapter import _compare_history
+
+    em = [
+        {"date": "2026-01-05", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+        {"date": "2026-01-06", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+    ]
+    sina = [
+        {"date": "2026-01-05", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+        {"date": "2026-01-06", "close": 10.0, "volume": 100.0, "amount": 1000.0},
+        {"date": "2026-01-07", "close": 11.0, "volume": 110.0, "amount": 1100.0},
+    ]
+    cross = _compare_history(em, sina)
+    assert cross["primary_missing"] == ["2026-01-07"]
+    assert cross["status"] == "partial"
+
+
+def test_gateway_refuses_history_with_a_missing_trading_day(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+    from yanzhi_gateway.cache import SqliteCache
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120):
+            return AdapterResult(
+                data={
+                    "symbol": "600519",
+                    "days": [
+                        {"date": f"2026-01-0{i}", "close": 10.0 + i} for i in range(1, 6)
+                    ],
+                    "primary_missing_days": ["2026-01-03"],
+                },
+                source="eastmoney",
+                endpoint="fake",
+                as_of="2026-01-05",
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+    result = srv.run_backtest("600519", strategy="buy_hold", days=5)
+    assert "error" in result
+    assert "缺少" in result["error"]
+
+
+def test_stale_cache_with_another_symbol_is_not_preferred(monkeypatch):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+
+    wrong = {
+        "data": {"symbol": "000001", "days": [{"date": "2026-01-05", "close": 20.0}]},
+        "source": "eastmoney",
+        "endpoint": "fake",
+        "as_of": "2026-01-05",
+        "fields": {"identity_verified": True},
+        "cross_check": {"status": "ok"},
+    }
+
+    class FakeCache:
+        def get(self, key):
+            return wrong
+
+        def get_stale(self, key):
+            return wrong, 3600.0
+
+        def put(self, *args, **kwargs):
+            return None
+
+    monkeypatch.setattr(srv, "_cache", FakeCache())
+
+    def loader():
+        return AdapterResult(
+            data={"symbol": "600519", "days": [{"date": "2026-01-05", "close": 10.0}]},
+            source="sina",
+            endpoint="sina",
+            as_of="2026-01-05",
+            identity_verified=False,
+        )
+
+    result = srv._serve("get_history", "history", "600519.SH", loader, {})
+    assert result["provenance"]["source"] == "sina"
+    assert result["provenance"]["cache_state"] == "miss"
+    assert result["data"]["symbol"] == "600519"
+
+
+def test_live_conflict_is_kept_when_stale_data_is_used(monkeypatch):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+
+    trusted = {
+        "data": {"symbol": "600519", "days": [{"date": "2026-01-05", "close": 10.0}]},
+        "source": "eastmoney",
+        "endpoint": "fake",
+        "as_of": "2026-01-05",
+        "fields": {"identity_verified": True},
+        "cross_check": {"status": "ok"},
+    }
+
+    class FakeCache:
+        def get(self, key):
+            return None
+
+        def get_stale(self, key):
+            return trusted, 3600.0
+
+        def put(self, *args, **kwargs):
+            return None
+
+    monkeypatch.setattr(srv, "_cache", FakeCache())
+
+    def loader():
+        return AdapterResult(
+            data={"symbol": "600519", "days": [{"date": "2026-01-05", "close": 20.0}]},
+            source="eastmoney",
+            endpoint="fake",
+            as_of="2026-01-05",
+            cross_check={"status": "conflict", "conflicts": [{"field": "close@2026-01-05"}]},
+            identity_verified=False,
+        )
+
+    result = srv._serve("get_history", "history", "600519.SH", loader, {})
+    prov = result["provenance"]
+    assert prov["cache_state"] == "stale"
+    assert prov["cross_check"]["status"] == "ok"
+    assert prov["live_cross_check"]["status"] == "conflict"
+    assert prov["live_source"] == "eastmoney"
+
+
+def test_intraday_bar_is_not_treated_as_a_close():
+    from datetime import datetime
+
+    from yanzhi_gateway.adapters.history_adapter import _drop_partial_today
+    from yanzhi_gateway.provenance import CST
+
+    rows = [{"date": "2026-11-19", "close": 10.0}, {"date": "2026-11-23", "close": 8.0}]
+    intraday = datetime(2026, 11, 23, 10, 30, tzinfo=CST)
+    after_close = datetime(2026, 11, 23, 15, 30, tzinfo=CST)
+    assert _drop_partial_today(rows, intraday)[-1]["date"] == "2026-11-19"
+    assert _drop_partial_today(rows, after_close)[-1]["date"] == "2026-11-23"
+    # Drop before taking the last N: six rows with today's partial bar must
+    # still yield five completed sessions.
+    six = [{"date": f"2026-11-{d:02d}", "close": 10.0} for d in (16, 17, 18, 19, 20)]
+    six.append({"date": "2026-11-23", "close": 8.0})
+    # Simulate an intraday fetch on 11-23 with five completed sessions before
+    # it; dropping before the last-5 slice must keep all five.
+    kept = _drop_partial_today(six, intraday)[-5:]
+    assert len(kept) == 5
+    assert kept[-1]["date"] == "2026-11-20"
+
+
+def test_history_cache_written_before_close_is_not_reused_after_it():
+    from datetime import datetime
+
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.provenance import CST
+
+    payload = {"fetched_at": "2026-11-23T14:50:00+08:00"}
+    assert srv._history_cache_crossed_close(
+        payload, datetime(2026, 11, 23, 15, 10, tzinfo=CST)
+    )
+    assert not srv._history_cache_crossed_close(
+        payload, datetime(2026, 11, 23, 14, 55, tzinfo=CST)
+    )
+    assert not srv._history_cache_crossed_close(
+        payload, datetime(2026, 11, 28, 15, 10, tzinfo=CST)  # Saturday
+    )
+
+
+def test_evidence_flags_do_not_change_the_data_hash():
+    from yanzhi_gateway.provenance import Provenance, make_envelope
+
+    prov = Provenance(
+        source="derived",
+        endpoint="formula:daily_backtest",
+        symbol="600519",
+        as_of="2026-11-20",
+        fetched_at="2026-11-23T15:30:00+08:00",
+    )
+    a = make_envelope(
+        {"metrics": {}, "demo": True, "history_identity_verified": True},
+        prov,
+        hash_exclude=("demo", "history_identity_verified"),
+    )
+    b = make_envelope(
+        {"metrics": {}, "demo": False, "history_identity_verified": False},
+        prov,
+        hash_exclude=("demo", "history_identity_verified"),
+    )
+    assert a["provenance"]["content_hash"] == b["provenance"]["content_hash"]
 
 
 def test_history_cache_key_follows_the_history_route(monkeypatch):
