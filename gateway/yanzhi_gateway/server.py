@@ -884,6 +884,11 @@ def run_backtest(
     try:
         if any(isinstance(v, bool) for v in (fast, slow, days, fee_bps)):
             raise ValueError("fast/slow/days/fee_bps 必须是数字，不接受布尔值")
+        if str(symbol).strip().upper() in {"000001", "SH000001"}:
+            raise ValueError(
+                "裸码 000001 有歧义（平安银行 000001.SZ / 上证指数 SH000001）；"
+                "回测只覆盖 A 股股票，请使用 000001.SZ"
+            )
         sec = resolve_symbol(symbol)
         if strategy not in {"buy_hold", "ma_cross"}:
             raise ValueError("strategy 只支持 buy_hold / ma_cross")
@@ -957,6 +962,11 @@ def run_backtest(
     if shortfall:
         reasons.append(
             f"历史只返回 {observed}/{n} 个交易日，按实际样本回测（不足部分未补造）"
+        )
+    if result.get("overflow_metrics"):
+        reasons.append(
+            "以下指标超出浮点可表示范围，已置空："
+            + "、".join(result["overflow_metrics"])
         )
     if hprov.get("degraded"):
         reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))

@@ -241,6 +241,15 @@ def run_backtest(
                 sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
     benchmark = expm1_or_none(_log_ratio(closes[0], closes[-1]))
+    overflow_metrics = [
+        name
+        for name, value in (
+            ("total_return_pct", total),
+            ("cagr_pct", cagr),
+            ("benchmark_buy_hold_pct", benchmark),
+        )
+        if value is None
+    ]
 
     return {
         "strategy": strategy,
@@ -255,6 +264,7 @@ def run_backtest(
             "trades": len(trades),
         },
         "benchmark_buy_hold_pct": pct(benchmark),
+        "overflow_metrics": overflow_metrics,
         "trades_detail": trades[:100],
         "trades_truncated": len(trades) > 100,
         # Kept outside the 100-row cap: truncation must not hide that a position

@@ -209,6 +209,22 @@ def test_large_but_finite_cagr_is_not_null():
     assert result["metrics"]["cagr_pct"] is not None
 
 
+def test_overflowed_total_return_is_flagged():
+    result = run_backtest(
+        _rows([200.0, 10.0] * 250), strategy="ma_cross", fast=1, slow=2, fee_bps=0
+    )
+    assert result["metrics"]["total_return_pct"] is None
+    assert "total_return_pct" in result["overflow_metrics"]
+
+
+def test_ambiguous_bare_code_is_rejected():
+    from yanzhi_gateway import server as srv
+
+    result = srv.run_backtest("000001", strategy="buy_hold", days=5)
+    assert "error" in result
+    assert "歧义" in result["error"]
+
+
 def test_ratio_overflow_round_trip_returns_to_par():
     result = run_backtest(
         _rows([0.01, 0.01, 1e307, 0.01, 0.01]), strategy="buy_hold", fee_bps=0
@@ -655,13 +671,17 @@ def test_one_sided_today_is_dropped_during_settlement():
     em = [{"date": f"2026-11-{d}", "close": 10.0} for d in (16, 17, 18, 19, 20)]
     sina = em + [{"date": "2026-11-23", "close": 10.5}]
     settled = datetime(2026, 11, 23, 15, 31, tzinfo=CST)
-    em2, sina2 = _align_unsettled_today(em, sina, settled)
+    em2, sina2, dropped = _align_unsettled_today(em, sina, settled)
+    assert dropped == "2026-11-23"
     assert all(row["date"] != "2026-11-23" for row in em2 + sina2)
     both = em + [{"date": "2026-11-23", "close": 10.5}]
-    _, sina3 = _align_unsettled_today(both, sina, settled)
+    _, sina3, dropped3 = _align_unsettled_today(both, sina, settled)
+    assert dropped3 == ""
     assert any(row["date"] == "2026-11-23" for row in sina3)
     # Outside the settlement window nothing is dropped here.
-    _, sina4 = _align_unsettled_today(em, sina, datetime(2026, 11, 23, 14, 0, tzinfo=CST))
+    _, sina4, _ = _align_unsettled_today(
+        em, sina, datetime(2026, 11, 23, 14, 0, tzinfo=CST)
+    )
     assert any(row["date"] == "2026-11-23" for row in sina4)
 
 

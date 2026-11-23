@@ -39,7 +39,7 @@ class HistoryAdapter(DataAdapter):
         if not em_rows and not sina_rows:
             raise AdapterError("all history sources failed: " + " | ".join(errors))
 
-        em_rows, sina_rows = _align_unsettled_today(em_rows, sina_rows)
+        em_rows, sina_rows, unsettled_today = _align_unsettled_today(em_rows, sina_rows)
         # Slice only after alignment: dropping today first must not consume the
         # last slot and silently lose the oldest completed session.
         em_rows = (em_rows or [])[-days:]
@@ -73,6 +73,16 @@ class HistoryAdapter(DataAdapter):
             and not cross_check.get("primary_missing")
             and missing_close == 0
         )
+        if unsettled_today:
+            degraded = True
+            reason = "；".join(
+                part
+                for part in (
+                    reason,
+                    f"{unsettled_today} 两源收盘尚未对齐，已暂不纳入回测",
+                )
+                if part
+            )
         if not identity_verified:
             degraded = True
             reason = "；".join(
@@ -90,6 +100,7 @@ class HistoryAdapter(DataAdapter):
                 "days": primary,
                 "missing_close_days": missing_close,
                 "primary_missing_days": cross_check.get("primary_missing") or [],
+                "unsettled_today_dropped": unsettled_today or None,
                 "return_basis": "最近 N 个已收盘交易日；盘中未收盘的当日行已剔除，缺收盘日保留标记而不插值",
             },
             source=source,
@@ -200,24 +211,25 @@ def _turnover(value):
 
 def _align_unsettled_today(
     em: list[dict] | None, sina: list[dict] | None, now: datetime | None = None
-) -> tuple[list[dict] | None, list[dict] | None]:
+) -> tuple[list[dict] | None, list[dict] | None, str]:
     """During 15:30–16:00, drop today from both if only one side has it.
 
     Otherwise a lagging source would be reported as "missing a trading day" or
     would let the other side's intraday print through.
     """
     if not em or not sina:
-        return em, sina
+        return em, sina, ""
     current = now or datetime.now(CST)
     if current.weekday() >= 5 or not ((15, 30) <= (current.hour, current.minute) < (16, 0)):
-        return em, sina
+        return em, sina, ""
     today = current.date().isoformat()
     has_em = any(str(row.get("date")) == today for row in em)
     has_sina = any(str(row.get("date")) == today for row in sina)
     if has_em != has_sina:
         em = [row for row in em if str(row.get("date")) != today]
         sina = [row for row in sina if str(row.get("date")) != today]
-    return em, sina
+        return em, sina, today
+    return em, sina, ""
 
 
 def _valid_close(value) -> bool:

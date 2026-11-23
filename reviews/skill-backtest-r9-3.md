@@ -1,0 +1,4 @@
+- P1 输入为 MCP `run_backtest("000001", strategy="buy_hold", days=5, fee_bps=0)`，配 5 根正常的深市日线。期望按完整证券标识约定拒绝裸码并要求确认交易所，实际推断为 `000001.SZ` 并返回平安银行回测，无法区分用户是否指上证指数。
+  位置在 `commands/backtest.md:8`、`gateway/yanzhi_gateway/server.py:885–909` 与 `gateway/yanzhi_gateway/utils.py:48–49,68–69`。
+- P1 输入为 2026-11-23 15:40 的 `run_backtest("600519.SH", strategy="buy_hold", days=5, fee_bps=0)`，两源 11 月 16–20 日收盘均为 10 元，东财另有 23 日最终收盘 11 元。期望窗口截至 23 日、收益 10%，或在暂缓纳入时明确标注。实际静默回退到 20 日、收益 0%，`history_shortfall_days=0` 且 `degraded=false`。
+  位置在 `gateway/yanzhi_gateway/adapters/history_adapter.py:42–75,201–220` 与 `gateway/yanzhi_gateway/server.py:947–964,991–992`。
