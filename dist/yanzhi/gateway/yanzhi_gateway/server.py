@@ -406,8 +406,13 @@ def _serve(
         live_cross_check=payload.get("live_cross_check") or {},
         live_source=payload.get("live_source", ""),
         live_error=payload.get("live_error", ""),
+        unsettled_today_dropped=str(
+            (payload.get("data") or {}).get("unsettled_today_dropped") or ""
+        ),
     )
-    envelope = make_envelope(payload["data"], prov)
+    envelope = make_envelope(
+        payload["data"], prov, hash_exclude=("unsettled_today_dropped",)
+    )
     recorded_args = {"symbol": sec.canonical, **args}
     with _run_lock:
         _manifest_for(run_id).record(tool, recorded_args, envelope)
@@ -1127,6 +1132,8 @@ def export_run_archive(run_id: str = "", out_dir: str = "") -> dict[str, Any]:
             return {"error": "unknown run_id", "run_id": rid}
         snapshot = manifest.to_dict()
         calls = _json_safe(list(_run_payloads.get(rid, [])))
+    if snapshot.get("rebuilt"):
+        return {"error": "run archive is incomplete (run was evicted)", "run_id": rid}
     if len(calls) != snapshot["tool_calls"]:
         return {"error": "run archive is incomplete (run was evicted)", "run_id": rid}
     base = Path(out_dir).expanduser() if out_dir else Path.home() / ".yanzhi" / "runs"

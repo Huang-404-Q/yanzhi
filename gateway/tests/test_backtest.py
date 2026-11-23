@@ -35,14 +35,14 @@ def test_fee_exactly_offsetting_a_tick_move_has_no_sharpe():
     assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
 
 
-def test_nearly_identical_returns_keep_a_finite_sharpe():
-    result = run_backtest(
-        _rows([57028.87, 35245.78, 21783.09, 13462.69, 8320.40]),
-        strategy="buy_hold",
-        fee_bps=0,
-    )
-    assert result["metrics"]["sharpe"] is not None
-    assert math.isfinite(result["metrics"]["sharpe"])
+def test_economically_identical_returns_have_no_sharpe():
+    for series in (
+        [241578.17, 149303.52, 92274.65, 57028.87, 35245.78],
+        [57028.87, 35245.78, 21783.09, 13462.69, 8320.40],
+        [40000.00, 40020.00, 40040.01],
+    ):
+        result = run_backtest(_rows(series), strategy="buy_hold", fee_bps=0)
+        assert result["metrics"]["sharpe"] is None
 
 
 def test_thirty_identical_doubling_days_have_no_sharpe():
@@ -267,6 +267,9 @@ def test_suspension_placeholder_is_not_a_missing_session():
     assert _is_traded({"volume": None, "amount": None, "close": 10.0})
     # Missing volume + zero amount + missing close is a gap, not a suspension.
     assert _is_traded({"volume": None, "amount": 0, "close": None})
+    # Explicit zero volume with a valid close is a suspension placeholder even
+    # when the amount field is missing.
+    assert not _is_traded({"volume": 0, "amount": None, "close": 10.0})
 
 
 def test_overflowed_total_return_is_flagged():

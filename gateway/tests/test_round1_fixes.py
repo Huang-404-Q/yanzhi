@@ -536,6 +536,29 @@ def test_unexpected_tool_failure_is_recorded(monkeypatch, tmp_path):
     assert manifest["complete"] is False
 
 
+def test_delayed_stale_cache_write_cannot_overwrite_newer(tmp_path):
+    from datetime import datetime, timedelta
+
+    from yanzhi_gateway.cache import SqliteCache
+    from yanzhi_gateway.provenance import CST
+
+    cache = SqliteCache(tmp_path / "cache.db")
+    now = datetime.now(CST)
+    newer = {
+        "data": {"symbol": "600519", "days": [{"date": "2026-11-23", "close": 11.0}]},
+        "as_of": "2026-11-23",
+        "fetched_at": now.isoformat(),
+    }
+    older = {
+        "data": {"symbol": "600519", "days": [{"date": "2026-11-23", "close": 10.0}]},
+        "as_of": "2026-11-23",
+        "fetched_at": (now - timedelta(hours=1)).isoformat(),
+    }
+    cache.put("k", newer, 3600, "eastmoney")
+    cache.put("k", older, 3600, "eastmoney")
+    assert cache.get("k")["data"]["days"][0]["close"] == 11.0
+
+
 def test_unknown_tool_arguments_are_rejected_not_defaulted():
     import pytest as _pytest
     from pydantic import ValidationError
@@ -547,6 +570,16 @@ def test_unknown_tool_arguments_are_rejected_not_defaulted():
         tool.fn_metadata.validate_arguments(
             {"symbol": "600519.SH", "strategy": "buy_hold", "days": 5, "fee_bp": 200}
         )
+
+
+def test_evicted_run_cannot_be_exported(tmp_path):
+    from yanzhi_gateway import server as srv
+
+    run_id = "evictedexport"
+    srv._manifest_for(run_id)
+    result = srv.export_run_archive(run_id, str(tmp_path))
+    assert "error" in result
+    assert not (tmp_path / f"{run_id}.json").exists()
 
 
 def test_evicted_run_is_not_reported_complete():

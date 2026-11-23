@@ -1,0 +1,1 @@
+- **P1** `commands/backtest.md:17` 强制写「先 fast≤slow 再 fast>slow」，与 `skills/strategy-backtest/SKILL.md:13` 和 `gateway/yanzhi_gateway/backtest.py:108–115` 冲突。触发 `/backtest 000001.SZ ma_cross 1 2 5 5`，以 `10.00, 10.00, 10.10, 10.20, 10.30` 为构造收盘序列。按命令口径会误述「第 3 日触发买入信号，第 4 日收盘应成交」。引擎全程未见 `fast<slow`，因此交易 0 笔、策略净收益 0%。

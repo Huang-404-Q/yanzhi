@@ -6,6 +6,7 @@ import json
 import os
 import sqlite3
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -65,7 +66,10 @@ class SqliteCache:
         return decoded, max(0.0, time.time() - created_at)
 
     def put(self, key: str, payload: dict[str, Any], ttl: float, source: str) -> None:
-        # Never let an older observation overwrite a newer one for the same key.
+        # Order by when the observation was captured, not when this process got
+        # around to writing it: a delayed stale fetch must not overwrite a newer
+        # snapshot.
+        observed = _fetched_timestamp(payload)
         with self._conn() as conn:
             conn.execute(
                 "INSERT INTO cache (key, payload, created_at, ttl, source) "
@@ -77,7 +81,7 @@ class SqliteCache:
                 (
                     key,
                     json.dumps(payload, ensure_ascii=False),
-                    time.time(),
+                    observed,
                     ttl,
                     source,
                 ),
@@ -86,6 +90,13 @@ class SqliteCache:
     def clear(self) -> None:
         with self._conn() as conn:
             conn.execute("DELETE FROM cache")
+
+
+def _fetched_timestamp(payload: dict[str, Any]) -> float:
+    try:
+        return datetime.fromisoformat(str(payload.get("fetched_at"))).timestamp()
+    except (TypeError, ValueError):
+        return time.time()
 
 
 def _decode(raw: str) -> dict[str, Any] | None:

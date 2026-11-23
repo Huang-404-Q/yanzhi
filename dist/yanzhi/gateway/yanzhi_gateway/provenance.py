@@ -57,6 +57,7 @@ class Provenance:
     live_cross_check: dict[str, Any] = field(default_factory=dict)
     live_source: str = ""
     live_error: str = ""
+    unsettled_today_dropped: str = ""
 
 
 def make_envelope(
@@ -99,6 +100,7 @@ def evidence_hash(provenance: dict[str, Any]) -> str:
         "live_error": provenance.get("live_error") or "",
         "live_source": provenance.get("live_source") or "",
         "live_cross_check": provenance.get("live_cross_check") or {},
+        "unsettled_today_dropped": provenance.get("unsettled_today_dropped") or "",
         "cross_check": {
             "status": cross.get("status"),
             "reason": cross.get("reason"),

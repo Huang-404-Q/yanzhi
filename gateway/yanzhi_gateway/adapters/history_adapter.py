@@ -242,11 +242,16 @@ def _is_traded(row: dict) -> bool:
     """
     volume = to_number(row.get("volume"))
     amount = to_number(row.get("amount"))
-    if volume is None or amount is None:
+    if volume is None and amount is None:
         return True
-    if volume > 0 or amount > 0:
+    if (volume is not None and volume > 0) or (amount is not None and amount > 0):
         return True
-    return not _valid_close(row.get("close"))
+    # No positive volume/amount: explicit zero on either side is a suspension
+    # placeholder when a close exists; an incomplete row without a close must
+    # survive so the backtest can reject the gap.
+    if volume == 0 or amount == 0:
+        return not _valid_close(row.get("close"))
+    return True
 
 
 def _valid_close(value) -> bool:

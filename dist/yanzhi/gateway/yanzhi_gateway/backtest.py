@@ -233,7 +233,7 @@ def run_backtest(
         scaled = [math.exp(delta - max_log) for delta in daily_logs]
         mean_s = sum(scaled) / len(scaled)
         var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
-        if len(scaled) >= 2 and var_s > 1e-27:
+        if len(scaled) >= 2 and var_s > 1e-18:
             sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     else:
         finite_returns = [r for r in daily_returns if r is not None]
@@ -242,7 +242,7 @@ def run_backtest(
             scaled = [r / scale for r in finite_returns]
             mean_s = sum(scaled) / len(scaled)
             var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
-            if var_s > 1e-27:
+            if var_s > 1e-18:
                 sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
     exposure = held_intervals / (n - 1)
     benchmark = expm1_or_none(_log_ratio(closes[0], closes[-1]))
