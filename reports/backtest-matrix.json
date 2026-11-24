@@ -1,0 +1,369 @@
+[
+  {
+    "scenario": "A buy_hold qfq close full",
+    "symbol": "600519.SH",
+    "run_id": "9ea4e085c80d",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": 10.8091,
+      "cagr_pct": 24.2783,
+      "max_drawdown_pct": -10.0105,
+      "sharpe": 1.0413,
+      "sharpe_reason": null,
+      "exposure_pct": 100.0,
+      "trades": 1
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 0.0,
+      "position_pct": 100.0,
+      "execution": "next_close",
+      "limit_pct": 0.1
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "79f51839075c6abc"
+  },
+  {
+    "scenario": "B buy_hold raw close full",
+    "symbol": "600519.SH",
+    "run_id": "f203303a9523",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "raw",
+    "adjust_applied": "none",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": 8.4676,
+      "cagr_pct": 18.7827,
+      "max_drawdown_pct": -11.9121,
+      "sharpe": 0.8374,
+      "sharpe_reason": null,
+      "exposure_pct": 100.0,
+      "trades": 1
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 0.0,
+      "position_pct": 100.0,
+      "execution": "next_close",
+      "limit_pct": 0.1
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "a1a4ad70122b5617"
+  },
+  {
+    "scenario": "C buy_hold qfq open full",
+    "symbol": "600519.SH",
+    "run_id": "3d7ad2f2f391",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": 15.7495,
+      "cagr_pct": 36.3049,
+      "max_drawdown_pct": -9.9655,
+      "sharpe": 1.4191,
+      "sharpe_reason": null,
+      "exposure_pct": 100.0,
+      "trades": 1
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 0.0,
+      "position_pct": 100.0,
+      "execution": "next_open",
+      "limit_pct": 0.1
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "1a42ed3fc8a18769"
+  },
+  {
+    "scenario": "D buy_hold qfq close 50% + slip",
+    "symbol": "600519.SH",
+    "run_id": "48fb05487fca",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": 5.5814,
+      "cagr_pct": 12.1889,
+      "max_drawdown_pct": -5.1221,
+      "sharpe": 1.0365,
+      "sharpe_reason": null,
+      "exposure_pct": 50.0,
+      "trades": 1
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "position_pct": 50.0,
+      "execution": "next_close",
+      "limit_pct": 0.1
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "2e2155c967d0daa0"
+  },
+  {
+    "scenario": "E ma 5/20 qfq close full",
+    "symbol": "600519.SH",
+    "run_id": "a8fc2d72f637",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": 14.0726,
+      "cagr_pct": 32.157,
+      "max_drawdown_pct": -6.4081,
+      "sharpe": 1.5682,
+      "sharpe_reason": null,
+      "exposure_pct": 47.8992,
+      "trades": 3
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 0.0,
+      "position_pct": 100.0,
+      "execution": "next_close",
+      "limit_pct": 0.1,
+      "fast": 5,
+      "slow": 20
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "69789ca916ea6e49"
+  },
+  {
+    "scenario": "F ma 5/20 qfq open 50% + slip",
+    "symbol": "600519.SH",
+    "run_id": "ff4a23c3bcd4",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": 9.4049,
+      "cagr_pct": 20.9669,
+      "max_drawdown_pct": -3.4766,
+      "sharpe": 1.9807,
+      "sharpe_reason": null,
+      "exposure_pct": 25.2101,
+      "trades": 3
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "position_pct": 50.0,
+      "execution": "next_open",
+      "limit_pct": 0.1,
+      "fast": 5,
+      "slow": 20
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "7717f1765a41f2f5"
+  },
+  {
+    "scenario": "G ma 20/60 qfq close 250d",
+    "symbol": "600519.SH",
+    "run_id": "019145c8f6c7",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": -18.7032,
+      "cagr_pct": -18.9057,
+      "max_drawdown_pct": -20.7766,
+      "sharpe": -1.4421,
+      "sharpe_reason": null,
+      "exposure_pct": 39.3574,
+      "trades": 4
+    },
+    "window": {
+      "start": "2025-11-12",
+      "end": "2026-11-23",
+      "observations": 250
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 0.0,
+      "position_pct": 100.0,
+      "execution": "next_close",
+      "limit_pct": 0.1,
+      "fast": 20,
+      "slow": 60
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "61ee33f90af96167"
+  },
+  {
+    "scenario": "H ma 5/20 qfq close 120d (300750)",
+    "symbol": "300750.SZ",
+    "run_id": "785eba78b410",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": -3.9953,
+      "cagr_pct": -8.272,
+      "max_drawdown_pct": -9.2256,
+      "sharpe": -0.5457,
+      "sharpe_reason": null,
+      "exposure_pct": 22.6891,
+      "trades": 2
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 0.0,
+      "position_pct": 100.0,
+      "execution": "next_close",
+      "limit_pct": 0.2,
+      "fast": 5,
+      "slow": 20
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "e92a45ec5480d9a1"
+  },
+  {
+    "scenario": "I ma 5/20 qfq close 120d (000001.SZ)",
+    "symbol": "000001.SZ",
+    "run_id": "119925793c56",
+    "seconds": 0.0,
+    "error": null,
+    "price_basis": "qfq",
+    "adjust_applied": "qfq",
+    "calendar_status": "cached",
+    "suspended_days": [],
+    "calendar_unverified_gaps": [],
+    "blocked_trades_count": 0,
+    "history_identity_verified": true,
+    "metrics": {
+      "total_return_pct": 5.8904,
+      "cagr_pct": 12.8854,
+      "max_drawdown_pct": -8.321,
+      "sharpe": 1.0258,
+      "sharpe_reason": null,
+      "exposure_pct": 54.6218,
+      "trades": 4
+    },
+    "window": {
+      "start": "2026-05-29",
+      "end": "2026-11-23",
+      "observations": 120
+    },
+    "params": {
+      "fee_bps": 5.0,
+      "slippage_bps": 0.0,
+      "position_pct": 100.0,
+      "execution": "next_close",
+      "limit_pct": 0.1,
+      "fast": 5,
+      "slow": 20
+    },
+    "degraded": false,
+    "cross_status": "ok",
+    "data_digest": "7d886e887d1d1e3b"
+  },
+  {
+    "scenario": "J index rejected",
+    "symbol": "SH000001",
+    "error": "市场标识不一致: 'SH000001' 标注为 SH，但该代码属于 SZ；带 SH 的 000/399 代码通常是指数，本产品只支持 A 股股票"
+  },
+  {
+    "scenario": "K bare 000 rejected",
+    "symbol": "000001",
+    "error": "000 开头的裸码可能与上证指数代码冲突（如 000001/000016/000300）；回测只覆盖 A 股股票，请使用完整标识，如 000001.SZ"
+  },
+  {
+    "scenario": "L days too short",
+    "symbol": "600519.SH",
+    "error": "days 至少为 5（回测窗口过短）"
+  }
+]

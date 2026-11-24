@@ -9,10 +9,17 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
 
 ## 硬规则
 
-1. **除 `reset_run_manifest` / `get_run_manifest` 外，只调用 `run_backtest(symbol, strategy, fast, slow, days, fee_bps, run_id)`**；所有指标来自工具，两个运行摘要必须取自 `get_run_manifest`（不要用 `provenance.content_hash` 冒充 `data_digest`/`evidence_digest`）。`symbol` 必须是完整证券标识（`.SH/.SZ/.BJ` 或 `SH/SZ/BJ` 前缀）；只有裸六位码时先要求用户确认交易所，指数/板块名称不得静默替换成个股。
-2. **必须转述执行假设**：`buy_hold` 在窗口**首个收盘价**建仓并持有到窗口末（期末不强制卖出）；`ma_cross` 为**严格上穿/下穿状态**（必须先出现 fast<slow，之后 fast>slow 才持有多头；fast 等于 slow 时既不入场也不出场，只保持已有仓位；fast<slow 才退出；窗口开头已在上方不追买），信号在收盘计算、**下一根可用日线收盘执行**（通常为次日；源站漏行时会顺延，两源共缺的交易日无法从回包发现）；**买入日从买入收盘起计收益；卖出日计到卖出收盘为止（卖出前当日涨跌仍归原持仓）**；每次仓位变化按成交时净值收 `fee_bps`；全仓、仅收盘成交，**未模拟停牌、涨跌停无法成交、滑点与冲击成本**；未复权收盘价，未计分红/拆股；年化按 252 日。
+1. **除 `reset_run_manifest` / `get_run_manifest` / `get_history` 外，只调用 `run_backtest(...)`**；所有指标来自工具，两个运行摘要必须取自 `get_run_manifest`。参数：`symbol, strategy, fast, slow, days, fee_bps, slippage_bps, position_pct, execution, adjust, price_limit_pct, allow_calendar_gaps, run_id`。`symbol` 必须是完整证券标识；`000` 开头裸码必须带交易所，指数/板块名称不得静默替换成个股。
+2. **必须按回包 `params` 与 `assumptions` 转述执行假设**（不要自己套默认值）：
+   - `buy_hold` 在窗口首个可执行价建仓并持有到期末；`ma_cross` 严格上穿买入、严格下穿卖出，相等保持仓位；窗口开头已在上方不追买。
+   - `execution=next_close`：信号收盘、下一交易日收盘成交；`next_open`：下一交易日开盘成交。
+   - `position_pct` 是**每日再平衡的目标仓位**，其余现金收益按 0；不是“买入后放置不动”的仓位。
+   - 每次仓位变化按成交名义金额收 `fee_bps` 手续费 + `slippage_bps` 滑点。
+   - `adjust=qfq/hfq` 表示使用复权价（分红/拆股已调整）；`none` 为未复权，必须显式说明。
+   - 涨跌停检查按板块幅度进行；封板日不成交、信号顺延，见 `blocked_trades`。
+   - 年化按 252 日；夏普为 n−1 段日收益，波动不可辨识时为空。
 3. **必须同时给出基准** `benchmark_buy_hold_pct`，不得只报策略收益；说明**基准与交易明细 `ret_pct` 是毛收益**，`net_ret_pct` 才是扣费后；`open=true` 的是**期末未平仓估值**，`mark_price` 不是卖出成交价，且未扣卖出费。
-4. `overflow_metrics` 非空时，**只对其中列出的字段**写「超出可表示范围，未给出数值」，不得扩大到未列出的有效收益，也不得把 `null` 说成 0。**必须说明均线预热**：`ma_cross` 的前 `slow-1` 根日线无法形成信号，实际可交易区间从更晚开始；最短合法窗口可能没有任何可获利的持仓区间。样本不足、均线参数非法、窗口过短（**仅 `ma_cross`** 要求 `days > slow + 1`；`buy_hold` 不受 `slow` 限制）、`days` 超出 5–500、窗口内缺收盘价、主源缺交易日时工具会报错；**不要换更短窗口、改参数或自行补价格硬凑**，也不要把错误说成“回测结果”。历史实得样本少于请求时，回包会带 `requested_days`、`history_shortfall_days` 与降级原因，必须原样说明。
+4. `overflow_metrics` 非空时，**只对其中列出的字段**写「超出可表示范围，未给出数值」。必须说明均线预热（`slow-1` 根无法形成信号）。样本不足、参数非法、窗口过短（仅 `ma_cross` 要求 `days > slow + 1`）、`days` 超出 5–500、窗口内缺收盘价、主源缺交易日、**交易日历显示两源共缺且未确认停牌**时工具会报错；不要硬凑。`history_shortfall_days` 非 0 必须原样说明；`calendar_unverified_gaps` 非空且用了 `allow_calendar_gaps=true` 时必须说明“成交可能顺延”。
 5. **身份与降级**：`history_identity_verified=false` 时首行警示并只作参考；`demo=true` 或来源 `fixture` 时首行写「演示数据 · 非真实行情」；`degraded` 首行降级；`stale` 写时点与年龄。只有第二源**核对到同日收盘价**才算身份已验证，仅有成交量相同不算。**`live_cross_check` 非空时必须单独写「本轮实时比对：conflict/…」；不得用过期缓存的 `cross_check=ok` 冒充本轮校验结果。**
 6. **禁止**：预测未来收益、推荐策略、给目标价、暗示“能赚钱”。只描述历史统计与假设敏感性。
 7. 交易明细最多展示前 100 笔（`trades_truncated=true` 时说明被截断）；**未平仓交易以顶层 `open_position` 为准**（即使被截断也不会丢），说明入场日/价、期末标记日/价与未实现净收益。
@@ -21,7 +28,7 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
 ## 执行流程
 
 1. `reset_run_manifest` → `run_id`
-2. `run_backtest(symbol, strategy=..., fast=..., slow=..., days=..., fee_bps=..., run_id=...)`
+2. `run_backtest(symbol, strategy=..., fast=..., slow=..., days=..., fee_bps=..., slippage_bps=..., position_pct=..., execution=..., adjust=..., run_id=...)`
 3. `get_run_manifest(expected_run_id=run_id, symbol=代码)`
 4. 按模板输出
 
@@ -32,7 +39,7 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
 
 > 演示数据 · 非真实行情（仅当 `data.demo=true` 时保留此行；真实数据删除此行）
 > 历史回测统计，不构成投资建议。
-> 策略：<strategy> ｜ 参数：fast/slow/fee ｜ 窗口：<start> 至 <end>（N 个交易日）｜ run_id：…
+> 策略：<strategy> ｜ 参数：fast/slow/fee/slippage/position/execution/adjust ｜ 窗口：<start> 至 <end>（N 个交易日）｜ run_id：…
 
 ## 指标
 | 指标 | 策略 | 基准（买入持有） |
@@ -45,24 +52,28 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
 | 交易次数 | … | 1 |
 
 ## 交易明细（前 100 笔）
-| 入场 | 出场 | 入场价 | 出场价 | 毛收益 | 净收益（扣费） |
-|---|---|---|---|---|---|
-| … | … | … | … | …% | …% |
-| … | 未平仓 | … | 期末 … | …% | …%（未实现） |
+| 入场 | 出场 | 入场价 | 出场价 | 仓位 | 毛收益 | 净收益（扣费） |
+|---|---|---|---|---|---|---|
+| … | … | … | … | …% | …% | …% |
+| … | 未平仓 | … | 期末 … | …% | …% | …%（未实现） |
 
 未平仓头寸：入场 … ｜ 期末标记 … ｜ 未实现净收益 …%（见 `open_position`）
+封板未成交：… 笔（见 `blocked_trades`）
 
 ## 执行假设
-- `buy_hold` 首个收盘建仓并持有到窗口末；`ma_cross` 严格上穿买入、严格下穿卖出（相等保持仓位），下一根可用日线收盘成交（通常次日，源站漏行会顺延）；无未来函数
-- 买入日从买入收盘起计收益；卖出日计到卖出收盘为止（卖出前当日涨跌归原持仓）
-- 全仓、仅收盘成交；未模拟停牌、涨跌停无法成交、滑点与冲击成本
-- 每次仓位变化按成交时净值收 … bps，未计滑点
-- 未复权收盘价，未计分红/拆股
-- 年化按 252 个交易日；夏普用 n−1 段相邻收盘区间收益（首段含首个收盘建仓费），无风险利率按 0；波动为 0 或经济上不可辨识时为空
+- `buy_hold` 首个可执行价建仓并持有到窗口末；`ma_cross` 严格上穿买入、严格下穿卖出（相等保持仓位）
+- 成交时点：…（`next_close` 或 `next_open`）
+- 目标仓位：…%（按日再平衡；其余现金收益按 0）
+- 手续费 … bps + 滑点 … bps，按成交名义金额收取
+- 价格口径：…（`qfq`/`hfq`/未复权）；未复权时明确说明不含分红拆股
+- 涨跌停：…（按板块幅度检查；封板日顺延）
+- 年化按 252 个交易日；夏普 n−1 段日收益，无风险利率 0；波动不可辨识时为空
 - 基准与交易明细毛收益未扣费；净收益见 `net_ret_pct`；未平仓交易未扣卖出费
 
 ## 数据说明
 - 样本：请求 … 个交易日，实际 … 个（`history_shortfall_days` 非 0 时必须写明）
+- 价格口径：…；交易日历：…（`calendar_status`）
+- 停牌：…；未确认缺口：…（`calendar_unverified_gaps` 非空必须说明）
 - 历史身份：…（未验证时首行警示；盘中未收盘的当日行已剔除）
 - 交叉校验：…；本轮实时比对（`live_cross_check`）：…；降级/缓存：…
 

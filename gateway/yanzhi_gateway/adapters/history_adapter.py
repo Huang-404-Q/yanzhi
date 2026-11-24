@@ -10,9 +10,12 @@ from __future__ import annotations
 import math
 from datetime import datetime, timedelta
 
+from ..calendar import TradingCalendar
 from ..provenance import CST
 from ..utils import clean_text, resolve_symbol, sanitize_error, to_number
 from .base import AdapterError, AdapterResult, DataAdapter
+
+_CALENDAR = TradingCalendar()
 
 TOL_CLOSE = 0.005
 TOL_FLOW = 0.01
@@ -21,46 +24,112 @@ TOL_FLOW = 0.01
 class HistoryAdapter(DataAdapter):
     name = "history"
 
-    def get_history(self, symbol: str, days: int = 120) -> AdapterResult:
+    def get_history(
+        self, symbol: str, days: int = 120, adjust: str = "none"
+    ) -> AdapterResult:
         sec = resolve_symbol(symbol)
+        adjust = (adjust or "none").lower()
+        if adjust not in {"none", "qfq", "hfq"}:
+            raise AdapterError("adjust 只支持 none / qfq / hfq")
         errors: list[str] = []
-        em_rows = None
-        sina_rows = None
+        em_raw = None
+        em_adj = None
+        sina_all = None
 
         try:
-            em_rows = self._eastmoney(sec, days)
+            em_raw = self._eastmoney(sec, days, "none")
         except AdapterError as exc:
-            errors.append(f"eastmoney: {sanitize_error(exc)}")
+            errors.append(f"eastmoney(raw): {sanitize_error(exc)}")
+        adjust_fallback = False
+        if adjust != "none":
+            try:
+                em_adj = self._eastmoney(sec, days, adjust)
+            except AdapterError as exc:
+                errors.append(f"eastmoney({adjust}): {sanitize_error(exc)}")
+            if not em_adj:
+                adjust_fallback = True
+                em_adj = em_raw
+        else:
+            em_adj = em_raw
         try:
-            sina_rows = self._sina(sec, days)
+            sina_all = self._sina(sec, days)
         except AdapterError as exc:
             errors.append(f"sina: {sanitize_error(exc)}")
 
-        if not em_rows and not sina_rows:
+        if not em_adj and not sina_all:
             raise AdapterError("all history sources failed: " + " | ".join(errors))
 
-        em_rows, sina_rows, unsettled_today = _align_unsettled_today(em_rows, sina_rows)
+        suspended = {
+            str(row.get("date"))
+            for row in (em_raw or []) + (em_adj or []) + (sina_all or [])
+            if row.get("suspended")
+        }
+        em_raw_rows = [r for r in (em_raw or []) if not r.get("suspended")]
+        em_adj_rows = [r for r in (em_adj or []) if not r.get("suspended")]
+        sina_rows = [r for r in (sina_all or []) if not r.get("suspended")]
+
+        align_primary = em_adj_rows or sina_rows
+        align_primary, sina_rows, unsettled_today = _align_unsettled_today(
+            align_primary, sina_rows
+        )
         # Slice only after alignment: dropping today first must not consume the
         # last slot and silently lose the oldest completed session.
-        em_rows = (em_rows or [])[-days:]
+        primary = (align_primary or [])[-days:]
         sina_rows = (sina_rows or [])[-days:]
-        primary = em_rows or sina_rows
-        source = "eastmoney" if em_rows else "sina"
-        endpoint = "akshare:stock_zh_a_hist_em" if em_rows else "akshare:stock_zh_a_hist_sina"
-        degraded = not em_rows
+        window_dates = {row["date"] for row in primary} | {
+            row["date"] for row in sina_rows
+        }
+        em_raw_rows = [r for r in em_raw_rows if r["date"] in window_dates]
+        source = "eastmoney" if primary and (em_adj_rows or em_raw_rows) else "sina"
+        endpoint = (
+            f"akshare:stock_zh_a_hist_em?adjust={adjust}"
+            if source == "eastmoney"
+            else "akshare:stock_zh_a_hist_sina"
+        )
+        degraded = source != "eastmoney"
         reason = ""
         if degraded:
             reason = "东财历史不可用，使用新浪历史；新浪回包没有证券代码，身份未验证，仅作参考。"
+        if adjust_fallback:
+            degraded = True
+            reason = "；".join(
+                part
+                for part in (
+                    reason,
+                    f"请求的 {adjust} 复权源不可用，已退回未复权价格；分红/拆股未调整",
+                )
+                if part
+            )
 
         cross_check: dict = {"status": "unavailable", "reason": "single source"}
-        if em_rows and sina_rows:
-            cross_check = _compare_history(em_rows, sina_rows, window=days)
+        if em_raw_rows and sina_rows:
+            cross_check = _compare_history(em_raw_rows, sina_rows, window=days)
             if cross_check["status"] in {"ok", "partial", "conflict"}:
                 cross_check["secondary_source"] = "sina"
                 cross_check["secondary_endpoint"] = "akshare:stock_zh_a_hist_sina"
                 cross_check["secondary_as_of"] = sina_rows[-1]["date"]
 
         missing_close = sum(1 for row in primary if not _valid_close(row.get("close")))
+        present = {row["date"] for row in primary} | suspended
+        calendar_missing = _CALENDAR.missing(primary[0]["date"], primary[-1]["date"], present)
+        suspended_gap_days = sorted(set(calendar_missing) & suspended)
+        unverified_gap_days = sorted(set(calendar_missing) - suspended)
+        if unverified_gap_days:
+            degraded = True
+            reason = "；".join(
+                part
+                for part in (
+                    reason,
+                    f"交易日历显示 {len(unverified_gap_days)} 个交易日两源都缺数据"
+                    f"（{('、'.join(unverified_gap_days[:5]))}），可能是停牌未确认或数据缺口",
+                )
+                if part
+            )
+        if _CALENDAR.status == "unavailable":
+            degraded = True
+            reason = "；".join(
+                part for part in (reason, "交易日历不可用，无法校验两源共缺日") if part
+            )
         # Eastmoney's 股票代码 column is filled from the request by AKShare, so it
         # cannot prove identity by itself. Only an agreeing second source can —
         # and only a checked CLOSE price proves it; a matching volume alone can
@@ -101,7 +170,17 @@ class HistoryAdapter(DataAdapter):
                 "missing_close_days": missing_close,
                 "primary_missing_days": cross_check.get("primary_missing") or [],
                 "unsettled_today_dropped": unsettled_today or None,
-                "return_basis": "最近 N 个已收盘交易日；盘中未收盘的当日行已剔除，缺收盘日保留标记而不插值",
+                "calendar_missing_days": calendar_missing,
+                "suspended_days": suspended_gap_days,
+                "calendar_unverified_gaps": unverified_gap_days,
+                "calendar_status": _CALENDAR.status,
+                "adjust": adjust,
+                "adjust_applied": "none" if adjust_fallback else adjust,
+                "price_basis": "raw_fallback" if adjust_fallback else (adjust if adjust != "none" else "raw"),
+                "return_basis": (
+                    f"最近 N 个已收盘交易日；价格口径={adjust if adjust != 'none' else '未复权'}；"
+                    "盘中未收盘的当日行已剔除，缺收盘日保留标记而不插值"
+                ),
             },
             source=source,
             endpoint=endpoint,
@@ -112,6 +191,7 @@ class HistoryAdapter(DataAdapter):
                 "volume": {"unit": "shares"},
                 "amount": {"unit": "CNY"},
                 "identity_basis": "numeric_overlap" if identity_verified else "unverified",
+                "price_basis": "raw_fallback" if adjust_fallback else (adjust if adjust != "none" else "raw"),
             },
             cross_check=cross_check,
             degraded=degraded,
@@ -119,7 +199,7 @@ class HistoryAdapter(DataAdapter):
             identity_verified=identity_verified,
         )
 
-    def _eastmoney(self, sec, days: int) -> list[dict]:
+    def _eastmoney(self, sec, days: int, adjust: str = "none") -> list[dict]:
         try:
             import akshare as ak
         except Exception as exc:
@@ -136,7 +216,7 @@ class HistoryAdapter(DataAdapter):
                 period="daily",
                 start_date=start.strftime("%Y%m%d"),
                 end_date=end.strftime("%Y%m%d"),
-                adjust="",
+                adjust="" if adjust == "none" else adjust,
             )
         except Exception as exc:
             raise AdapterError(f"eastmoney history failed: {exc}") from exc
@@ -164,7 +244,10 @@ class HistoryAdapter(DataAdapter):
                     "turnover": to_number(row.get("换手率")),
                 }
             )
-        return _drop_partial_today(_clean_rows([r for r in rows if _is_traded(r)]))
+        clean = _drop_partial_today(_clean_rows(rows))
+        for row in clean:
+            row["suspended"] = not _is_traded(row)
+        return clean
 
     def _sina(self, sec, days: int) -> list[dict]:
         try:
@@ -191,7 +274,10 @@ class HistoryAdapter(DataAdapter):
                     "turnover": _turnover(row.get("turnover")),
                 }
             )
-        return _drop_partial_today(_clean_rows([r for r in rows if _is_traded(r)]))
+        clean = _drop_partial_today(_clean_rows(rows))
+        for row in clean:
+            row["suspended"] = not _is_traded(row)
+        return clean
 
     def get_quote(self, symbol: str) -> AdapterResult:
         raise AdapterError("history adapter only supports daily history")

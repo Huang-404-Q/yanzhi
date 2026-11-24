@@ -500,6 +500,115 @@ def test_announcements_drop_unidentified_rows_and_flag_truncation(monkeypatch):
     assert result.data["total_items"] == rows
 
 
+def test_backtest_supports_adjust_open_execution_partial_and_slippage(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    result = srv.run_backtest(
+        "600519",
+        strategy="buy_hold",
+        days=10,
+        execution="next_open",
+        position_pct=50,
+        slippage_bps=5,
+        adjust="qfq",
+    )
+    assert "error" not in result
+    assert result["data"]["price_basis"] == "qfq"
+    assert result["data"]["params"]["execution"] == "next_open"
+    assert result["data"]["params"]["position_pct"] == 50
+    assert result["data"]["params"]["slippage_bps"] == 5
+
+
+def test_backtest_rejects_invalid_new_parameters(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    for kwargs, needle in (
+        ({"execution": "same_day"}, "execution"),
+        ({"slippage_bps": 201}, "slippage_bps"),
+        ({"position_pct": 0}, "position_pct"),
+        ({"adjust": "foo"}, "adjust"),
+        ({"price_limit_pct": 0.5}, "price_limit_pct"),
+    ):
+        result = srv.run_backtest("600519", strategy="buy_hold", days=10, **kwargs)
+        assert "error" in result
+        assert needle in result["error"]
+
+
+def test_backtest_can_proceed_with_unverified_gaps_when_allowed(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+
+    _fixture_tools(monkeypatch, tmp_path)
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120, adjust="none"):
+            return AdapterResult(
+                data={
+                    "symbol": "600519",
+                    "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)],
+                    "calendar_unverified_gaps": ["2026-01-07"],
+                    "price_basis": "qfq",
+                },
+                source="eastmoney",
+                endpoint="fake",
+                as_of="2026-01-05",
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    result = srv.run_backtest(
+        "600519", strategy="buy_hold", days=5, allow_calendar_gaps=True
+    )
+    assert "error" not in result
+    assert result["data"]["calendar_unverified_gaps"] == ["2026-01-07"]
+    assert "顺延" in result["provenance"]["degraded_reason"]
+
+
+def test_backtest_refuses_unverified_calendar_gaps(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+
+    _fixture_tools(monkeypatch, tmp_path)
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120, adjust="none"):
+            return AdapterResult(
+                data={
+                    "symbol": "600519",
+                    "days": [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)],
+                    "calendar_unverified_gaps": ["2026-01-07"],
+                    "price_basis": "qfq",
+                },
+                source="eastmoney",
+                endpoint="fake",
+                as_of="2026-01-05",
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    result = srv.run_backtest("600519", strategy="buy_hold", days=5)
+    assert "error" in result
+    assert "两源共缺" in result["error"]
+
+
+def test_price_limit_override_and_disable(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    custom = srv.run_backtest(
+        "600519", strategy="buy_hold", days=10, price_limit_pct=0.05
+    )
+    assert custom["data"]["params"]["limit_pct"] == 0.05
+    disabled = srv.run_backtest(
+        "600519", strategy="buy_hold", days=10, price_limit_pct=0
+    )
+    assert disabled["data"]["params"]["limit_pct"] is None
+
+
 def test_backtest_tool_uses_fixture_history(monkeypatch, tmp_path):
     from yanzhi_gateway import server as srv
 

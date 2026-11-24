@@ -29,7 +29,8 @@
 ## 质量与审查
 
 - **基础工程 7 轮 × 8 个独立审查进程 = 56 次复核**（Codex CLI，干净上下文，只读仓库），覆盖工程、产品、安全、金融口径、可复现、UX、打包跨端、对抗故障；之后每个 skill 再独立跑多轮审查。回测 skill 又做了 6 轮 × 8（首轮 7 份有效报告），每轮都把可复现 P1 修到回归测试里，覆盖执行时点、手续费、夏普/回撤、缺日、盘中行、极端价格、缓存路由、MCP 错误与清单一致性。
-- 146 项测试通过（含回测执行时点、手续费基数、夏普、回撤、窗口、缺日、盘中日线、收盘结算窗口、极端价格、未平仓、MCP 错误标志与身份回归）；基础工程最后一轮 8/8 确认 **0 P0**。
+- 167 项测试通过（含执行时点、复权、开盘成交、部分仓位、滑点、涨跌停、交易日历、缺日、盘中日线、极端价格、未平仓、MCP 错误标志与身份回归）；基础工程最后一轮 8/8 确认 **0 P0**。
+- 真实回测矩阵与能力覆盖表：[reports/backtest-matrix.md](reports/backtest-matrix.md)、[reports/backtest-test-matrix.md](reports/backtest-test-matrix.md)。
 - 逐条修复记录、残余 P1 与已知限制：[reviews/FIXES.md](reviews/FIXES.md)；原始审查报告在 `reviews/round{1..7}-*.md`。
 
 ## 安装
@@ -90,6 +91,7 @@ MCP 启动使用 `uv run --locked`，不会在运行时改写锁文件；首次�
 /yanzhi:risk 600519
 /yanzhi:portfolio 600519 100 1500
 /yanzhi:backtest 600519.SH ma_cross 20 60 500 5
+/yanzhi:backtest 600519.SH buy_hold 20 60 120 5 next_open 50 qfq
 /yanzhi:report 600519
 ```
 
@@ -216,7 +218,8 @@ uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
 - **覆盖范围是 A 股股票**：B 股、指数（如 `SH000001`）、港股/美股会被明确拒绝，不会悄悄换成另一只证券。裸六位代码可能跨市场歧义（如 `000001` 同时是平安银行与上证指数），命令必须使用完整标识；插件不会把指数名称静默替换成个股。
 - **新浪历史兜底有上游盲区**：AKShare 的 `stock_zh_a_hist_sina` 会在返回前 `dropna`，源站丢弃的缺收盘行网关看不到；东财失败且新浪含停牌行时，缺口可能被压缩。此时应人工核对日期连续性，或等东财恢复。
 - **回测夏普**按 n−1 段相邻收盘区间收益计算，首段含首个收盘建仓费，不额外加入建仓前的零收益日；日收益在经济上不可辨识（方差 <1e-18）时返回 `null`，避免把浮点残差放大成万亿级夏普。这是定义，不是可跨口径比较的通用夏普。
-- **回测是日线、全仓、仅收盘成交的简化模型**：`buy_hold` 在窗口首个收盘建仓；`ma_cross` 为严格上穿（窗口开头已在上方不追买），信号在收盘计算、下一根可用日线收盘执行（通常次日，源站漏行会顺延；两源共缺的交易日无法从回包发现）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止。每次仓位变化按成交时净值收 `fee_bps`；使用未复权收盘价，**不计分红、拆股、滑点、停牌与涨跌停无法成交**。窗口内出现缺失收盘价、或主源漏掉第二源有数据的交易日时直接报错，不会剔除后压缩成一日收益。盘中（15:30 前）的当日未完成日线会被剔除，不会被当成收盘成交。`days` 范围为 5–500，不会被自动放大或截短：`ma_cross` 要求 `days > slow + 1`；历史实得样本少于请求时回包带 `requested_days` / `history_shortfall_days` 并降级标注。交易明细中 `open=true` 为期末未平仓估值，`open_position` 单独给出，即使明细被截断也不会丢。
+- **回测已支持更接近实盘的选项**：`adjust=qfq/hfq/none`（默认前复权，分红/拆股已调整）、`execution=next_close/next_open`、`position_pct`（目标仓位，按日再平衡，其余现金收益为 0）、`fee_bps + slippage_bps`、按板块幅度检查涨跌停封板（封板日不成交、信号顺延，见 `blocked_trades`），以及交易日历共缺检测（两源都缺的交易日会列在 `calendar_unverified_gaps`，未确认停牌时默认拒绝，可显式 `allow_calendar_gaps=true`）。盘中 15:30 前当日行剔除；窗口缺收盘、主源缺日直接报错。
+- **回测仍不是逐笔撮合**：`position_pct` 是每日再平衡而非买入后不动；未模拟盘中委托队列、冲击成本、ST 5% 特殊幅度（可用 `price_limit_pct=0.05` 覆盖）；新浪上游 dropna 的缺行只能靠交易日历发现；`days` 5–500，`ma_cross` 要求 `days > slow + 1`；历史样本不足会带 `requested_days` / `history_shortfall_days` 降级标注。交易明细 `open=true` 为期末未平仓估值，`open_position` 独立返回。
 - `.mcp.json` 使用 `${CLAUDE_PLUGIN_ROOT}`，Claude Code 可用；Codex 0.170 不读插件清单中的 MCP，需用 `scripts/install_codex_mcp.py` 写入 `config.toml`。
 - 「单次深度分析 < ¥1」是目标值，尚未做成本实测；当前只实现了缓存与按需取数。
 - **运行清单是进程级的**：同一网关进程里并发发起多次分析，`run_id` 仍可能交错；MCP stdio 通常串行执行，但不做硬保证。需要严格隔离时，请每次分析使用独立的网关进程。

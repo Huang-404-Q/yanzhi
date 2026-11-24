@@ -507,18 +507,23 @@ def get_financials(symbol: str, periods: int = 4, run_id: str = "") -> dict[str,
 
 
 @_mcp_tool
-def get_history(symbol: str, days: int = 120, run_id: str = "") -> dict[str, Any]:
+def get_history(
+    symbol: str, days: int = 120, adjust: str = "none", run_id: str = ""
+) -> dict[str, Any]:
     """A股日线历史（东财为主、新浪兜底，重叠区间交叉校验）。成交量单位为股。"""
     try:
         sec = resolve_symbol(symbol)
         n = max(5, min(int(days), 500))
+        adjust = (adjust or "none").lower()
+        if adjust not in {"none", "qfq", "hfq"}:
+            raise ValueError("adjust 只支持 none / qfq / hfq")
         return _serve(
             "get_history",
             "history",
             sec.canonical,
-            lambda: _history_source().get_history(sec.canonical, n),
-            args={"days": n},
-            variant=f"d{n}",
+            lambda: _history_source().get_history(sec.canonical, n, adjust),
+            args={"days": n, "adjust": adjust},
+            variant=f"d{n}:{adjust}",
             run_id=run_id,
         )
     except (SymbolError, AdapterError, ValueError) as exc:
@@ -888,6 +893,15 @@ def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
     )
 
 
+def board_price_limit(sec) -> float:
+    """Daily price-limit band by board (ST is not detected here)."""
+    if sec.market == "BJ":
+        return 0.30
+    if sec.code.startswith(("300", "301", "688", "689")):
+        return 0.20
+    return 0.10
+
+
 @_mcp_tool
 def run_backtest(
     symbol: str,
@@ -896,15 +910,24 @@ def run_backtest(
     slow: int = 60,
     days: int = 500,
     fee_bps: float = 5.0,
+    slippage_bps: float = 0.0,
+    position_pct: float = 100.0,
+    execution: str = "next_close",
+    adjust: str = "qfq",
+    price_limit_pct: float | None = None,
+    allow_calendar_gaps: bool = False,
     run_id: str = "",
 ) -> dict[str, Any]:
-    """日线回测：buy_hold 或 ma_cross。信号收盘计算、次日收盘执行，无未来函数。"""
+    """日线回测：buy_hold / ma_cross；支持复权、开盘成交、滑点、部分仓位与涨跌停检查。"""
     # Pin the run for the whole call: a reset in another request must not split
     # the history fetch and the derived result across two manifests.
     rid = run_id or _manifest_for("").run_id
     try:
-        if any(isinstance(v, bool) for v in (fast, slow, days, fee_bps)):
-            raise ValueError("fast/slow/days/fee_bps 必须是数字，不接受布尔值")
+        if any(
+            isinstance(v, bool)
+            for v in (fast, slow, days, fee_bps, slippage_bps, position_pct)
+        ):
+            raise ValueError("数值参数不接受布尔值")
         raw_symbol = str(symbol).replace(" ", "").strip().upper()
         if raw_symbol.isdigit() and raw_symbol.startswith("000"):
             raise ValueError(
@@ -917,8 +940,24 @@ def run_backtest(
         fast = int(fast)
         slow = int(slow)
         fee_bps = float(fee_bps)
+        slippage_bps = float(slippage_bps)
+        position_pct = float(position_pct)
         if not math.isfinite(fee_bps) or fee_bps < 0 or fee_bps > 200:
             raise ValueError("fee_bps 应在 0–200 之间且必须是有限数")
+        if not math.isfinite(slippage_bps) or slippage_bps < 0 or slippage_bps > 200:
+            raise ValueError("slippage_bps 应在 0–200 之间且必须是有限数")
+        if not math.isfinite(position_pct) or not 0 < position_pct <= 100:
+            raise ValueError("position_pct 应在 (0, 100] 之间")
+        execution = (execution or "next_close").lower()
+        if execution not in {"next_close", "next_open"}:
+            raise ValueError("execution 只支持 next_close / next_open")
+        adjust = (adjust or "none").lower()
+        if adjust not in {"none", "qfq", "hfq"}:
+            raise ValueError("adjust 只支持 none / qfq / hfq")
+        if price_limit_pct is not None:
+            price_limit_pct = float(price_limit_pct)
+            if not math.isfinite(price_limit_pct) or not 0 <= price_limit_pct <= 0.3:
+                raise ValueError("price_limit_pct 应在 0–0.3 之间（0 表示关闭）")
         days = int(days)
         if days < 5:
             raise ValueError("days 至少为 5（回测窗口过短）")
@@ -933,7 +972,7 @@ def run_backtest(
                     f"当前 days={days}、slow={slow}；不会自动扩大你给的窗口"
                 )
         n = days
-        history = get_history(sec.canonical, n, run_id=rid)
+        history = get_history(sec.canonical, n, adjust=adjust, run_id=rid)
     except (SymbolError, ValueError) as exc:
         return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
     except Exception as exc:
@@ -957,6 +996,32 @@ def run_backtest(
             run_id=rid,
         )
 
+    unverified_gaps = history["data"].get("calendar_unverified_gaps") or []
+    if unverified_gaps and not allow_calendar_gaps:
+        sample = "、".join(map(str, unverified_gaps[:5]))
+        return _error(
+            "run_backtest",
+            symbol,
+            {
+                "strategy": strategy,
+                "fast": fast,
+                "slow": slow,
+                "days": days,
+                "fee_bps": fee_bps,
+            },
+            ValueError(
+                f"交易日历显示 {len(unverified_gaps)} 个交易日两源共缺数据"
+                f"（{sample}），无法确认是停牌还是数据缺口；"
+                "确认后可传 allow_calendar_gaps=true"
+            ),
+            run_id=rid,
+        )
+
+    if price_limit_pct is None:
+        limit_pct = board_price_limit(sec)
+    else:
+        limit_pct = price_limit_pct or None
+
     try:
         result = compute_backtest(
             history["data"].get("days", []),
@@ -964,6 +1029,10 @@ def run_backtest(
             fast=fast,
             slow=slow,
             fee_bps=fee_bps,
+            slippage_bps=slippage_bps,
+            position_pct=position_pct,
+            execution=execution,
+            limit_pct=limit_pct,
         )
     except ValueError as exc:
         return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
@@ -978,12 +1047,24 @@ def run_backtest(
     result["demo"] = is_demo
     result["requested_days"] = n
     result["history_shortfall_days"] = shortfall
+    result["adjust"] = adjust
+    result["adjust_applied"] = history["data"].get("adjust_applied", adjust)
+    result["price_basis"] = history["data"].get("price_basis", adjust)
+    result["calendar_missing_days"] = history["data"].get("calendar_missing_days") or []
+    result["suspended_days"] = history["data"].get("suspended_days") or []
+    result["calendar_unverified_gaps"] = unverified_gaps
+    result["calendar_status"] = history["data"].get("calendar_status") or "unavailable"
     reasons = []
     if is_demo:
         reasons.append("演示数据（fixture），非真实行情；仅用于流程演示")
     if shortfall:
         reasons.append(
             f"历史只返回 {observed}/{n} 个交易日，按实际样本回测（不足部分未补造）"
+        )
+    if unverified_gaps:
+        reasons.append(
+            f"存在 {len(unverified_gaps)} 个未确认的日历缺口，已按 allow_calendar_gaps 继续；"
+            "成交可能顺延"
         )
     if result.get("overflow_metrics"):
         reasons.append(
@@ -1005,8 +1086,15 @@ def run_backtest(
             "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1；极端收益导致溢出时为空",
             "max_drawdown_pct": "min(净值 / 从初始净值 1 起算的滚动峰值 − 1) × 100；入场手续费计入回撤",
             "sharpe": "n−1 段相邻收盘区间收益的均值 / 标准差 × √252（首段含首个收盘建仓费），无风险利率按 0；不足 2 段或标准差为 0 时为空",
-            "execution": "buy_hold 首个收盘建仓并持有到期末；ma_cross 严格上穿买入、严格下穿卖出（相等保持仓位），收盘信号、下一根可用日线收盘成交（通常次日，源站漏行会顺延）；买入日从买入收盘起计收益，卖出日计到卖出收盘为止",
-            "fee": f"每次仓位变化按成交时净值 × {fee_bps} bps；ret_pct 为毛收益，open_position 为未平仓估值且未扣卖出费",
+            "execution": (
+                "信号收盘计算、下一根日线开盘成交"
+                if execution == "next_open"
+                else "信号收盘计算、下一根日线收盘成交"
+            )
+            + "；buy_hold 首个可执行价建仓；ma_cross 严格上穿买入、严格下穿卖出",
+            "sizing": f"目标仓位 {position_pct:g}%，按日再平衡，现金收益按 0",
+            "fee": f"每次仓位变化按成交名义金额 × {fee_bps} bps 手续费 + {slippage_bps} bps 滑点；ret_pct 为毛收益",
+            "adjust": f"价格口径 {adjust}",
         },
         run_id=rid,
         args={
@@ -1016,6 +1104,11 @@ def run_backtest(
             "days": n,
             "observations": observed,
             "fee_bps": fee_bps,
+            "slippage_bps": slippage_bps,
+            "position_pct": position_pct,
+            "execution": execution,
+            "adjust": adjust,
+            "limit_pct": limit_pct,
             "history_source": hprov.get("source"),
         },
         hash_exclude=("history_identity_verified", "demo"),

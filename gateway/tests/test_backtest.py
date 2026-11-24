@@ -11,6 +11,110 @@ def _rows(closes):
     return [{"date": f"2026-01-{i + 1:02d}", "close": c} for i, c in enumerate(closes)]
 
 
+def _ohlc_rows(closes, opens=None, highs=None, lows=None):
+    rows = _rows(closes)
+    for i, row in enumerate(rows):
+        row["open"] = opens[i] if opens else closes[i]
+        row["high"] = highs[i] if highs else max(row["open"], closes[i])
+        row["low"] = lows[i] if lows else min(row["open"], closes[i])
+    return rows
+
+
+def test_next_open_execution_uses_the_open_price():
+    rows = _ohlc_rows([10, 11, 12], opens=[9.5, 10.5, 11.5])
+    result = run_backtest(rows, strategy="buy_hold", fee_bps=0, execution="next_open")
+    assert result["metrics"]["total_return_pct"] == pytest.approx(26.3158, abs=1e-4)
+    assert result["trades_detail"][0]["entry"] == 9.5
+
+
+def test_slippage_worsens_the_entry_price():
+    result = run_backtest(
+        _rows([10, 11, 12]), strategy="buy_hold", fee_bps=0, slippage_bps=100
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(18.8119, abs=1e-4)
+
+
+def test_partial_position_earns_only_its_weight():
+    result = run_backtest(
+        _rows([10, 11, 11]), strategy="buy_hold", fee_bps=0, position_pct=50
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(5.0)
+    assert result["trades_detail"][0]["weight_pct"] == 50.0
+
+
+def test_partial_position_rebalances_daily():
+    # 50% weight: +5% then +4.5455%, compounding to 9.7727%.
+    result = run_backtest(
+        _rows([10, 11, 12]), strategy="buy_hold", fee_bps=0, position_pct=50
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(9.7727, abs=1e-4)
+
+
+def test_partial_fee_is_charged_on_traded_notional():
+    result = run_backtest(
+        _rows([10, 10, 10]), strategy="buy_hold", fee_bps=100, position_pct=50
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-0.5)
+
+
+def test_ma_cross_next_open_uses_next_open():
+    rows = _ohlc_rows([10, 9, 10, 11, 12], opens=[10, 9, 10, 10.5, 11.5])
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, fee_bps=0, execution="next_open"
+    )
+    assert result["trades_detail"][0]["entry"] == 10.5
+    assert result["metrics"]["total_return_pct"] == pytest.approx(14.2857, abs=1e-4)
+
+
+def test_limit_check_can_be_disabled():
+    rows = _ohlc_rows([10, 9, 10, 11, 12], highs=[10, 9, 10, 11, 12], lows=[10, 9, 10, 11, 12])
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, fee_bps=0, limit_pct=None
+    )
+    assert result["blocked_trades_count"] == 0
+
+
+def test_locked_limit_up_defers_the_buy():
+    rows = _ohlc_rows([10, 9, 10, 11, 12], highs=[10, 9, 10, 11, 12], lows=[10, 9, 10, 11, 12])
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, fee_bps=0, limit_pct=0.10
+    )
+    assert result["blocked_trades_count"] == 1
+    assert result["blocked_trades"][0]["date"] == "2026-01-04"
+    assert result["trades_detail"][0]["entry"] == 12
+
+
+def test_locked_limit_down_defers_the_sell():
+    rows = _ohlc_rows([10, 9, 10, 12, 9, 8, 8])
+    rows[3]["high"], rows[3]["low"] = 12.5, 11.5
+    rows[5]["high"] = rows[5]["low"] = 8.0
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, fee_bps=0, limit_pct=0.10
+    )
+    assert result["blocked_trades_count"] == 1
+    assert result["blocked_trades"][0]["side"] == "sell"
+    assert result["trades_detail"][0]["exit"] == 8.0
+
+
+def test_board_price_limits():
+    from yanzhi_gateway.server import board_price_limit
+    from yanzhi_gateway.utils import resolve_symbol
+
+    assert board_price_limit(resolve_symbol("600519.SH")) == 0.10
+    assert board_price_limit(resolve_symbol("300750.SZ")) == 0.20
+    assert board_price_limit(resolve_symbol("688981.SH")) == 0.20
+    assert board_price_limit(resolve_symbol("920001.BJ")) == 0.30
+
+
+def test_invalid_position_and_execution_are_rejected():
+    with pytest.raises(ValueError):
+        run_backtest(_rows([10, 11, 12]), strategy="buy_hold", position_pct=0)
+    with pytest.raises(ValueError):
+        run_backtest(_rows([10, 11, 12]), strategy="buy_hold", execution="same_day")
+    with pytest.raises(ValueError, match="开盘价"):
+        run_backtest(_rows([10, 11, 12]), strategy="buy_hold", execution="next_open")
+
+
 def test_buy_hold_metrics():
     result = run_backtest(_rows([100, 110, 121]), strategy="buy_hold", fee_bps=0)
     assert result["metrics"]["total_return_pct"] == pytest.approx(21.0)
@@ -478,6 +582,150 @@ def test_zero_vs_positive_close_is_a_conflict_not_a_match():
     assert cross["status"] == "conflict"
 
 
+def _fake_history_adapter(monkeypatch, em_raw, em_adj, sina):
+    from yanzhi_gateway.adapters import history_adapter as mod
+
+    class FakeCal:
+        status = "cached"
+
+        def missing(self, start, end, present):
+            return []
+
+    class Adapter(mod.HistoryAdapter):
+        def _eastmoney(self, sec, days, adjust="none"):
+            return list(em_adj if adjust != "none" else em_raw)
+
+        def _sina(self, sec, days):
+            return list(sina)
+
+    monkeypatch.setattr(mod, "_CALENDAR", FakeCal())
+    return Adapter()
+
+
+def _bar(date, close, volume=1000.0):
+    return {
+        "date": date,
+        "open": close,
+        "high": close,
+        "low": close,
+        "close": close,
+        "volume": volume,
+        "amount": close * volume,
+    }
+
+
+def test_adjusted_history_uses_adjusted_prices_with_raw_identity(monkeypatch):
+    raw = [_bar(f"2026-01-0{i}", 10.0 + i) for i in range(1, 6)]
+    adj = [_bar(f"2026-01-0{i}", 5.0 + i) for i in range(1, 6)]
+    adapter = _fake_history_adapter(monkeypatch, raw, adj, raw)
+    result = adapter.get_history("600519", 5, adjust="qfq")
+    assert [row["close"] for row in result.data["days"]] == [6.0, 7.0, 8.0, 9.0, 10.0]
+    assert result.data["price_basis"] == "qfq"
+    assert result.fields["price_basis"] == "qfq"
+    assert result.identity_verified is True
+
+
+def test_adjust_falls_back_to_raw_with_a_warning(monkeypatch):
+    from yanzhi_gateway.adapters import history_adapter as mod
+
+    bars = [_bar(f"2026-01-0{i}", 10.0 + i) for i in range(1, 6)]
+
+    class FakeCal:
+        status = "cached"
+
+        def missing(self, start, end, present):
+            return []
+
+    class Adapter(mod.HistoryAdapter):
+        def _eastmoney(self, sec, days, adjust="none"):
+            return [] if adjust != "none" else list(bars)
+
+        def _sina(self, sec, days):
+            return list(bars)
+
+    monkeypatch.setattr(mod, "_CALENDAR", FakeCal())
+    result = Adapter().get_history("600519", 5, adjust="qfq")
+    assert result.data["price_basis"] == "raw_fallback"
+    assert result.data["adjust_applied"] == "none"
+    assert "未复权" in result.degraded_reason
+
+
+def test_calendar_unavailable_degrades_without_rejecting(monkeypatch):
+    from yanzhi_gateway.adapters import history_adapter as mod
+
+    bars = [_bar(f"2026-01-0{i}", 10.0) for i in range(1, 6)]
+
+    class FakeCal:
+        status = "unavailable"
+
+        def missing(self, start, end, present):
+            return []
+
+    class Adapter(mod.HistoryAdapter):
+        def _eastmoney(self, sec, days, adjust="none"):
+            return list(bars)
+
+        def _sina(self, sec, days):
+            return list(bars)
+
+    monkeypatch.setattr(mod, "_CALENDAR", FakeCal())
+    result = Adapter().get_history("600519", 5, adjust="none")
+    assert result.data["calendar_status"] == "unavailable"
+    assert result.data["calendar_unverified_gaps"] == []
+    assert result.degraded is True
+
+
+def test_calendar_flags_a_day_both_sources_miss(monkeypatch):
+    from yanzhi_gateway.adapters import history_adapter as mod
+
+    bars = [_bar(d, 10.0) for d in ("2026-01-05", "2026-01-06", "2026-01-08", "2026-01-09")]
+
+    class FakeCal:
+        status = "cached"
+
+        def missing(self, start, end, present):
+            return ["2026-01-07"]
+
+    class Adapter(mod.HistoryAdapter):
+        def _eastmoney(self, sec, days, adjust="none"):
+            return list(bars)
+
+        def _sina(self, sec, days):
+            return list(bars)
+
+    monkeypatch.setattr(mod, "_CALENDAR", FakeCal())
+    result = Adapter().get_history("600519", 5, adjust="none")
+    assert result.data["calendar_unverified_gaps"] == ["2026-01-07"]
+    assert result.degraded is True
+
+
+def test_calendar_gap_with_suspension_placeholder_is_not_a_data_gap(monkeypatch):
+    from yanzhi_gateway.adapters import history_adapter as mod
+
+    bars = [_bar(d, 10.0) for d in ("2026-01-05", "2026-01-06", "2026-01-08", "2026-01-09")]
+    suspended = _bar("2026-01-07", 10.0, volume=0.0)
+    suspended["amount"] = 0.0
+    suspended["suspended"] = True
+
+    class FakeCal:
+        status = "cached"
+
+        def missing(self, start, end, present):
+            return ["2026-01-07"]
+
+    class Adapter(mod.HistoryAdapter):
+        def _eastmoney(self, sec, days, adjust="none"):
+            return list(bars)
+
+        def _sina(self, sec, days):
+            return list(bars) + [dict(suspended)]
+
+    monkeypatch.setattr(mod, "_CALENDAR", FakeCal())
+    result = Adapter().get_history("600519", 5, adjust="none")
+    assert result.data["suspended_days"] == ["2026-01-07"]
+    assert result.data["calendar_unverified_gaps"] == []
+
+
 def test_primary_missing_trading_day_is_detected():
     from yanzhi_gateway.adapters.history_adapter import _compare_history
 
@@ -624,7 +872,7 @@ def test_gateway_refuses_history_with_a_missing_trading_day(monkeypatch, tmp_pat
     class FakeHistory:
         name = "fake-history"
 
-        def get_history(self, symbol, days=120):
+        def get_history(self, symbol, days=120, adjust="none"):
             return AdapterResult(
                 data={
                     "symbol": "600519",
@@ -913,7 +1161,7 @@ def test_derived_backtest_keeps_live_conflict_evidence(monkeypatch, tmp_path):
     class FakeHistory:
         name = "fake-history"
 
-        def get_history(self, symbol, days=120):
+        def get_history(self, symbol, days=120, adjust="none"):
             return AdapterResult(
                 data=trusted["data"],
                 source="eastmoney",
@@ -961,7 +1209,7 @@ def test_stale_cache_with_a_gap_is_not_preferred(monkeypatch):
     class FakeHistory:
         name = "fake-history"
 
-        def get_history(self, symbol, days=120):
+        def get_history(self, symbol, days=120, adjust="none"):
             return AdapterResult(
                 data={
                     "symbol": "600519",
@@ -1011,7 +1259,7 @@ def test_short_live_window_is_not_masked_by_a_longer_stale_cache(monkeypatch):
     class FakeHistory:
         name = "fake-history"
 
-        def get_history(self, symbol, days=120):
+        def get_history(self, symbol, days=120, adjust="none"):
             return AdapterResult(
                 data={
                     "symbol": "600519",
@@ -1061,7 +1309,7 @@ def test_invalid_live_close_blocks_the_stale_preference(monkeypatch):
     class FakeHistory:
         name = "fake-history"
 
-        def get_history(self, symbol, days=120):
+        def get_history(self, symbol, days=120, adjust="none"):
             days_rows = [{"date": f"2026-01-0{i}", "close": 10.0} for i in range(1, 6)]
             days_rows[2]["close"] = 0.0
             return AdapterResult(

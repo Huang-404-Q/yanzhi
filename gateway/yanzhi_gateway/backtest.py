@@ -1,13 +1,13 @@
 """Transparent daily backtest over the gateway's own history rows.
 
-Rules are deliberately simple and stated in the output:
-- signal is computed on a close, position changes execute at the NEXT close;
-- a position earns only the close-to-close move it was actually held through,
-  so the execution day's own move before the trade is never credited;
-- fee_bps is charged on the traded notional (all-in) at each position change,
-  per side, no slippage;
-- prices are the source's unadjusted daily closes; dividends are ignored.
-No look-ahead: a position taken at close i only earns returns after close i.
+Rules are stated in the output, not hidden in the code:
+- signal at a close; execution at the next close or next open;
+- a position earns only the price move it was held through (open/close segments);
+- fees and slippage are charged on the traded notional;
+- position_pct is a daily-rebalanced target weight; the rest is cash earning 0;
+- optional price-limit check blocks fills on a locked limit-up/limit-down day;
+- prices may be adjusted upstream; this engine receives whatever basis it is given.
+No look-ahead: a signal at bar i is executed at bar i+1.
 """
 
 from __future__ import annotations
@@ -17,29 +17,36 @@ from fractions import Fraction
 from typing import Any
 
 STRATEGIES = ("buy_hold", "ma_cross")
+EXECUTIONS = ("next_close", "next_open")
 
 
 def _log_ratio(before: float, after: float) -> float:
-    """log(after/before) without losing a tiny difference to log rounding.
-
-    Sterbenz: when before and after are close, their difference is exact, so
-    log1p((after-before)/before) keeps precision that log(after)-log(before) loses.
-    """
+    """log(after/before) without losing a tiny difference to log rounding."""
     rel = (after - before) / before
     if rel > -1 and math.isfinite(rel):
         return math.log1p(rel)
     return math.log(after) - math.log(before)
 
 
+def _log_growth(weight: float, log_return: float) -> float:
+    """log(1 + weight * (exp(log_return) - 1)), safe for extreme moves."""
+    if weight <= 0:
+        return 0.0
+    if weight >= 1:
+        return log_return
+    if log_return > 700:
+        # w * exp(r) dominates the (1-w) cash term.
+        return math.log(weight) + log_return
+    return math.log1p(weight * math.expm1(log_return))
+
+
 def _ma(values: list[float], window: int) -> list[Fraction | None]:
-    """Exact moving average of the binary floats.
+    """Exact moving average of the decimal prices.
 
     Float averages make economically equal lines differ by an ulp, while genuine
     tiny crosses can be only 1–2 ulp. Exact rational sums separate the two
     without an arbitrary tolerance (and cannot overflow).
     """
-    # Use the decimal text, not the binary value: 10.08/10.06/10.04 average to
-    # 10.05 economically, while their binary floats differ by ~1e-16.
     exact = [Fraction(str(value)) for value in values]
     out: list[Fraction | None] = []
     running = Fraction(0)
@@ -51,6 +58,30 @@ def _ma(values: list[float], window: int) -> list[Fraction | None]:
     return out
 
 
+def _valid_price(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) and number > 0 else None
+
+
+def _locked_limit(
+    side: str, price: float, high: float | None, low: float | None,
+    prev_close: float, limit_pct: float,
+) -> bool:
+    """A locked limit day has high == low at the limit price."""
+    if high is None or low is None:
+        return False
+    if abs(high - low) > 0.005:
+        return False
+    up = round(prev_close * (1 + limit_pct), 2)
+    down = round(prev_close * (1 - limit_pct), 2)
+    if side == "buy":
+        return price >= up - 0.005
+    return price <= down + 0.005
+
+
 def run_backtest(
     rows: list[dict[str, Any]],
     *,
@@ -58,22 +89,25 @@ def run_backtest(
     fast: int = 20,
     slow: int = 60,
     fee_bps: float = 5.0,
+    slippage_bps: float = 0.0,
+    position_pct: float = 100.0,
+    execution: str = "next_close",
+    limit_pct: float | None = None,
 ) -> dict[str, Any]:
     if strategy not in STRATEGIES:
         raise ValueError(f"unsupported strategy: {strategy}")
-    if not math.isfinite(fee_bps) or fee_bps < 0:
-        raise ValueError("fee_bps must be a finite non-negative number")
-    # Missing/zero closes are trading halts, not "no move". Compressing them
-    # would turn a two-day gap into one day's return and mis-date every later
-    # execution, so refuse the window instead of silently dropping rows.
+    if execution not in EXECUTIONS:
+        raise ValueError("execution must be next_close or next_open")
+    for name, value in (("fee_bps", fee_bps), ("slippage_bps", slippage_bps)):
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be a finite non-negative number")
+    if not math.isfinite(position_pct) or not 0 < position_pct <= 100:
+        raise ValueError("position_pct must be in (0, 100]")
+    weight = position_pct / 100
+
     invalid = []
     for row in rows:
-        try:
-            value = float(row.get("close"))
-        except (TypeError, ValueError):
-            invalid.append(str(row.get("date")))
-            continue
-        if not math.isfinite(value) or value <= 0:
+        if _valid_price(row.get("close")) is None:
             invalid.append(str(row.get("date")))
     if invalid:
         sample = "、".join(invalid[:5]) + ("…" if len(invalid) > 5 else "")
@@ -86,8 +120,21 @@ def run_backtest(
             raise ValueError("ma_cross requires 1 <= fast < slow")
         if len(bars) <= slow + 1:
             raise ValueError(f"ma_cross needs more than {slow + 1} bars")
+    if execution == "next_open":
+        missing_open = [
+            str(row.get("date")) for row in bars[1:]
+            if _valid_price(row.get("open")) is None
+        ]
+        if missing_open:
+            raise ValueError(
+                "next_open 执行需要每根日线的开盘价；缺失："
+                + "、".join(missing_open[:5])
+            )
 
     closes = [float(row["close"]) for row in bars]
+    opens = [_valid_price(row.get("open")) for row in bars]
+    highs = [_valid_price(row.get("high")) for row in bars]
+    lows = [_valid_price(row.get("low")) for row in bars]
     dates = [str(row.get("date")) for row in bars]
     n = len(closes)
 
@@ -95,9 +142,6 @@ def run_backtest(
         signals = [1] * n
     else:
         fast_ma, slow_ma = _ma(closes, fast), _ma(closes, slow)
-        # Strict crossover state: long only after the fast line has been at or
-        # below the slow line and then rises above it. A window that starts
-        # already above does not back-fill an entry.
         signals: list[int] = []
         armed = False
         state = 0
@@ -106,28 +150,25 @@ def run_backtest(
                 signals.append(0)
                 continue
             if fast_ma[i] < slow_ma[i]:
-                # Strict death cross: equality alone does not exit.
                 armed = True
                 state = 0
             elif fast_ma[i] > slow_ma[i]:
                 state = 1 if armed else 0
-            # Equality neither arms an entry nor exits: only a strict below
-            # followed by a strict above is a crossover.
+            # Equality neither arms an entry nor exits.
             signals.append(state)
 
     fee = fee_bps / 10_000
+    slippage = slippage_bps / 10_000
     trades: list[dict[str, Any]] = []
+    blocked: list[dict[str, Any]] = []
     log_equity = 0.0
     daily_returns: list[float | None] = []
     daily_logs: list[float] = []
-    held_intervals = 0
+    exposure_sum = 0.0
     entry_date = entry_price = None
-
     open_position: dict[str, Any] | None = None
 
     def expm1_or_none(value: float) -> float | None:
-        # exp(709.78) is the largest finite float; only reject beyond that, and
-        # still verify the result (rounding at the boundary can overflow).
         if not math.isfinite(value) or value > 709.7:
             return None
         try:
@@ -135,7 +176,6 @@ def run_backtest(
         except OverflowError:
             return None
         return result if math.isfinite(result) else None
-
 
     def pct(value: float | None) -> float | None:
         if value is None:
@@ -147,75 +187,118 @@ def run_backtest(
         nonlocal open_position
         if entry_date is None or not entry_price:
             return
-        # Work in logs: `exit/entry` can overflow even when both prices are finite.
         log_gross = _log_ratio(entry_price, exit_price)
         sides = 1 if open_trade else 2
         log_net = log_gross + sides * math.log1p(-fee)
         trade: dict[str, Any] = {
             "entry_date": entry_date,
-            "entry": entry_price,
+            "entry": round(entry_price, 4),
             "ret_pct": pct(expm1_or_none(log_gross)),
             "net_ret_pct": pct(expm1_or_none(log_net)),
+            "weight_pct": round(weight * 100, 2),
         }
         if open_trade:
-            # Not a sale: the last close is a valuation mark, not an exit price,
-            # and the exit fee has not been charged.
             trade.update(
                 {
                     "open": True,
                     "realized": False,
                     "mark_date": exit_date,
-                    "mark_price": exit_price,
+                    "mark_price": round(exit_price, 4),
                 }
             )
             open_position = dict(trade)
         else:
             trade.update(
-                {"exit_date": exit_date, "exit": exit_price, "realized": True}
+                {
+                    "exit_date": exit_date,
+                    "exit": round(exit_price, 4),
+                    "realized": True,
+                }
             )
         trades.append(trade)
 
-    # buy_hold is invested from the first close; timing strategies start flat.
-    held = 0
+    # buy_hold enters on the first bar; timing strategies start flat.
+    held = 0.0
+    held_before_day = 0.0
     if strategy == "buy_hold":
-        log_equity += math.log1p(-fee)
-        held = 1
-        entry_date, entry_price = dates[0], closes[0]
+        first_raw = (opens[0] if execution == "next_open" else closes[0]) or closes[0]
+        exec_price = first_raw * (1 + slippage)
+        log_equity += math.log1p(-fee * weight)
+        log_equity += _log_growth(weight, _log_ratio(exec_price, first_raw))
+        held = weight
+        entry_date, entry_price = dates[0], exec_price
+        if execution == "next_open":
+            log_equity += _log_growth(weight, _log_ratio(first_raw, closes[0]))
     log_marks = [0.0]
     if strategy == "buy_hold":
-        # Record the post-entry mark so the entry fee appears as a drawdown even
-        # if the next bar rallies above the starting capital.
         log_marks.append(log_equity)
     prev_log = 0.0
 
     for i in range(1, n):
-        # The close-to-close move belongs to the position held BEFORE today's
-        # trade; today's trade happens at today's close and earns nothing yet.
-        # Log differences neither overflow nor cancel for extreme moves.
-        if held:
-            log_equity += _log_ratio(closes[i - 1], closes[i])
-            held_intervals += 1
-        target = signals[i - 1]  # signal seen at yesterday's close
-        if target != held:
-            log_equity += math.log1p(-fee)
-            if target == 1:
-                entry_date, entry_price = dates[i], closes[i]
+        held_before_day = held
+        raw_exec = (opens[i] if execution == "next_open" else closes[i]) or closes[i]
+        # Before the trade: move from the previous close to the execution price.
+        if execution == "next_open" and held > 0:
+            log_equity += _log_growth(held, _log_ratio(closes[i - 1], raw_exec))
+        elif execution == "next_close" and held > 0:
+            log_equity += _log_growth(held, _log_ratio(closes[i - 1], closes[i]))
+
+        target = weight if signals[i - 1] else 0.0
+        traded_here = False
+        if abs(target - held) > 1e-12:
+            side = "buy" if target > held else "sell"
+            prev_close = closes[i - 1]
+            locked = False
+            if limit_pct:
+                locked = _locked_limit(
+                    side, raw_exec, highs[i], lows[i], prev_close, limit_pct
+                )
+            if locked:
+                blocked.append(
+                    {
+                        "date": dates[i],
+                        "side": side,
+                        "reason": "涨跌停封板，无法成交",
+                        "price": round(raw_exec, 4),
+                    }
+                )
             else:
-                close_trade(dates[i], closes[i], open_trade=False)
-                entry_date = entry_price = None
-            held = target
-        # The first sample is measured from initial capital, so an entry fee
-        # paid at the first close is part of the return series (and Sharpe),
-        # not hidden by taking the post-fee equity as the starting mark.
+                log_equity += math.log1p(-fee * abs(target - held))
+                exec_price = raw_exec * (1 + slippage) if side == "buy" else raw_exec * (1 - slippage)
+                # Mark the traded slice at the actual fill, not at the raw price.
+                before, after = (
+                    (exec_price, raw_exec) if side == "buy" else (raw_exec, exec_price)
+                )
+                log_equity += _log_growth(
+                    abs(target - held), _log_ratio(before, after)
+                )
+                if side == "buy":
+                    entry_date, entry_price = dates[i], exec_price
+                else:
+                    close_trade(dates[i], exec_price, open_trade=False)
+                    entry_date = entry_price = None
+                held = target
+                traded_here = True
+
+        # After the trade: open -> close belongs to the new position.
+        if execution == "next_open" and held > 0:
+            log_equity += _log_growth(held, _log_ratio(raw_exec, closes[i]))
+
+        if execution == "next_close":
+            day_held = held_before_day
+        else:
+            day_held = held_before_day if held_before_day > 0 else (held if traded_here else 0.0)
+        exposure_sum += day_held
+
         delta = log_equity - prev_log
         if abs(delta) < 1e-15:
-            delta = 0.0  # economically zero (fee vs one-tick move cancels)
+            delta = 0.0
         daily_returns.append(expm1_or_none(delta))
         daily_logs.append(delta)
         prev_log = log_equity
         log_marks.append(log_equity)
 
-    if held == 1 and entry_date is not None and entry_price:
+    if held > 0 and entry_date is not None and entry_price:
         close_trade(dates[-1], closes[-1], open_trade=True)
 
     total = expm1_or_none(log_equity)
@@ -225,26 +308,35 @@ def run_backtest(
     for mark in log_marks:
         peak_log = max(peak_log, mark)
         max_dd = min(max_dd, math.expm1(mark - peak_log))
+
     sharpe = None
+    sharpe_reason = ""
     if daily_logs and max(daily_logs) > 709.7:
-        # At least one simple return is not representable. Compare segments in
-        # a common exponent space instead of capping them to the same value.
         max_log = max(daily_logs)
         scaled = [math.exp(delta - max_log) for delta in daily_logs]
         mean_s = sum(scaled) / len(scaled)
         var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
         if len(scaled) >= 2 and var_s > 1e-18:
             sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
+        else:
+            sharpe_reason = "零或不可辨识的日收益波动"
     else:
         finite_returns = [r for r in daily_returns if r is not None]
         scale = max((abs(r) for r in finite_returns), default=0.0)
-        if len(finite_returns) >= 2 and scale > 0 and math.isfinite(scale):
+        if len(finite_returns) < 2:
+            sharpe_reason = "有效收益段不足 2"
+        elif scale == 0 or not math.isfinite(scale):
+            sharpe_reason = "零或不可辨识的日收益波动"
+        else:
             scaled = [r / scale for r in finite_returns]
             mean_s = sum(scaled) / len(scaled)
             var_s = sum((r - mean_s) ** 2 for r in scaled) / len(scaled)
             if var_s > 1e-18:
                 sharpe = mean_s / (var_s ** 0.5) * (252 ** 0.5)
-    exposure = held_intervals / (n - 1)
+            else:
+                sharpe_reason = "零或不可辨识的日收益波动"
+
+    exposure = exposure_sum / (n - 1)
     benchmark = expm1_or_none(_log_ratio(closes[0], closes[-1]))
     total_pct = pct(total)
     cagr_pct = pct(cagr)
@@ -259,34 +351,50 @@ def run_backtest(
         )
         if value is None
     ]
-
+    assumptions = [
+        "buy_hold 在窗口首个可执行价建仓并持有到窗口末；期末不强制卖出，不扣卖出费",
+        "ma_cross 严格上穿买入、严格下穿卖出；fast 等于 slow 时保持原仓位；窗口开头已在上方不会追买",
+        (
+            "信号收盘计算，下一交易日开盘价成交"
+            if execution == "next_open"
+            else "信号收盘计算，下一交易日收盘价成交"
+        ),
+        f"目标仓位 {position_pct:g}%（按日再平衡，其余现金收益按 0）",
+        f"每次仓位变化按成交名义金额收取 {fee_bps} bps 手续费 + {slippage_bps} bps 滑点",
+        (
+            f"按涨跌停幅度 {limit_pct * 100:.0f}% 检查封板；封板日不成交并顺延"
+            if limit_pct
+            else "未启用涨跌停封板检查"
+        ),
+        "年化按 252 个交易日；夏普用 n−1 段日收益，无风险利率按 0，波动不可辨识时为空",
+        "基准与交易明细 ret_pct 为毛收益；net_ret_pct 已扣手续费；open=true 为未平仓估值",
+    ]
     return {
         "strategy": strategy,
-        "params": {"fast": fast, "slow": slow, "fee_bps": fee_bps} if strategy == "ma_cross" else {"fee_bps": fee_bps},
+        "params": {
+            "fee_bps": fee_bps,
+            "slippage_bps": slippage_bps,
+            "position_pct": position_pct,
+            "execution": execution,
+            "limit_pct": limit_pct,
+            **({"fast": fast, "slow": slow} if strategy == "ma_cross" else {}),
+        },
         "window": {"start": dates[0], "end": dates[-1], "observations": n},
         "metrics": {
             "total_return_pct": total_pct,
             "cagr_pct": cagr_pct,
             "max_drawdown_pct": max_dd_pct,
             "sharpe": round(sharpe, 4) if sharpe is not None and math.isfinite(sharpe) else None,
+            "sharpe_reason": sharpe_reason or None,
             "exposure_pct": pct(exposure),
             "trades": len(trades),
         },
         "benchmark_buy_hold_pct": benchmark_pct,
         "overflow_metrics": overflow_metrics,
+        "blocked_trades": blocked[:100],
+        "blocked_trades_count": len(blocked),
         "trades_detail": trades[:100],
         "trades_truncated": len(trades) > 100,
-        # Kept outside the 100-row cap: truncation must not hide that a position
-        # is still open at the end of the window.
         "open_position": open_position,
-        "assumptions": [
-            "buy_hold 在窗口首个收盘价建仓并持有到窗口末；期末不强制卖出，不扣卖出费",
-            "ma_cross 严格上穿买入、严格下穿卖出；fast 等于 slow 时保持原仓位，窗口开头已在上方不会追买",
-            "买入日从买入收盘起计收益；卖出日计到卖出收盘为止（卖出前当日涨跌仍归原持仓）",
-            f"每次仓位变化按成交时净值收取 {fee_bps} bps 手续费，未计滑点",
-            "全仓、仅收盘成交；未模拟停牌、涨跌停无法成交、滑点与冲击成本",
-            "使用源站未复权日收盘价，未计分红与拆股调整",
-            "年化按 252 个交易日折算；夏普用 n−1 段相邻收盘区间收益（首段含首个收盘建仓费），无风险利率按 0，收益段不足 2 或波动为 0 时为空",
-            "基准与交易明细 ret_pct 为毛收益；net_ret_pct 已扣该笔手续费；open=true 为未平仓估值",
-        ],
+        "assumptions": assumptions,
     }

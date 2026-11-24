@@ -45,7 +45,7 @@ class FixtureAdapter(DataAdapter):
             data=data, source="fixture", endpoint="fixture/profile", as_of=as_of
         )
 
-    def get_history(self, symbol: str, days: int = 120) -> AdapterResult:
+    def get_history(self, symbol: str, days: int = 120, adjust: str = "none") -> AdapterResult:
         data, as_of = self._load(symbol, "history")
         rows = data.get("days", [])[-days:]
         return AdapterResult(
@@ -54,7 +54,11 @@ class FixtureAdapter(DataAdapter):
             endpoint="fixture/history",
             as_of=rows[-1]["date"] if rows else as_of,
             unit="CNY",
-            fields={"price": {"unit": "CNY"}, "volume": {"unit": "shares"}},
+            fields={
+                "price": {"unit": "CNY"},
+                "volume": {"unit": "shares"},
+                "price_basis": adjust,
+            },
             # Demo rows must never be cited as identity-verified history.
             identity_verified=False,
         )

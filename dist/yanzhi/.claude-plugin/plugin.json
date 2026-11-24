@@ -1,6 +1,6 @@
 {
   "name": "yanzhi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Traceable, reproducible A-share research assistant. Every number has a source; every analysis can be re-run.",
   "author": {
     "name": "YanZhi contributors"
