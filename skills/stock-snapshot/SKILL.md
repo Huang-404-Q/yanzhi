@@ -28,9 +28,9 @@ description: 生成 A 股公司的「可信速览」——行情、公司信息�
 
 1. 调用 `reset_run_manifest`，保存 `run_id`。
 2. 并行调用（都带 `run_id`）：
-   - `get_profile(symbol, run_id=...)` —— 名称、行业、上市时间、股本
+   - `get_profile(symbol, run_id=...)` —— 名称、行业、上市时间、股本（当前快照；历史 as_of 明确拒绝）
    - `get_quote(symbol, run_id=...)` —— 价格、涨跌幅、成交额、换手率、PE/PB、市值
-   - `get_financials(symbol, periods=4, run_id=...)` —— 最近 4 个报告期关键指标
+   - `get_financials(symbol, periods=4, as_of?, run_id=...)` —— 最近 4 个报告期关键指标；`as_of` 只取已披露期
 3. 调用 `get_run_manifest(expected_run_id=run_id, symbol=代码)`，取 `data_digest`、`evidence_digest`；`consistent=false` 时标为不可用。
 4. 按下面模板输出。
 

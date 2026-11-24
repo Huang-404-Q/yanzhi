@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from datetime import date, timedelta
 
 import pytest
 
@@ -8,7 +9,11 @@ from yanzhi_gateway.backtest import run_backtest
 
 
 def _rows(closes):
-    return [{"date": f"2026-01-{i + 1:02d}", "close": c} for i, c in enumerate(closes)]
+    start = date(2026, 1, 1)
+    return [
+        {"date": (start + timedelta(days=i)).isoformat(), "close": c}
+        for i, c in enumerate(closes)
+    ]
 
 
 def _ohlc_rows(closes, opens=None, highs=None, lows=None):
@@ -110,8 +115,8 @@ def test_next_vwap_execution_uses_daily_vwap():
     rows = _ohlc_rows([10, 11, 12])
     vwaps = [9.8, 10.8, 11.8]
     for row, vwap in zip(rows, vwaps):
-        row["volume"] = 1000.0
-        row["amount"] = vwap * 1000.0
+        row["volume"] = 1_000_000.0
+        row["amount"] = vwap * 1_000_000.0
     result = run_backtest(rows, strategy="buy_hold", fee_bps=0, execution="next_vwap")
     assert result["trades_detail"][0]["entry"] == 9.8
     assert result["metrics"]["total_return_pct"] == pytest.approx(22.4490, abs=1e-4)
@@ -127,7 +132,8 @@ def test_impact_cost_is_charged_like_slippage():
 def test_participation_cap_partially_fills_then_carries():
     rows = _ohlc_rows([10, 11, 12])
     for row in rows:
-        row["volume"] = 1000.0  # 10k CNY/day, far below a 1m order
+        row["volume"] = 1000.0
+        row["amount"] = row["close"] * 1000.0  # 10k CNY/day, far below a 1m order
     result = run_backtest(
         rows,
         strategy="buy_hold",
@@ -213,12 +219,15 @@ def test_buy_hold_metrics():
     assert result["open_position"]["mark_date"] == "2026-01-03"
 
 
-def test_fee_exactly_offsetting_a_tick_move_has_no_sharpe():
+def test_fee_exactly_offsetting_a_tick_move_has_zero_total():
+    # The entry fee is paid on the notional that can actually be bought, so a
+    # 5 bps fee and a +5 bps move cancel in total return. They still fall on
+    # different days, so the Sharpe sample is not artificially empty.
     result = run_backtest(
         _rows([19.99, 20, 20, 20, 20]), strategy="buy_hold", fee_bps=5
     )
-    assert result["metrics"]["sharpe"] is None
     assert result["metrics"]["total_return_pct"] == pytest.approx(0.0, abs=1e-9)
+    assert result["metrics"]["sharpe"] is not None
 
 
 def test_economically_identical_returns_have_no_sharpe():
@@ -247,23 +256,25 @@ def test_flat_geometric_series_has_no_sharpe():
 
 
 def test_entry_fee_counts_as_drawdown():
+    # 2% is paid on 98.0392% of equity (the largest cash-solvent notional),
+    # so the fee is 1.9608% of capital, not 2% of a notional that cannot be paid for.
     result = run_backtest(_rows([100, 100, 100, 100, 100]), strategy="buy_hold", fee_bps=200)
-    assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-2.0)
+    assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-1.9608, abs=1e-4)
 
 
 def test_entry_fee_drawdown_survives_a_rally():
-    # 0.98 after the entry fee, then +10%: peak 1.078 must not erase the -2% dip.
+    # 0.980392 after the entry fee, then +10%: peak 1.078431 must not erase the dip.
     result = run_backtest(_rows([100, 110, 110, 110, 110]), strategy="buy_hold", fee_bps=200)
-    assert result["metrics"]["total_return_pct"] == pytest.approx(7.8, abs=1e-4)
-    assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-2.0)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(7.8431, abs=1e-4)
+    assert result["metrics"]["max_drawdown_pct"] == pytest.approx(-1.9608, abs=1e-4)
 
 
-def test_entry_fee_is_in_the_sharpe_sample():
-    # First interval: +1% price move minus 2% entry fee = -1.02%; total is also
-    # -1.02%, so Sharpe must be negative, not +9.17.
+def test_close_to_close_returns_exclude_the_entry_day_intraday_move():
+    # Total return keeps the 2% entry fee and the +1% move, but the daily
+    # Sharpe interval starts at bar 0's close: [0.98%, 0, 0, 0].
     result = run_backtest(_rows([100, 101, 101, 101, 101]), strategy="buy_hold", fee_bps=200)
-    assert result["metrics"]["total_return_pct"] == pytest.approx(-1.02, abs=1e-4)
-    assert result["metrics"]["sharpe"] == pytest.approx(-9.1652, abs=1e-3)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-0.9804, abs=1e-4)
+    assert result["metrics"]["sharpe"] == pytest.approx(9.1652, abs=1e-3)
 
 
 def test_sell_day_move_belongs_to_the_old_position():
@@ -503,11 +514,12 @@ def test_ma_cross_round_trip_uses_execution_prices():
 
 
 def test_fee_is_charged_on_traded_notional():
-    # 100 bps per side on an all-in trade: 0.99 * 0.5 * 1.5 * 0.99 - 1.
+    # Fees are cash outflows on the notional actually traded (entry and exit),
+    # not a flat 1% of starting equity.
     result = run_backtest(
         _rows([10, 9, 10, 20, 20, 10, 15]), strategy="ma_cross", fast=2, slow=3, fee_bps=100
     )
-    assert result["metrics"]["total_return_pct"] == pytest.approx(-26.4925, abs=1e-4)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-26.4851, abs=1e-4)
     closed = [trade for trade in result["trades_detail"] if not trade.get("open")]
     assert closed[-1]["ret_pct"] == pytest.approx(-25.0)
     assert closed[-1]["net_ret_pct"] == pytest.approx(-26.4925, abs=1e-4)
@@ -701,7 +713,9 @@ def test_adjusted_history_uses_adjusted_prices_with_raw_identity(monkeypatch):
     adj = [_bar(f"2026-01-0{i}", 5.0 + i) for i in range(1, 6)]
     adapter = _fake_history_adapter(monkeypatch, raw, adj, raw)
     result = adapter.get_history("600519", 5, adjust="qfq")
-    assert [row["close"] for row in result.data["days"]] == [6.0, 7.0, 8.0, 9.0, 10.0]
+    closes = [row["close"] for row in result.data["days"]]
+    assert closes[0] == pytest.approx(11.0)
+    assert closes[-1] == pytest.approx(11.0 * 10.0 / 6.0)
     assert result.data["price_basis"] == "qfq"
     assert result.fields["price_basis"] == "qfq"
     assert result.identity_verified is True
@@ -1052,6 +1066,7 @@ def test_live_conflict_is_kept_when_stale_data_is_used(monkeypatch):
             return None
 
     monkeypatch.setattr(srv, "_cache", FakeCache())
+    monkeypatch.setattr(srv, "_history_cache_crossed_close", lambda payload: False)
 
     def loader():
         return AdapterResult(
@@ -1268,6 +1283,7 @@ def test_derived_backtest_keeps_live_conflict_evidence(monkeypatch, tmp_path):
 
     monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
     monkeypatch.setattr(srv, "_cache", FakeCache())
+    monkeypatch.setattr(srv, "_history_cache_crossed_close", lambda payload: False)
     result = srv.run_backtest("600519", strategy="buy_hold", days=5)
     prov = result["provenance"]
     assert prov["cache_state"] == "stale"
@@ -1453,3 +1469,302 @@ def test_backtest_params_and_history_source_reach_the_manifest(monkeypatch, tmp_
     assert entry["args"]["days"] == 10
     assert entry["args"]["history_source"] == "fixture"
     assert result["provenance"]["fields"]["identity_verified"] is False
+
+
+def test_adjusted_series_missing_a_traded_day_is_rejected(monkeypatch):
+    raw = [_bar(f"2026-01-0{i}", 10.0) for i in range(1, 6)]
+    adj = [raw[0], raw[1], raw[3], raw[4]]
+    adapter = _fake_history_adapter(monkeypatch, raw, adj, raw)
+    result = adapter.get_history("600519", 5, adjust="qfq")
+    assert result.data["adjusted_missing_days"] == ["2026-01-03"]
+    assert result.identity_verified is False
+
+
+def test_adjusted_series_with_only_a_suspended_row_falls_back(monkeypatch):
+    raw = [_bar(f"2026-01-0{i}", 10.0 + i) for i in range(1, 6)]
+    placeholder = _bar("2026-01-01", 10.0, volume=0.0)
+    placeholder["suspended"] = True
+    adapter = _fake_history_adapter(monkeypatch, raw, [placeholder], raw)
+    result = adapter.get_history("600519", 5, adjust="qfq")
+    assert result.data["price_basis"] == "raw_fallback"
+    assert result.data["adjust_applied"] == "none"
+    assert [row["close"] for row in result.data["days"]] == [11.0, 12.0, 13.0, 14.0, 15.0]
+
+
+def test_adjusted_volume_conflict_revokes_identity(monkeypatch):
+    raw = [_bar(f"2026-01-0{i}", 10.0) for i in range(1, 6)]
+    adj = [_bar(f"2026-01-0{i}", 10.0, volume=2000.0) for i in range(1, 6)]
+    adapter = _fake_history_adapter(monkeypatch, raw, adj, raw)
+    result = adapter.get_history("600519", 5, adjust="qfq")
+    assert result.data["adjust_conflicts"]
+    assert result.identity_verified is False
+
+
+def test_participation_cap_is_a_share_count_not_an_adjusted_weight():
+    # Raw price 10, adjusted price 20, 1e5 shares traded. 10% participation
+    # allows 1e4 shares: 20% of adjusted equity, but exactly 10% of volume.
+    rows = []
+    for i in range(5):
+        rows.append(
+            {
+                "date": f"2026-01-0{i + 1}",
+                "open": 20.0, "high": 20.0, "low": 20.0, "close": 20.0,
+                "raw_open": 10.0, "raw_high": 10.0, "raw_low": 10.0,
+                "raw_close": 10.0, "ref_close": 10.0,
+                "volume": 100000.0, "amount": 2000000.0, "amount_raw": 1000000.0,
+            }
+        )
+    result = run_backtest(
+        rows, strategy="buy_hold", execution="next_close", fee_bps=0,
+        max_participation_pct=10, initial_capital=1_000_000,
+    )
+    assert result["partial_fills"][0]["filled_pct"] == pytest.approx(10.0)
+    assert result["partial_fills"][0]["filled_units"] == pytest.approx(10000.0)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(0.0)
+
+
+def test_fee_cap_reconciles_with_the_traded_notional():
+    # Last day: 900k shares, 10% participation, buy at 10.70 (10.0 + 7% slip),
+    # 2% fee. 90k shares cost 963k and the fee is 19,260 -> -8.226%.
+    rows = []
+    opens = [10.2, 10.2, 10.0, 10.2, 10.0]
+    closes = [10.2, 10.2, 10.0, 10.2, 10.0]
+    highs = [10.2, 10.2, 10.0, 10.2, 10.8]
+    lows = [10.2, 10.2, 10.0, 10.2, 9.9]
+    vols = [1e6, 1e6, 1e6, 1e6, 9e5]
+    for i in range(5):
+        rows.append(
+            {
+                "date": f"2026-01-0{i + 1}", "open": opens[i], "high": highs[i],
+                "low": lows[i], "close": closes[i], "volume": vols[i],
+                "amount": vols[i] * (opens[i] + closes[i]) / 2,
+            }
+        )
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, execution="next_open",
+        fee_bps=200, slippage_bps=200, impact_bps=500,
+        max_participation_pct=10, initial_capital=1_000_000,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-8.226, abs=1e-3)
+
+
+def test_duplicate_or_unsorted_dates_are_rejected():
+    rows = _rows([10, 11, 12])
+    rows[2]["date"] = rows[1]["date"]
+    with pytest.raises(ValueError, match="重复日期"):
+        run_backtest(rows, strategy="buy_hold")
+    rows = _rows([10, 11, 12])
+    rows[1], rows[2] = rows[2], rows[1]
+    with pytest.raises(ValueError, match="严格递增"):
+        run_backtest(rows, strategy="buy_hold")
+
+
+def test_ex_rights_reference_blocks_a_raw_limit_up():
+    from yanzhi_gateway.adapters.history_adapter import _reference_close
+
+    assert _reference_close({"close": 9.9, "change_pct": 10.0}, 10.0) == pytest.approx(9.0)
+    rows = []
+    raw = [9.9, 10.2, 10.2, 10.2, 10.2]
+    refs = [9.0, 9.9, 10.2, 10.2, 10.2]
+    for i in range(5):
+        rows.append(
+            {
+                "date": f"2026-01-0{i + 1}", "open": raw[i], "high": raw[i],
+                "low": raw[i], "close": raw[i], "ref_close": refs[i],
+                "volume": 1e6, "amount": raw[i] * 1e6,
+            }
+        )
+    result = run_backtest(
+        rows, strategy="buy_hold", execution="next_close",
+        fee_bps=0, limit_pct=0.10, limit_policy="all_day",
+    )
+    assert any(item["date"] == "2026-01-01" for item in result["blocked_trades"])
+    assert result["trades_detail"][0]["entry_date"] == "2026-01-02"
+
+
+def test_buy_hold_rejects_missing_first_execution_price():
+    rows = _rows([10, 11, 11, 11, 11])
+    for row in rows:
+        row["open"] = 11.0
+    rows[0]["open"] = None
+    with pytest.raises(ValueError, match="开盘价"):
+        run_backtest(rows, strategy="buy_hold", execution="next_open", fee_bps=0)
+    rows = _rows([10, 11, 11, 11, 11])
+    with pytest.raises(ValueError, match="vwap"):
+        run_backtest(rows, strategy="buy_hold", execution="next_vwap", fee_bps=0)
+
+
+def test_strict_blocks_an_open_at_the_limit_even_if_close_is_below():
+    rows = _ohlc_rows(
+        [10.2, 10.3, 10.3, 10.3, 10.3],
+        opens=[11.0, 10.3, 10.3, 10.3, 10.3],
+        highs=[11.0, 10.3, 10.3, 10.3, 10.3],
+        lows=[10.1, 10.3, 10.3, 10.3, 10.3],
+    )
+    rows[0]["ref_close"] = 10.0
+    strict = run_backtest(
+        rows, strategy="buy_hold", execution="next_close", fee_bps=0,
+        limit_pct=0.10, limit_policy="strict",
+    )
+    loose = run_backtest(
+        rows, strategy="buy_hold", execution="next_close", fee_bps=0,
+        limit_pct=0.10, limit_policy="all_day",
+    )
+    assert strict["blocked_trades_count"] == 1
+    assert strict["trades_detail"][0]["entry_date"] == "2026-01-02"
+    assert loose["blocked_trades_count"] == 0
+
+
+def test_participation_uses_share_volume_and_reports_units():
+    rows = []
+    for i in range(5):
+        rows.append(
+            {
+                "date": f"2026-01-0{i + 1}",
+                "open": 10.0 if i == 0 else 11.0,
+                "high": 11.0,
+                "low": 10.0 if i == 0 else 11.0,
+                "close": 11.0,
+                "volume": 100000.0,
+                "amount": 1080000.0,
+            }
+        )
+    result = run_backtest(
+        rows, strategy="buy_hold", execution="next_open", fee_bps=0,
+        max_participation_pct=10, initial_capital=1_000_000,
+    )
+    first = result["partial_fills"][0]
+    assert first["filled_units"] == pytest.approx(10000.0)
+    assert first["volume_pct"] == pytest.approx(10.0)
+    assert result["metrics"]["total_return_pct"] == pytest.approx(1.0, abs=1e-4)
+
+
+def test_historical_st_limit_is_inferred_on_a_sealed_five_percent_day():
+    closes = [10.0, 9.5, 9.6, 10.08, 10.0]
+    refs = [10.0, 10.0, 9.5, 9.6, 10.08]
+    rows = []
+    for i in range(5):
+        rows.append(
+            {
+                "date": f"2026-06-{8 + i:02d}", "open": closes[i],
+                "high": closes[i], "low": closes[i], "close": closes[i],
+                "ref_close": refs[i], "volume": 1e6, "amount": closes[i] * 1e6,
+            }
+        )
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, execution="next_close",
+        fee_bps=0, limit_pct=0.10, limit_policy="all_day",
+    )
+    assert any(item["date"] == "2026-06-11" for item in result["blocked_trades"])
+    assert result["trades_detail"][0]["entry_date"] == "2026-06-12"
+
+
+def test_adjusted_daily_return_conflict_revokes_identity(monkeypatch):
+    raw = [_bar(f"2026-01-0{i}", 10.0) for i in range(1, 6)]
+    for row in raw:
+        row["change_pct"] = 0.0
+    adj = [_bar(f"2026-01-0{i}", 9.5) for i in range(1, 5)] + [_bar("2026-01-05", 10.0)]
+    adapter = _fake_history_adapter(monkeypatch, raw, adj, raw)
+    result = adapter.get_history("600519", 5, adjust="qfq")
+    assert any(item["field"].startswith("return@") for item in result.data["adjust_conflicts"])
+    assert result.identity_verified is False
+
+
+def test_adjusted_missing_day_is_not_hidden_by_sina_suspension(monkeypatch):
+    raw = [_bar(f"2026-01-0{i}", 10.0) for i in range(1, 7)]
+    raw[2]["change_pct"] = 0.0
+    adj = [raw[0], raw[1], raw[3], raw[4], raw[5]]
+    sina = list(raw[:2]) + [_bar("2026-01-03", 10.0, volume=0.0)] + list(raw[3:])
+    adapter = _fake_history_adapter(monkeypatch, raw, adj, sina)
+    result = adapter.get_history("600519", 5, adjust="qfq")
+    assert result.data["adjusted_missing_days"] == ["2026-01-03"]
+
+
+def test_adjusted_only_placeholders_without_eastmoney_raw_falls_back(monkeypatch):
+    from yanzhi_gateway.adapters import history_adapter as mod
+
+    sina = [_bar(f"2026-01-0{i}", 10.0 + i) for i in range(1, 6)]
+    placeholder = _bar("2026-01-01", 10.0, volume=0.0)
+    placeholder["suspended"] = True
+
+    class FakeCal:
+        status = "cached"
+
+        def missing(self, start, end, present):
+            return []
+
+    class Adapter(mod.HistoryAdapter):
+        def _eastmoney(self, sec, days, adjust="none"):
+            if adjust == "none":
+                raise mod.AdapterError("raw unavailable")
+            return [placeholder]
+
+        def _sina(self, sec, days):
+            return list(sina)
+
+    monkeypatch.setattr(mod, "_CALENDAR", FakeCal())
+    result = Adapter().get_history("600519", 5, adjust="hfq")
+    assert result.data["price_basis"] == "raw_fallback"
+    assert result.data["adjust_applied"] == "none"
+
+
+def test_first_day_limit_block_carries_full_half_position():
+    rows = _ohlc_rows([11, 11, 12, 12, 12], highs=[11, 11, 12, 12, 12], lows=[11, 11, 12, 12, 12])
+    rows[0]["ref_close"] = 10.0
+    result = run_backtest(
+        rows, strategy="buy_hold", position_pct=50, execution="next_close",
+        fee_bps=0, limit_pct=0.10, rebalance="none", infer_historical_st=False,
+    )
+    assert result["blocked_trades_count"] == 1
+    assert result["metrics"]["total_return_pct"] == pytest.approx(4.5455, abs=1e-3)
+
+
+def test_explicit_limit_does_not_get_inferred_to_five_percent():
+    closes = [10.2, 10.0, 10.1, 10.5, 10.4]
+    refs = [10.2, 10.2, 10.0, 10.0, 10.5]
+    rows = []
+    for i in range(5):
+        rows.append(
+            {
+                "date": f"2026-06-{25 + i:02d}", "open": closes[i], "high": closes[i],
+                "low": closes[i], "close": closes[i], "ref_close": refs[i],
+                "volume": 1e6, "amount": closes[i] * 1e6,
+            }
+        )
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, execution="next_close",
+        fee_bps=0, limit_pct=0.10, limit_policy="all_day",
+        infer_historical_st=False,
+    )
+    assert result["blocked_trades_count"] == 0
+
+
+def test_sell_fee_is_charged_on_execution_proceeds():
+    closes = [10, 9.8, 10, 10, 9.9, 10]
+    rows = [
+        {
+            "date": f"2026-01-0{i + 1}", "open": closes[i], "high": closes[i],
+            "low": closes[i], "close": closes[i], "volume": 1e7,
+            "amount": closes[i] * 1e7,
+        }
+        for i in range(6)
+    ]
+    result = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, position_pct=50,
+        execution="next_close", fee_bps=200, slippage_bps=200, impact_bps=500,
+        rebalance="none", max_participation_pct=100, initial_capital=1_000_000,
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(-8.4112, abs=1e-3)
+
+
+def test_suspended_placeholder_on_both_sides_is_not_an_adjusted_gap(monkeypatch):
+    raw = [_bar(f"2026-01-{i:02d}", 10.0) for i in range(1, 7)]
+    adj = [dict(row) for row in raw]
+    sina = [dict(row) for row in raw]
+    for rows in (raw, adj, sina):
+        rows[2]["volume"] = 0.0
+        rows[2]["amount"] = 0.0
+        rows[2]["suspended"] = True
+    adapter = _fake_history_adapter(monkeypatch, raw, adj, sina)
+    result = adapter.get_history("600519", 5, adjust="qfq")
+    assert result.data["adjusted_missing_days"] == []

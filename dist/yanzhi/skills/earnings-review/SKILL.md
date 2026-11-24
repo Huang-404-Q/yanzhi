@@ -56,7 +56,7 @@ description: 分析 A 股公司财报的变化：同报告期同比、单季推�
 ## 执行流程
 
 1. `reset_run_manifest` → 保存 `run_id`。
-2. 并行调用 `get_financials(symbol, periods=8, run_id=<run_id>)`、`get_quote(symbol, run_id=<run_id>)`、`get_profile(symbol, run_id=<run_id>)`。
+2. 并行调用 `get_financials(symbol, periods=8, as_of?, run_id=<run_id>)`、`get_quote(symbol, run_id=<run_id>)`、`get_profile(symbol, run_id=<run_id>)`。`as_of` 只返回该日已披露财报；`get_profile` 是当前快照，历史日期会明确报错，不得拿当前简称/股本冒充历史。
 3. 前置检查（任一失败按硬规则处理）：
    - 三份 `symbol` 是否一致；财报 `identity_verified` 是否为 true。
    - 财报 `as_of` 是否为标准季末；`fields.reporting_scope` 是否为「合并报表」。

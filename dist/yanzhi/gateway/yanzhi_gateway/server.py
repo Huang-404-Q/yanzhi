@@ -30,6 +30,8 @@ ArgModelBase.model_config = ConfigDict(
 from .adapters.announcement_adapter import AnnouncementAdapter
 from .adapters.base import AdapterError, AdapterResult
 from .adapters.history_adapter import HistoryAdapter
+from .backtest import parameter_sweep as compute_parameter_sweep
+from .rotation import run_rotation as compute_rotation
 from .backtest import run_backtest as compute_backtest
 from .cache import SqliteCache
 from .decisions import DecisionStore, evaluate_decision, summarize as summarize_decisions
@@ -179,7 +181,7 @@ STALE_MAX = {
     "history": 604_800,
     "announcements": 604_800,
 }
-SCHEMA_VERSION = "v12"  # bump when cache payload semantics change; older entries are untrusted
+SCHEMA_VERSION = "v13"  # bump when cache payload semantics change; older entries are untrusted
 
 
 def adapter_fingerprint(adapter) -> str:
@@ -326,6 +328,17 @@ def _serve(
             stale_gap = bool(stale_data.get("primary_missing_days")) or int(
                 stale_data.get("missing_close_days") or 0
             ) > 0
+            # A recovered adjusted series must not be replaced by an older
+            # raw-fallback snapshot just because this round's second source was
+            # unavailable: price basis is a stronger signal than identity.
+            stale_fallback = str(stale_data.get("price_basis") or "") == "raw_fallback" or (
+                str(stale_data.get("adjust_applied") or "") == "none"
+                and str(stale_data.get("adjust") or "") in {"qfq", "hfq"}
+            )
+            live_fallback = str(live_data.get("price_basis") or "") == "raw_fallback" or (
+                str(live_data.get("adjust_applied") or "") == "none"
+                and str(live_data.get("adjust") or "") in {"qfq", "hfq"}
+            )
             prefer_stale = (
                 stale is not None
                 and _payload_matches(stale[0], sec.code)
@@ -338,6 +351,7 @@ def _serve(
                 and not stale_gap
                 and not (kind == "history" and _history_cache_crossed_close(stale[0]))
                 and str(result.as_of) <= stale_as_of
+                and not (stale_fallback and not live_fallback)
             )
             if prefer_stale:
                 payload, stale_age = stale
@@ -474,39 +488,73 @@ def get_quote(symbol: str, run_id: str = "") -> dict[str, Any]:
 
 
 @_mcp_tool
-def get_profile(symbol: str, run_id: str = "") -> dict[str, Any]:
-    """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。"""
+def get_profile(
+    symbol: str, as_of: str = "", run_id: str = ""
+) -> dict[str, Any]:
+    """A股公司基本信息（名称、行业、上市时间、总股本/流通股本、市值）。
+
+    `as_of` 只支持今天。公司概况/股本是当前快照，历史日期无法还原当时的
+    简称、股本和市值，因此明确拒绝，不拿今天的数据冒充历史。
+    """
     try:
         sec = resolve_symbol(symbol)
+        as_of = (
+            datetime.strptime(as_of, "%Y-%m-%d").date().isoformat()
+            if as_of
+            else now_cst()[:10]
+        )
+        if as_of < now_cst()[:10]:
+            raise ValueError(
+                "公司概况/股本是当前快照，不能用于历史 as_of；"
+                "请改用带披露日的财报或公告"
+            )
         return _serve(
             "get_profile",
             "profile",
             sec.canonical,
             lambda: _adapter.get_profile(sec.canonical),
-            args={},
+            args={"as_of": as_of},
+            variant=f"asof:{as_of}",
             run_id=run_id,
         )
-    except (SymbolError, AdapterError) as exc:
-        return _error("get_profile", symbol, {}, exc, run_id=run_id)
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("get_profile", symbol, {"as_of": as_of}, exc, run_id=run_id)
 
 
 @_mcp_tool
-def get_financials(symbol: str, periods: int = 4, run_id: str = "") -> dict[str, Any]:
-    """A股财报摘要（最近 N 个报告期的关键指标，累计口径，金额单位为元）。"""
+def get_financials(
+    symbol: str, periods: int = 4, as_of: str = "", run_id: str = ""
+) -> dict[str, Any]:
+    """A股财报摘要（最近 N 个报告期，累计口径，金额元）。
+
+    `as_of` 非空时只返回该日**已披露**的报告期；无披露日期的行被丢弃并列入
+    `undated_periods`，不会拿未来才公告的财报做历史复盘。
+    """
     try:
         sec = resolve_symbol(symbol)
         n = max(1, min(int(periods), 12))
+        as_of = (
+            datetime.strptime(as_of, "%Y-%m-%d").date().isoformat()
+            if as_of
+            else ""
+        )
         return _serve(
             "get_financials",
             "financials",
             sec.canonical,
-            lambda: _adapter.get_financials(sec.canonical, n),
-            args={"periods": n},
-            variant=f"p{n}",
+            lambda: (
+                _adapter.get_financials(sec.canonical, n, as_of)
+                if as_of else _adapter.get_financials(sec.canonical, n)
+            ),
+            args={"periods": n, "as_of": as_of},
+            variant=f"p{n}:asof:{as_of}" if as_of else f"p{n}",
             run_id=run_id,
         )
     except (SymbolError, AdapterError, ValueError) as exc:
-        return _error("get_financials", symbol, {"periods": periods}, exc, run_id=run_id)
+        return _error(
+            "get_financials", symbol, {"periods": periods, "as_of": as_of}, exc,
+            run_id=run_id,
+        )
 
 
 @_mcp_tool
@@ -520,7 +568,7 @@ def get_history(
         adjust = (adjust or "none").lower()
         if adjust not in {"none", "qfq", "hfq"}:
             raise ValueError("adjust 只支持 none / qfq / hfq")
-        return _serve(
+        result = _serve(
             "get_history",
             "history",
             sec.canonical,
@@ -529,6 +577,10 @@ def get_history(
             variant=f"d{n}:{adjust}",
             run_id=run_id,
         )
+        if "data" in result:
+            result["data"]["requested_days"] = int(days)
+            result["data"]["days_clamped"] = n != int(days)
+        return result
     except (SymbolError, AdapterError, ValueError) as exc:
         return _error("get_history", symbol, {"days": days}, exc, run_id=run_id)
     except Exception as exc:
@@ -536,22 +588,38 @@ def get_history(
 
 
 @_mcp_tool
-def get_announcements(symbol: str, days: int = 90, run_id: str = "") -> dict[str, Any]:
-    """A股公司公告（巨潮资讯，回包带证券代码校验）。"""
+def get_announcements(
+    symbol: str, days: int = 90, as_of: str = "", run_id: str = ""
+) -> dict[str, Any]:
+    """A股公司公告（巨潮资讯，回包带证券代码校验）。
+
+    `as_of` 非空时窗口截止该日，且只返回该日及之前已发布的公告。
+    """
     try:
         sec = resolve_symbol(symbol)
         n = max(1, min(int(days), 365))
+        as_of = (
+            datetime.strptime(as_of, "%Y-%m-%d").date().isoformat()
+            if as_of
+            else ""
+        )
         return _serve(
             "get_announcements",
             "announcements",
             sec.canonical,
-            lambda: _announcement_adapter.get_announcements(sec.canonical, n),
-            args={"days": n},
-            variant=f"d{n}",
+            lambda: (
+                _announcement_adapter.get_announcements(sec.canonical, n, as_of)
+                if as_of else _announcement_adapter.get_announcements(sec.canonical, n)
+            ),
+            args={"days": n, "as_of": as_of},
+            variant=f"d{n}:asof:{as_of}" if as_of else f"d{n}",
             run_id=run_id,
         )
     except (SymbolError, AdapterError, ValueError) as exc:
-        return _error("get_announcements", symbol, {"days": days}, exc, run_id=run_id)
+        return _error(
+            "get_announcements", symbol, {"days": days, "as_of": as_of}, exc,
+            run_id=run_id,
+        )
 
 
 def _derived_envelope(
@@ -919,6 +987,18 @@ def price_limit_for(sec, name: str = "", override: float | None = None):
     return board_price_limit(sec), "board"
 
 
+def price_limit_bands(sec, name: str = ""):
+    """(current, before_2026_07_06, change_date, basis)."""
+    if "ST" in (name or "").upper():
+        if sec.market == "BJ":
+            return 0.30, None, "", "st"
+        if sec.code.startswith(("300", "301", "688", "689")):
+            return 0.20, None, "", "st"
+        return 0.10, 0.05, "2026-07-06", "st"
+    band = board_price_limit(sec)
+    return band, None, "", "board"
+
+
 @_mcp_tool
 def run_backtest(
     symbol: str,
@@ -944,6 +1024,25 @@ def run_backtest(
     # Pin the run for the whole call: a reset in another request must not split
     # the history fetch and the derived result across two manifests.
     rid = run_id or _manifest_for("").run_id
+    requested = {
+        "strategy": strategy,
+        "fast": fast,
+        "slow": slow,
+        "days": days,
+        "fee_bps": fee_bps,
+        "slippage_bps": slippage_bps,
+        "impact_bps": impact_bps,
+        "position_pct": position_pct,
+        "execution": execution,
+        "adjust": adjust,
+        "price_limit_pct": price_limit_pct,
+        "limit_policy": limit_policy,
+        "max_participation_pct": max_participation_pct,
+        "initial_capital": initial_capital,
+        "rebalance": rebalance,
+        "allow_calendar_gaps": allow_calendar_gaps,
+        "infer_historical_st": price_limit_pct is None,
+    }
     try:
         if any(
             isinstance(v, bool)
@@ -1021,21 +1120,60 @@ def run_backtest(
         n = days
         history = get_history(sec.canonical, n, adjust=adjust, run_id=rid)
     except (SymbolError, ValueError) as exc:
-        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
+        return _error("run_backtest", symbol, requested, exc, run_id=rid)
     except Exception as exc:
         # Unexpected (e.g. a locked cache) must be attributed to the pinned run.
-        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
+        return _error("run_backtest", symbol, requested, exc, run_id=rid)
     if "error" in history:
         return _error(
-            "run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, AdapterError(history["error"]), run_id=rid
+            "run_backtest", symbol, requested, AdapterError(history["error"]), run_id=rid
         )
     missing_days = history["data"].get("primary_missing_days") or []
+    factor_jumps = history["data"].get("adjust_factor_jump_days") or []
+    if factor_jumps:
+        sample = "、".join(map(str, factor_jumps[:5]))
+        return _error(
+            "run_backtest",
+            symbol,
+            requested,
+            ValueError(
+                f"窗口内复权因子发生 {len(factor_jumps)} 次超过 10% 的跳变（{sample}），"
+                "送转会使原始股数与复权收益无法同时保证；请按除权日分段回测"
+            ),
+            run_id=rid,
+        )
+    raw_basis_missing = history["data"].get("raw_basis_missing_days") or []
+    if raw_basis_missing:
+        sample = "、".join(map(str, raw_basis_missing[:5]))
+        return _error(
+            "run_backtest",
+            symbol,
+            requested,
+            ValueError(
+                f"复权主序列缺少 {len(raw_basis_missing)} 个交易日的原始价基准"
+                f"（{sample}），无法计算参与率/VWAP/涨跌停"
+            ),
+            run_id=rid,
+        )
+    adjusted_missing = history["data"].get("adjusted_missing_days") or []
+    if adjusted_missing:
+        sample = "、".join(map(str, adjusted_missing[:5]))
+        return _error(
+            "run_backtest",
+            symbol,
+            requested,
+            ValueError(
+                f"复权主序列缺少 {len(adjusted_missing)} 个原始价有数据的交易日（{sample}），"
+                "无法按交易日回测"
+            ),
+            run_id=rid,
+        )
     if missing_days:
         sample = "、".join(map(str, missing_days[:5])) + ("…" if len(missing_days) > 5 else "")
         return _error(
             "run_backtest",
             symbol,
-            {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps},
+            requested,
             ValueError(
                 f"主源历史缺少 {len(missing_days)} 个交易日（{sample}），"
                 "无法按交易日回测；不会把缺口压成一日收益"
@@ -1049,13 +1187,7 @@ def run_backtest(
         return _error(
             "run_backtest",
             symbol,
-            {
-                "strategy": strategy,
-                "fast": fast,
-                "slow": slow,
-                "days": days,
-                "fee_bps": fee_bps,
-            },
+            requested,
             ValueError(
                 f"交易日历显示 {len(unverified_gaps)} 个交易日两源共缺数据"
                 f"（{sample}），无法确认是停牌还是数据缺口；"
@@ -1064,6 +1196,7 @@ def run_backtest(
             run_id=rid,
         )
 
+    auto_limit = price_limit_pct is None
     if price_limit_pct is None:
         name = ""
         st_status = "unknown"
@@ -1074,9 +1207,11 @@ def run_backtest(
                 st_status = "st" if "ST" in name.upper() else "not_st"
         except Exception:
             pass
-        limit_pct, limit_basis = price_limit_for(sec, name)
+        limit_pct, limit_pct_before, limit_change_date, limit_basis = price_limit_bands(sec, name)
     else:
-        limit_pct, limit_basis = price_limit_for(sec, "", price_limit_pct)
+        limit_pct, limit_pct_before, limit_change_date, limit_basis = price_limit_bands(sec, "")
+        limit_pct = price_limit_pct or None
+        limit_pct_before = None
         st_status = "not_checked"
 
     try:
@@ -1091,13 +1226,16 @@ def run_backtest(
             position_pct=position_pct,
             execution=execution,
             limit_pct=limit_pct,
+            limit_pct_before=limit_pct_before,
+            limit_change_date=limit_change_date,
+            infer_historical_st=auto_limit,
             limit_policy=limit_policy,
             max_participation_pct=max_participation_pct,
             initial_capital=initial_capital,
             rebalance=rebalance,
         )
     except ValueError as exc:
-        return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
+        return _error("run_backtest", symbol, requested, exc, run_id=rid)
 
     hprov = history["provenance"]
     is_demo = hprov.get("source") == "fixture"
@@ -1109,6 +1247,7 @@ def run_backtest(
     result["demo"] = is_demo
     result["requested_days"] = n
     result["history_shortfall_days"] = shortfall
+    result["source_truncated"] = bool(history["data"].get("source_truncated"))
     result["adjust"] = adjust
     result["adjust_applied"] = history["data"].get("adjust_applied", adjust)
     result["price_basis"] = history["data"].get("price_basis", adjust)
@@ -1116,6 +1255,8 @@ def run_backtest(
     result["suspended_days"] = history["data"].get("suspended_days") or []
     result["calendar_unverified_gaps"] = unverified_gaps
     result["calendar_status"] = history["data"].get("calendar_status") or "unavailable"
+    result["adjusted_missing_days"] = adjusted_missing
+    result["adjust_conflicts"] = history["data"].get("adjust_conflicts") or []
     result["st_status"] = st_status
     result["price_limit_basis"] = limit_basis
     reasons = []
@@ -1151,7 +1292,7 @@ def run_backtest(
             "total_return_pct": "(策略净值末值 − 1) × 100",
             "cagr_pct": "(净值^(252 / 收益区间数) − 1) × 100，收益区间数 = 交易日数 − 1；极端收益导致溢出时为空",
             "max_drawdown_pct": "min(净值 / 从初始净值 1 起算的滚动峰值 − 1) × 100；入场手续费计入回撤",
-            "sharpe": "n−1 段相邻收盘区间收益的均值 / 标准差 × √252（首段含首个收盘建仓费），无风险利率按 0；不足 2 段或标准差为 0 时为空",
+            "sharpe": "n−1 段相邻收盘区间收益（首日收盘起算，不含建仓日盘中波动；建仓费计入总收益与回撤）的均值 / 标准差 × √252，无风险利率按 0；不足 2 段或标准差为 0 时为空",
             "execution": (
                 "信号收盘计算、下一根日线开盘成交"
                 if execution == "next_open"
@@ -1161,9 +1302,13 @@ def run_backtest(
             )
             + "；buy_hold 首个可执行价建仓；ma_cross 严格上穿买入、严格下穿卖出",
             "sizing": f"目标仓位 {position_pct:g}%（{'买入后不再平衡、权重随价格漂移' if rebalance == 'none' else '按日再平衡'}），现金收益按 0",
-            "fee": f"每次仓位变化按成交名义金额 × {fee_bps} bps 手续费 + {slippage_bps} bps 滑点 + {impact_bps} bps 冲击成本；ret_pct 为毛收益",
-            "liquidity": f"单日成交量参与率上限 {max_participation_pct:g}%，按初始资金 {initial_capital:g} 元折算；超限部分按日部分成交、剩余顺延",
-            "adjust": f"价格口径 {adjust}",
+            "fee": f"每次仓位变化按成交名义金额 × {fee_bps} bps 手续费（现金支出，满仓最多投入 1/(1+费率)）+ {slippage_bps} bps 滑点 + {impact_bps} bps 冲击成本；ret_pct 为毛收益",
+            "liquidity": f"单日成交量参与率上限 {max_participation_pct:g}%，按成交股数/当日成交量（初始资金 {initial_capital:g} 元折算股数）；超限部分按日部分成交、剩余顺延",
+            "adjust": (
+                "价格口径 未复权（请求的复权源不可用，已回退）"
+                if result.get("adjust_applied") == "none" and adjust != "none"
+                else f"价格口径 {adjust if adjust != 'none' else '未复权'}"
+            ),
         },
         run_id=rid,
         args={
@@ -1179,10 +1324,13 @@ def run_backtest(
             "execution": execution,
             "adjust": adjust,
             "limit_pct": limit_pct,
+            "limit_pct_before": limit_pct_before,
+            "limit_change_date": limit_change_date,
             "limit_policy": limit_policy,
             "max_participation_pct": max_participation_pct,
             "initial_capital": initial_capital,
             "rebalance": rebalance,
+            "infer_historical_st": auto_limit,
             "history_source": hprov.get("source"),
         },
         hash_exclude=("history_identity_verified", "demo"),
@@ -1340,12 +1488,294 @@ def reset_run_manifest() -> dict[str, Any]:
 
 
 @_mcp_tool
+def run_parameter_sweep(
+    symbol: str,
+    fast_min: int = 5,
+    fast_max: int = 20,
+    slow_min: int = 10,
+    slow_max: int = 60,
+    step: int = 5,
+    days: int = 500,
+    fee_bps: float = 5.0,
+    slippage_bps: float = 0.0,
+    impact_bps: float = 0.0,
+    position_pct: float = 100.0,
+    execution: str = "next_close",
+    adjust: str = "qfq",
+    price_limit_pct: float | None = None,
+    limit_policy: str = "all_day",
+    max_participation_pct: float = 100.0,
+    initial_capital: float = 1_000_000.0,
+    rebalance: str = "daily",
+    allow_calendar_gaps: bool = False,
+    run_id: str = "",
+) -> dict[str, Any]:
+    """均线参数平原：对 fast/slow 网格跑同一窗口，观察邻域稳定性，不是选参证明。"""
+    rid = run_id or _manifest_for("").run_id
+    requested = {
+        "fast_min": fast_min, "fast_max": fast_max,
+        "slow_min": slow_min, "slow_max": slow_max, "step": step,
+        "days": days, "fee_bps": fee_bps, "slippage_bps": slippage_bps,
+        "impact_bps": impact_bps, "position_pct": position_pct,
+        "execution": execution, "adjust": adjust,
+        "price_limit_pct": price_limit_pct, "limit_policy": limit_policy,
+        "max_participation_pct": max_participation_pct,
+        "initial_capital": initial_capital, "rebalance": rebalance,
+        "allow_calendar_gaps": allow_calendar_gaps,
+    }
+    try:
+        raw_symbol = str(symbol).replace(" ", "").strip().upper()
+        if raw_symbol.isdigit() and raw_symbol.startswith("000"):
+            raise ValueError(
+                "000 开头裸码可能与指数冲突；请使用完整标识，如 000001.SZ"
+            )
+        if any(
+            isinstance(v, bool)
+            for v in (
+                fast_min, fast_max, slow_min, slow_max, step, days,
+                fee_bps, slippage_bps, impact_bps, position_pct,
+                max_participation_pct, initial_capital,
+            )
+        ):
+            raise ValueError("数值参数不接受布尔值")
+        if not (0 <= float(fee_bps) <= 200) or not (0 <= float(slippage_bps) <= 200):
+            raise ValueError("fee_bps / slippage_bps 应在 0–200")
+        if not (0 <= float(impact_bps) <= 500):
+            raise ValueError("impact_bps 应在 0–500")
+        if not (0 < float(position_pct) <= 100) or not (
+            0 < float(max_participation_pct) <= 100
+        ):
+            raise ValueError("position_pct / max_participation_pct 应在 (0,100]")
+        if not (float(initial_capital) > 0):
+            raise ValueError("initial_capital 必须为正数")
+        sec = resolve_symbol(symbol)
+        fast_min, fast_max, slow_min, slow_max = (
+            int(fast_min), int(fast_max), int(slow_min), int(slow_max)
+        )
+        step = int(step)
+        if step < 1 or fast_min < 1 or slow_min <= fast_min:
+            raise ValueError("需要 1 <= fast_min < slow_min，step >= 1")
+        if fast_max < fast_min or slow_max < slow_min:
+            raise ValueError("max 不能小于 min")
+        fast_count = (fast_max - fast_min) // step + 1
+        slow_count = (slow_max - slow_min) // step + 1
+        if fast_count <= 0 or slow_count <= 0 or fast_count * slow_count > 64:
+            raise ValueError("参数网格须为 1–64 个有效 fast<slow 组合")
+        fast_values = list(range(fast_min, fast_max + 1, step))
+        slow_values = list(range(slow_min, slow_max + 1, step))
+        cells = sum(1 for f in fast_values for s in slow_values if f < s)
+        if cells == 0 or cells > 64:
+            raise ValueError("参数网格须为 1–64 个有效 fast<slow 组合")
+        days = int(days)
+        if not 5 <= days <= 500:
+            raise ValueError("days 应在 5–500")
+        execution = (execution or "next_close").lower()
+        if execution not in {"next_close", "next_open", "next_vwap"}:
+            raise ValueError("execution 只支持 next_close / next_open / next_vwap")
+        adjust = (adjust or "none").lower()
+        if adjust not in {"none", "qfq", "hfq"}:
+            raise ValueError("adjust 只支持 none / qfq / hfq")
+        limit_policy = (limit_policy or "all_day").lower()
+        if limit_policy not in {"all_day", "strict"}:
+            raise ValueError("limit_policy 只支持 all_day / strict")
+        history = get_history(sec.canonical, days, adjust=adjust, run_id=rid)
+        if "error" in history:
+            raise AdapterError(history["error"])
+        if (
+            history["data"].get("adjusted_missing_days")
+            or history["data"].get("primary_missing_days")
+            or history["data"].get("raw_basis_missing_days")
+            or history["data"].get("adjust_factor_jump_days")
+        ):
+            raise ValueError("历史序列缺日/缺原始价基准/复权因子跳变，参数平原不做压缩回测")
+        unverified_gaps = history["data"].get("calendar_unverified_gaps") or []
+        if unverified_gaps and not allow_calendar_gaps:
+            raise ValueError("交易日历存在未确认缺口；确认后可传 allow_calendar_gaps=true")
+        if not isinstance(allow_calendar_gaps, bool):
+            raise ValueError("allow_calendar_gaps 必须是布尔值")
+        limit_pct, limit_before, limit_change, _ = price_limit_bands(sec, "")
+        sweep = compute_parameter_sweep(
+            history["data"].get("days", []),
+            fast_values,
+            slow_values,
+            fee_bps=float(fee_bps),
+            slippage_bps=float(slippage_bps),
+            impact_bps=float(impact_bps),
+            position_pct=float(position_pct),
+            execution=execution,
+            limit_pct=None if price_limit_pct == 0 else (
+                float(price_limit_pct) if price_limit_pct is not None else limit_pct
+            ),
+            limit_pct_before=None if price_limit_pct is not None else limit_before,
+            limit_change_date="" if price_limit_pct is not None else limit_change,
+            limit_policy=(limit_policy or "all_day").lower(),
+            infer_historical_st=price_limit_pct is None,
+            max_participation_pct=float(max_participation_pct),
+            initial_capital=float(initial_capital),
+            rebalance=(rebalance or "daily").lower(),
+        )
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("run_parameter_sweep", symbol, requested, exc, run_id=rid)
+    hprov = history["provenance"]
+    return _derived_envelope(
+        "run_parameter_sweep",
+        sec.canonical,
+        sweep,
+        endpoint="formula:daily_backtest_parameter_sweep",
+        as_of=hprov["as_of"],
+        formulas={
+            "grid": "同一窗口、同一引擎对每个 (fast, slow) 独立回测",
+            "plateau": "邻域中位收益、正收益格子占比、接近最优（-5pp）占比；不是选参证明",
+        },
+        run_id=rid,
+        args=requested,
+        degraded=bool(hprov.get("degraded")),
+        degraded_reason=str(hprov.get("degraded_reason") or ""),
+    )
+
+
+@_mcp_tool
+def run_rotation_backtest(
+    symbols: list[str],
+    lookback: int = 20,
+    top_n: int = 2,
+    rebalance: str = "monthly",
+    defensive: str = "",
+    days: int = 500,
+    fee_bps: float = 5.0,
+    slippage_bps: float = 0.0,
+    buffer: float = 0.0,
+    max_weight: float = 1.0,
+    adjust: str = "qfq",
+    run_id: str = "",
+) -> dict[str, Any]:
+    """多标的等权动量轮动回测（固定标的池，不是单标的策略回测）。
+
+    周/月最后一个共同交易日收盘出信号，下一共同交易日收盘换仓；等权、
+    可选防守资产/现金；按换手扣成本；只使用前复权收盘。
+    """
+    rid = run_id or _manifest_for("").run_id
+    requested = {
+        "symbols": symbols, "lookback": lookback, "top_n": top_n,
+        "rebalance": rebalance, "defensive": defensive, "days": days,
+        "fee_bps": fee_bps, "slippage_bps": slippage_bps, "buffer": buffer,
+        "max_weight": max_weight, "adjust": adjust,
+    }
+    try:
+        if not isinstance(symbols, list) or not 1 <= len(symbols) <= 20:
+            raise ValueError("symbols 须为 1–20 个代码的列表")
+        canonical = []
+        for value in symbols:
+            code = resolve_symbol(value).canonical
+            if code not in canonical:
+                canonical.append(code)
+        if len(canonical) < 1:
+            raise ValueError("symbols 不能为空")
+        defensive_code = resolve_symbol(defensive).canonical if defensive else ""
+        universe = list(canonical)
+        if defensive_code and defensive_code not in universe:
+            universe.append(defensive_code)
+        lookback, top_n, days = int(lookback), int(top_n), int(days)
+        if not 1 <= lookback <= 250 or not 1 <= top_n <= len(canonical):
+            raise ValueError("lookback 1–250，top_n 不超过风险标的数")
+        if not 60 <= days <= 500:
+            raise ValueError("days 应在 60–500")
+        rebalance = (rebalance or "monthly").lower()
+        if rebalance not in {"weekly", "monthly"}:
+            raise ValueError("rebalance 只支持 weekly / monthly")
+        adjust = (adjust or "none").lower()
+        if adjust not in {"none", "qfq", "hfq"}:
+            raise ValueError("adjust 只支持 none / qfq / hfq")
+        for name, value in (("fee_bps", fee_bps), ("slippage_bps", slippage_bps)):
+            if not math.isfinite(float(value)) or float(value) < 0:
+                raise ValueError(f"{name} 必须是非负有限数")
+        price_maps: dict[str, dict[str, float]] = {}
+        warnings: list[str] = []
+        price_bases: dict[str, str] = {}
+        identity: dict[str, bool] = {}
+        degraded_any = False
+        cache_state = "miss"
+        stale_age = 0.0
+        cross_checks: dict[str, Any] = {}
+        for code in universe:
+            history = get_history(code, days, adjust=adjust, run_id=rid)
+            if "error" in history:
+                raise AdapterError(f"{code}: {history['error']}")
+            if history["data"].get("adjusted_missing_days") or history["data"].get(
+                "primary_missing_days"
+            ):
+                raise ValueError(f"{code}: 历史缺交易日，轮动不做压缩回测")
+            basis = str(history["data"].get("price_basis") or adjust)
+            price_bases[code] = basis
+            identity[code] = bool(
+                (history["provenance"].get("fields") or {}).get(
+                    "identity_verified", False
+                )
+            )
+            prov = history.get("provenance") or {}
+            degraded_any = degraded_any or bool(prov.get("degraded"))
+            if prov.get("cache_state") == "stale":
+                cache_state = "stale"
+                stale_age = max(stale_age, float(prov.get("stale_age_s") or 0.0))
+            if prov.get("cross_check"):
+                cross_checks[code] = prov.get("cross_check")
+            if basis != "qfq":
+                warnings.append(f"{code}: 价格口径 {basis}，不是前复权")
+            if not identity[code]:
+                warnings.append(f"{code}: 历史身份未独立验证")
+            rows = history["data"].get("days", [])
+            price_maps[code] = {
+                str(row["date"]): float(row["close"])
+                for row in rows
+                if row.get("date") and float(row.get("close") or 0) > 0
+            }
+        result = compute_rotation(
+            price_maps,
+            lookback=lookback,
+            top_n=min(top_n, len(canonical)),
+            rebalance=rebalance,
+            defensive=defensive_code,
+            fee_bps=float(fee_bps),
+            slippage_bps=float(slippage_bps),
+            buffer=float(buffer),
+            max_weight=float(max_weight),
+        )
+        result["warnings"] = warnings
+        result["price_basis_by_symbol"] = price_bases
+        result["identity_by_symbol"] = identity
+        result["requested_days"] = days
+        result["not_a_single_name_backtest"] = True
+        result["degraded"] = degraded_any or bool(warnings)
+    except (SymbolError, AdapterError, ValueError) as exc:
+        return _error("run_rotation_backtest", symbols[0] if symbols else "", requested, exc, run_id=rid)
+    return _derived_envelope(
+        "run_rotation_backtest",
+        canonical[0],
+        result,
+        endpoint="formula:rotation_backtest",
+        as_of=result.get("end") or now_cst()[:10],
+        formulas={
+            "metrics": "组合净值（含换手成本）的收益/回撤/夏普；现金收益 0",
+            "benchmark": "风险标的池等权买入持有，不再平衡",
+            "turnover": "0.5×Σ|目标权重-当前权重|，成本=换手×(手续费+滑点)",
+        },
+        run_id=rid,
+        args=requested,
+        degraded=degraded_any or bool(warnings),
+        degraded_reason="；".join(warnings),
+        cache_state=cache_state,
+        stale_age_s=stale_age,
+        cross_check={"by_symbol": cross_checks} if cross_checks else None,
+    )
+
+
+@_mcp_tool
 def record_decision(
     symbol: str,
     analysis_date: str,
     action: str,
-    horizon_days: int = 5,
-    confidence: float = 50.0,
+    horizon_days: int = 0,
+    confidence: float | None = None,
     entry_price: float | None = None,
     stop_loss: float | None = None,
     target_price: float | None = None,
@@ -1390,15 +1820,44 @@ def evaluate_decisions(
     try:
         canonical = resolve_symbol(symbol).canonical if symbol else ""
         as_of = as_of or now_cst()[:10]
-        datetime.strptime(as_of, "%Y-%m-%d")
+        as_of = datetime.strptime(as_of, "%Y-%m-%d").date().isoformat()
         window = int(window_days or 0)
         if window and not 1 <= window <= 250:
             raise ValueError("window_days must be 1–250 or 0 for each decision's horizon")
-        decisions = [
-            item
-            for item in _decision_store.list(canonical, int(limit))
-            if item["analysis_date"] < as_of
-        ]
+        limit = int(limit)
+        if not 1 <= limit <= 2000:
+            raise ValueError("limit must be 1–2000")
+        raw_decisions = _decision_store.list(canonical, int(limit), before=as_of)
+        # The same judgement may be re-recorded under another run_id; scoring it
+        # twice would inflate the sample. Keep the earliest record per
+        # (symbol, analysis_date, action, horizon).
+        merge_fields = (
+            "confidence", "entry_price", "stop_loss", "target_price", "note", "data_digest"
+        )
+        by_key: dict[tuple[str, str, str, int], dict[str, Any]] = {}
+        duplicates = 0
+        for item in sorted(raw_decisions, key=lambda row: (row["analysis_date"], row["id"])):
+            key = (
+                str(item["symbol"]),
+                str(item["analysis_date"]),
+                str(item["action"]),
+                int(item["horizon_days"]),
+            )
+            if key not in by_key:
+                by_key[key] = dict(item)
+                continue
+            duplicates += 1
+            # Keep the earliest judgement but fill fields that a later
+            # re-recording supplied (stop/target/confidence are often added).
+            kept = by_key[key]
+            for field in merge_fields:
+                if kept.get(field) in (None, "") and item.get(field) not in (None, ""):
+                    kept[field] = item[field]
+        decisions = sorted(
+            by_key.values(),
+            key=lambda row: (row["analysis_date"], row["id"]),
+            reverse=True,
+        )
     except (SymbolError, ValueError) as exc:
         return _error("evaluate_decisions", symbol, {}, exc, run_id=run_id)
 
@@ -1409,6 +1868,7 @@ def evaluate_decisions(
         by_symbol.setdefault(decision["symbol"], []).append(decision)
 
     history_notes: dict[str, str] = {}
+    price_bases: dict[str, str] = {}
     for code, group in by_symbol.items():
         history = get_history(code, 500, adjust="qfq", run_id=run_id)
         if "error" in history:
@@ -1422,31 +1882,107 @@ def evaluate_decisions(
                     }
                 )
             continue
+        basis = str(history["data"].get("price_basis") or "unknown")
+        price_bases[code] = basis
+        missing_adjusted = [
+            d for d in (history["data"].get("adjusted_missing_days") or [])
+            if str(d) <= as_of
+        ]
+        missing_primary = [
+            d for d in (history["data"].get("primary_missing_days") or [])
+            if str(d) <= as_of
+        ]
+        missing_close = int(history["data"].get("missing_close_days") or 0)
+        unverified_gaps = [
+            d for d in (history["data"].get("calendar_unverified_gaps") or [])
+            if str(d) <= as_of
+        ]
+        if missing_adjusted or missing_primary or missing_close or unverified_gaps:
+            reason = (
+                "复权序列缺交易日" if missing_adjusted
+                else "主序列缺交易日" if missing_primary
+                else "存在无效收盘价" if missing_close
+                else "交易日历存在未确认缺口"
+            )
+            history_notes[code] = reason
+            for decision in group:
+                items.append(
+                    {
+                        "decision": decision,
+                        "eval_status": "unable",
+                        "unable_reason": reason,
+                    }
+                )
+            continue
         bars = [
             item
             for item in history["data"].get("days", [])
             if str(item.get("date") or "") <= as_of
         ]
+        identity_ok = bool(
+            (history.get("provenance", {}).get("fields") or {}).get(
+                "identity_verified", False
+            )
+        )
+        if not identity_ok:
+            history_notes[code] = "历史身份未独立验证，结果仅作参考"
         for decision in group:
+            sec = resolve_symbol(code)
+            name = ""
+            try:
+                profile = get_profile(code, run_id=run_id)
+                if "data" in profile:
+                    name = str((profile.get("data") or {}).get("name") or "")
+            except Exception:
+                pass
+            (
+                limit_for_eval,
+                limit_before,
+                limit_change_date,
+                _limit_basis,
+            ) = price_limit_bands(sec, name)
             items.append(
                 evaluate_decision(
                     decision,
                     bars,
                     benchmark,
                     window_days=window or None,
+                    limit_pct=limit_for_eval,
+                    limit_pct_before=limit_before,
+                    limit_change_date=limit_change_date,
+                    suspended_days=history["data"].get("suspended_days") or [],
                 )
             )
     summary = summarize_decisions(items)
+    items_total = len(items)
+    items = items[:100]
     return {
         "data": {
             "as_of": as_of,
             "symbol": canonical,
-            "price_basis": "qfq",
+            "price_basis": (
+                "qfq"
+                if price_bases and all(value == "qfq" for value in price_bases.values())
+                else "mixed_or_fallback"
+            ),
+            "price_basis_by_symbol": price_bases,
+            "price_basis_detail": (
+                "qfq 收益口径；明细 entry_price/exit_price 为原始价，"
+                "entry_price_adjusted/exit_price_adjusted 为重定标后的复权价"
+                if price_bases and all(value == "qfq" for value in price_bases.values())
+                else "收益口径存在回退/混合；明细同时给出原始价与复权价"
+            ),
             "benchmark": "沪深300",
             "benchmark_note": benchmark_note,
             "history_notes": history_notes,
+            "duplicate_records_skipped": duplicates,
+            "records_limit": limit,
+            "records_total": _decision_store.count(canonical, before=as_of),
+            "records_truncated": _decision_store.count(canonical, before=as_of) > len(raw_decisions),
+            "items_total": items_total,
+            "items_truncated": items_total > 100,
             "summary": summary,
-            "items": items[:100],
+            "items": items,
         },
         "note": "决策质量评估，不是组合回测；不计算年化/夏普，样本不足 20 时不要下结论。",
     }

@@ -39,7 +39,7 @@ class FixtureAdapter(DataAdapter):
             fields={"price": {"unit": "CNY"}, "amount": {"unit": "CNY"}},
         )
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         data, as_of = self._load(symbol, "profile")
         return AdapterResult(
             data=data, source="fixture", endpoint="fixture/profile", as_of=as_of
@@ -63,19 +63,36 @@ class FixtureAdapter(DataAdapter):
             identity_verified=False,
         )
 
-    def get_announcements(self, symbol: str, days: int = 90) -> AdapterResult:
-        data, as_of = self._load(symbol, "announcements")
+    def get_announcements(
+        self, symbol: str, days: int = 90, as_of: str = ""
+    ) -> AdapterResult:
+        data, fixture_as_of = self._load(symbol, "announcements")
         items = data.get("items", [])
+        if as_of:
+            items = [item for item in items if str(item.get("date")) <= as_of]
         return AdapterResult(
-            data={"symbol": resolve_symbol(symbol).code, "items": items},
+            data={
+                "symbol": resolve_symbol(symbol).code,
+                "items": items,
+                "point_in_time": bool(as_of),
+                "as_of_filter": as_of,
+            },
             source="fixture",
             endpoint="fixture/announcements",
-            as_of=items[0]["date"] if items else as_of,
+            as_of=items[0]["date"] if items else (as_of or fixture_as_of),
         )
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
-        data, as_of = self._load(symbol, "financials")
-        keep = data.get("periods", [])[:periods]
+    def get_financials(
+        self, symbol: str, periods: int = 4, as_of: str = ""
+    ) -> AdapterResult:
+        data, fixture_as_of = self._load(symbol, "financials")
+        all_periods = data.get("periods", [])
+        if as_of:
+            all_periods = [
+                p for p in all_periods if _disclosure_deadline(str(p)) <= as_of
+            ]
+        undated: list[str] = []
+        keep = all_periods[:periods]
         trimmed = {
             "symbol": data.get("symbol", resolve_symbol(symbol).code),
             "periods": keep,
@@ -89,12 +106,19 @@ class FixtureAdapter(DataAdapter):
                 }
                 for key, item in data.get("indicators", {}).items()
             },
+            "undated_periods": undated,
+            "notice_dates": {
+                str(p): _disclosure_deadline(str(p)) for p in keep
+            } if as_of else {},
+            "point_in_time": bool(as_of),
+            "as_of_filter": as_of,
+            "disclosure_cutoff": as_of,
         }
         return AdapterResult(
             data=trimmed,
             source="fixture",
             endpoint="fixture/financials",
-            as_of=keep[0] if keep else as_of,
+            as_of=(keep[0] if keep else fixture_as_of),
             unit="CNY",
             fields={
                 "period_type": "累计（年初至报告期末）",
@@ -102,3 +126,24 @@ class FixtureAdapter(DataAdapter):
                 "identity_verified": True,
             },
         )
+
+
+def _disclosure_deadline(period: str) -> str:
+    """Conservative CN disclosure deadline for a report period (YYYYMMDD).
+
+    Q1: Apr 30, H1: Aug 31, Q3: Oct 31, annual: Apr 30 next year. Fixture rows
+    have no notice date, so this is the earliest date they can be assumed public.
+    """
+    text = str(period).replace("-", "")
+    if len(text) != 8 or not text.isdigit():
+        return "9999-12-31"
+    year, month, day = int(text[:4]), int(text[4:6]), int(text[6:8])
+    if month == 3:
+        return f"{year}-04-30"
+    if month == 6:
+        return f"{year}-08-31"
+    if month == 9:
+        return f"{year}-10-31"
+    if month == 12:
+        return f"{year + 1}-04-30"
+    return "9999-12-31"

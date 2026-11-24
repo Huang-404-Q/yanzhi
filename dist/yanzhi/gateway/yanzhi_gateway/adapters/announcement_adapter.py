@@ -13,7 +13,9 @@ from .base import AdapterError, AdapterResult, DataAdapter
 class AnnouncementAdapter(DataAdapter):
     name = "announcements"
 
-    def get_announcements(self, symbol: str, days: int = 90) -> AdapterResult:
+    def get_announcements(
+        self, symbol: str, days: int = 90, as_of: str = ""
+    ) -> AdapterResult:
         sec = resolve_symbol(symbol)
         try:
             import akshare as ak
@@ -21,6 +23,8 @@ class AnnouncementAdapter(DataAdapter):
             raise AdapterError("akshare is not installed") from exc
 
         end = datetime.now(CST)
+        if as_of:
+            end = datetime.strptime(as_of, "%Y-%m-%d").replace(tzinfo=CST)
         start = end - timedelta(days=max(days, 1))
         try:
             frame = ak.stock_zh_a_disclosure_report_cninfo(
@@ -85,6 +89,8 @@ class AnnouncementAdapter(DataAdapter):
                 "truncated": total_items > 100,
                 "total_items": total_items,
                 "empty": not items,
+                "point_in_time": bool(as_of),
+                "as_of_filter": as_of,
             },
             source="cninfo",
             endpoint="akshare:stock_zh_a_disclosure_report_cninfo",
@@ -95,8 +101,8 @@ class AnnouncementAdapter(DataAdapter):
     def get_quote(self, symbol: str) -> AdapterResult:
         raise AdapterError("announcement adapter only supports announcements")
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         raise AdapterError("announcement adapter only supports announcements")
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(self, symbol: str, periods: int = 4, as_of: str = "") -> AdapterResult:
         raise AdapterError("announcement adapter only supports announcements")

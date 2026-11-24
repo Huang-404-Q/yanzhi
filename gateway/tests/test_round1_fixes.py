@@ -120,8 +120,7 @@ def test_index_codes_are_rejected():
         resolve_symbol("399001")  # Shenzhen index
     with pytest.raises(SymbolError):
         resolve_symbol("SZ399001")
-    with pytest.raises(SymbolError):
-        resolve_symbol("510300")  # ETF, not a stock
+    assert resolve_symbol("510300").market == "SH"  # ETF is supported for rotation
 
 
 def test_evidence_digest_tracks_checked_coverage():
@@ -835,6 +834,9 @@ def test_failed_backtest_is_archived_with_its_arguments(monkeypatch, tmp_path):
     call = payload["calls"][0]
     assert call["tool"] == "run_backtest"
     assert call["args"]["days"] == 4
+    assert call["args"]["execution"] == "next_close"
+    assert call["args"]["adjust"] == "qfq"
+    assert call["args"]["allow_calendar_gaps"] is False
     assert call["envelope"]["error_code"] == "SOURCE_ERROR"
 
 
@@ -873,3 +875,24 @@ def test_fixture_report_is_labelled_as_demo(monkeypatch, tmp_path):
     assert "【演示】" in page
     assert "演示参考价" in page
     assert "非真实行情" in page
+
+
+def test_backtest_rejects_an_adjusted_series_missing_a_traded_day(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    original = srv.get_history
+
+    def gapped(symbol, days, **kwargs):
+        envelope = original(symbol, days, **kwargs)
+        envelope["data"]["adjusted_missing_days"] = ["2026-11-18"]
+        return envelope
+
+    monkeypatch.setattr(srv, "get_history", gapped)
+    run_id = srv.reset_run_manifest()["run_id"]
+    result = srv.run_backtest(
+        "600519", strategy="buy_hold", days=10, execution="next_open", run_id=run_id
+    )
+    assert "复权主序列缺少" in result["error"]
+    calls = [entry for entry in srv._manifests[run_id].entries if entry.tool == "run_backtest"]
+    assert calls and calls[0].args["execution"] == "next_open"

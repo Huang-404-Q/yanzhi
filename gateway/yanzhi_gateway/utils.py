@@ -67,15 +67,23 @@ def resolve_symbol(symbol: str) -> Security:
         market = "SH"
     elif code[0] in "03":
         market = "SZ"
+    elif code[0] == "5":
+        market = "SH"
+    elif code[0] == "1":
+        market = "SZ"
     else:
-        raise SymbolError(f"无法识别的 A 股代码: {symbol!r}")
+        raise SymbolError(f"无法识别的 A 股/ETF 代码: {symbol!r}")
 
-    # Accept stock ranges only. 399/000300-style index codes share the same
-    # first digit as stocks and would otherwise be routed to a real issuer.
-    if market == "SH" and not code.startswith(("600", "601", "603", "605", "688", "689")):
-        raise SymbolError(f"{symbol!r} 不是本产品支持的沪市 A 股股票代码（指数/基金/债券不支持）")
-    if market == "SZ" and not code.startswith(("000", "001", "002", "003", "300", "301")):
-        raise SymbolError(f"{symbol!r} 不是本产品支持的深市 A 股股票代码（指数/基金/债券不支持）")
+    # Accept stock and ETF ranges only. 399/000300-style index codes share the
+    # same first digit as stocks and would otherwise be routed to an issuer.
+    stock_sh = code.startswith(("600", "601", "603", "605", "688", "689"))
+    etf_sh = code.startswith(("51", "56", "58"))
+    stock_sz = code.startswith(("000", "001", "002", "003", "300", "301"))
+    etf_sz = code.startswith("159")
+    if market == "SH" and not (stock_sh or etf_sh):
+        raise SymbolError(f"{symbol!r} 不是本产品支持的沪市 A 股/ETF 代码（指数/债券不支持）")
+    if market == "SZ" and not (stock_sz or etf_sz):
+        raise SymbolError(f"{symbol!r} 不是本产品支持的深市 A 股/ETF 代码（指数/债券不支持）")
     if market == "BJ" and not (code[0] in "48" or code.startswith("920")):
         raise SymbolError(f"{symbol!r} 不是本产品支持的北交所股票代码")
 
@@ -87,6 +95,10 @@ def resolve_symbol(symbol: str) -> Security:
             f"市场标识不一致: {symbol!r} 标注为 {explicit}，但该代码属于 {market}{hint}"
         )
     return Security(code=code, market=market)
+
+
+def is_etf(sec) -> bool:
+    return sec.code.startswith(("51", "56", "58", "159"))
 
 
 def normalize_symbol(symbol: str) -> str:
@@ -160,6 +172,10 @@ def to_number(value: Any) -> float | int | None:
     """Coerce numpy/pandas values to plain JSON numbers; NaN -> None."""
     if value is None:
         return None
+    if isinstance(value, str):
+        value = value.strip().replace("%", "").replace(",", "")
+        if not value or value in {"-", "--", "None", "nan"}:
+            return None
     try:
         f = float(value)
     except (TypeError, ValueError):

@@ -32,8 +32,10 @@ class DataAdapter:
     def get_quote(self, symbol: str) -> AdapterResult:
         raise NotImplementedError
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         raise NotImplementedError
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(
+        self, symbol: str, periods: int = 4, as_of: str = ""
+    ) -> AdapterResult:
         raise NotImplementedError

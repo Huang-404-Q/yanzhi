@@ -145,10 +145,12 @@ class SinaAdapter(DataAdapter):
             },
         )
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         raise AdapterError("sina adapter does not provide company profiles")
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(self, symbol: str, periods: int = 4, as_of: str = "") -> AdapterResult:
+        if as_of:
+            raise AdapterError("Sina financials has no disclosure date; cannot filter by as_of")
         sec = resolve_symbol(symbol)
         try:
             import akshare as ak  # noqa: PLC0415 - optional dependency

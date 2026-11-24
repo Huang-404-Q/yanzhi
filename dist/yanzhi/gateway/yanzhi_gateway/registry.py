@@ -34,9 +34,14 @@ def get_adapter(name: str | None = None) -> DataAdapter:
 
         return TushareAdapter()
 
+    if choice == "mootdx":
+        from .adapters.mootdx_adapter import MootdxAdapter
+
+        return MootdxAdapter()
+
     if choice != "auto":
         raise ValueError(
-            f"unknown adapter: {choice!r} (use auto|akshare|tencent|tushare|fixture)"
+            f"unknown adapter: {choice!r} (use auto|akshare|tencent|tushare|mootdx|fixture)"
         )
 
     from .adapters.akshare_adapter import AkshareAdapter

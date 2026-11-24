@@ -115,7 +115,7 @@ class TushareAdapter(DataAdapter):
             fields={"volume": {"unit": "shares", "raw_unit": "手"}},
         )
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         pro = self._pro()
         ts_code = to_ts_code(symbol)
         try:
@@ -158,20 +158,28 @@ class TushareAdapter(DataAdapter):
         frame = _only_security(frame, ts_code, name)
         return frame.assign(_period=frame["end_date"].astype(str).str.replace("-", ""))
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(
+        self, symbol: str, periods: int = 4, as_of: str = ""
+    ) -> AdapterResult:
         pro = self._pro()
         ts_code = to_ts_code(symbol)
         income = self._statement(
             pro,
             "income",
             ts_code,
-            ["ts_code", "end_date", "report_type", "revenue", "oper_cost", "n_income", "n_income_attr_p"],
+            [
+                "ts_code", "end_date", "report_type", "ann_date",
+                "revenue", "oper_cost", "n_income", "n_income_attr_p",
+            ],
         )
         balance = self._statement(
             pro,
             "balancesheet",
             ts_code,
-            ["ts_code", "end_date", "report_type", "total_assets", "total_liab"],
+            [
+                "ts_code", "end_date", "report_type", "ann_date",
+                "total_assets", "total_liab",
+            ],
         )
         # report_type=1 is the consolidated statement; others are single-entity
         # or restatement variants and must not be mixed into the same series.
@@ -179,6 +187,24 @@ class TushareAdapter(DataAdapter):
         balance = balance[balance["report_type"].astype(str) == "1"].copy()
         if income.empty:
             raise AdapterError("tushare has no consolidated income statement (report_type=1)")
+        undated_periods: list[str] = []
+        if as_of:
+            if "ann_date" not in income.columns:
+                raise AdapterError("tushare income has no ann_date; cannot filter by as_of")
+            income["_ann"] = income["ann_date"].astype(str).str.replace("-", "").str[:8]
+            bad = income[~income["_ann"].str.match(r"^\d{8}$", na=False)]
+            undated_periods = sorted({str(p) for p in bad["_period"].unique()})
+            income = income[income["_ann"].str.match(r"^\d{8}$", na=False)]
+            income = income[income["_ann"] <= as_of.replace("-", "")]
+            if income.empty:
+                raise AdapterError(f"no tushare financial period announced on or before {as_of}")
+            if "ann_date" not in balance.columns:
+                raise AdapterError(
+                    "tushare balancesheet has no ann_date; cannot filter by as_of"
+                )
+            balance["_ann"] = balance["ann_date"].astype(str).str.replace("-", "").str[:8]
+            balance = balance[balance["_ann"].str.match(r"^\d{8}$", na=False)]
+            balance = balance[balance["_ann"] <= as_of.replace("-", "")]
 
         all_periods = set(income["_period"].astype(str))
         income = income[income["_period"].map(is_report_period)]
@@ -300,6 +326,17 @@ class TushareAdapter(DataAdapter):
             "version_conflicts": sorted(set(version_conflicts)),
             "version_conflict_fields": sorted(conflict_fields),
             "ignored_periods": ignored,
+            "undated_periods": undated_periods,
+            "notice_dates": (
+                {
+                    str(period): str(ann)[:4] + "-" + str(ann)[4:6] + "-" + str(ann)[6:8]
+                    for period, ann in zip(income["_period"], income["_ann"])
+                }
+                if "_ann" in income.columns else {}
+            ),
+            "point_in_time": bool(as_of),
+            "as_of_filter": as_of,
+            "disclosure_cutoff": as_of,
             "indicators": indicators,
         }
         return AdapterResult(

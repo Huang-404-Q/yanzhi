@@ -1,6 +1,6 @@
 # 回测能力与测试矩阵
 
-测试文件：`gateway/tests/test_backtest.py`、`test_round1_fixes.py`、`test_sources.py`。当前 **176 项测试通过**；下表把每项能力对到回归测试和真实场景。
+测试文件：`gateway/tests/test_backtest.py`、`test_round1_fixes.py`、`test_sources.py`。当前 **230 项测试通过**；下表把每项能力对到回归测试和真实场景。
 
 | 能力 | 关键行为 | 回归测试 | 真实场景 |
 |---|---|---|---|

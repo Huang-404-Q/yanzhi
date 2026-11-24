@@ -97,11 +97,14 @@ class MultiSourceAdapter(DataAdapter):
             )
         return served
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         failures: list[str] = []
         for source in self.sources:
             try:
-                served = source.get_profile(symbol)
+                served = (
+                    source.get_profile(symbol, as_of)
+                    if as_of else source.get_profile(symbol)
+                )
             except AdapterError as exc:
                 failures.append(f"{source.name}: {sanitize_error(exc)}")
                 continue
@@ -118,7 +121,9 @@ class MultiSourceAdapter(DataAdapter):
             return served
         raise AdapterError("all profile sources failed: " + " | ".join(failures))
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(
+        self, symbol: str, periods: int = 4, as_of: str = ""
+    ) -> AdapterResult:
         failures: list[str] = []
         served: AdapterResult | None = None
         serving: DataAdapter | None = None
@@ -126,7 +131,10 @@ class MultiSourceAdapter(DataAdapter):
 
         for source in self.sources:
             try:
-                result = source.get_financials(symbol, periods)
+                result = (
+                    source.get_financials(symbol, periods, as_of)
+                    if as_of else source.get_financials(symbol, periods)
+                )
             except AdapterError as exc:
                 failures.append(f"{source.name}: {sanitize_error(exc)}")
                 continue
@@ -158,7 +166,10 @@ class MultiSourceAdapter(DataAdapter):
             if source is serving:
                 continue
             try:
-                other = source.get_financials(symbol, periods)
+                other = (
+                    source.get_financials(symbol, periods, as_of)
+                    if as_of else source.get_financials(symbol, periods)
+                )
             except AdapterError as exc:
                 fallback = fallback or {
                     "status": "unavailable",

@@ -12,7 +12,7 @@ from .base import AdapterError, AdapterResult, DataAdapter
 class CninfoAdapter(DataAdapter):
     name = "cninfo"
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         sec = resolve_symbol(symbol)
         try:
             import akshare as ak  # noqa: PLC0415 - optional dependency
@@ -53,7 +53,7 @@ class CninfoAdapter(DataAdapter):
     def get_quote(self, symbol: str) -> AdapterResult:
         raise AdapterError("cninfo adapter only supports profiles")
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(self, symbol: str, periods: int = 4, as_of: str = "") -> AdapterResult:
         raise AdapterError("cninfo adapter only supports profiles")
 
 

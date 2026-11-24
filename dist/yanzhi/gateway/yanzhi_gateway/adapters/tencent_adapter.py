@@ -118,10 +118,10 @@ class TencentAdapter(DataAdapter):
             },
         )
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         raise AdapterError("tencent adapter only supports quotes")
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(self, symbol: str, periods: int = 4, as_of: str = "") -> AdapterResult:
         raise AdapterError("tencent adapter only supports quotes")
 
 

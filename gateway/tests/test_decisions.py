@@ -8,9 +8,10 @@ def _bars(closes, start_day=1):
         {
             "date": f"2026-01-{start_day + i:02d}",
             "open": close,
-            "high": close,
-            "low": close,
+            "high": close * 1.01,
+            "low": close * 0.99,
             "close": close,
+            "volume": 1_000_000,
         }
         for i, close in enumerate(closes)
     ]
@@ -133,3 +134,189 @@ def test_record_and_evaluate_tools(monkeypatch, tmp_path):
     assert evaluated["data"]["summary"]["completed"] == 1
     assert evaluated["data"]["items"][0]["direction_correct"] is True
     assert evaluated["data"]["items"][0]["alpha_pct"] == evaluated["data"]["items"][0]["stock_return_pct"]
+
+
+def test_neutral_outcome_is_not_counted_as_a_wrong_direction():
+    up = evaluate_decision(_decision("buy", 1), _bars([10, 10, 12]))
+    flat = evaluate_decision(_decision("buy", 1), _bars([10, 10, 10.1]))
+    assert up["direction_correct"] is True
+    assert flat["direction_correct"] is None
+    summary = summarize([up, flat])
+    assert summary["directional"] == 2
+    assert summary["directional_evaluable"] == 1
+    assert summary["directional_neutral"] == 1
+    assert summary["direction_accuracy"] == 1.0
+
+
+def test_evaluate_skips_duplicate_records_across_run_ids(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+    from yanzhi_gateway.cache import SqliteCache
+    from yanzhi_gateway.decisions import DecisionStore
+
+    store = DecisionStore(tmp_path / "d.db")
+    monkeypatch.setattr(srv, "_decision_store", store)
+    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120, adjust="none"):
+            return AdapterResult(
+                data={"symbol": "600519", "days": _bars([10, 11, 12, 13])},
+                source="eastmoney",
+                endpoint="fake",
+                as_of="2026-01-04",
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    monkeypatch.setattr(
+        srv, "get_index_history",
+        lambda days=500, as_of="": (_bars([100, 100, 100, 100, 100], 1), ""),
+    )
+    store.record(**_decision("buy", 2, run_id="run-a"))
+    store.record(**_decision("buy", 2, run_id="run-b"))
+    evaluated = srv.evaluate_decisions("600519.SH", as_of="2026-01-10")
+    assert evaluated["data"]["duplicate_records_skipped"] == 1
+    assert evaluated["data"]["summary"]["completed"] == 1
+
+
+def test_locked_limit_up_defers_the_entry_bar():
+    bars = [
+        {"date": "2026-01-01", "close": 10.0, "high": 10.1, "low": 9.9, "volume": 1e6},
+        {"date": "2026-01-02", "close": 11.0, "high": 11.0, "low": 11.0, "volume": 1e6},
+        {"date": "2026-01-03", "close": 11.5, "high": 11.6, "low": 11.4, "volume": 1e6},
+        {"date": "2026-01-04", "close": 12.0, "high": 12.1, "low": 11.9, "volume": 1e6},
+        {"date": "2026-01-05", "close": 12.5, "high": 12.6, "low": 12.4, "volume": 1e6},
+    ]
+    result = evaluate_decision(
+        _decision("buy", 2), bars, limit_pct=0.10
+    )
+    assert result["entry_delay_bars"] == 1
+    assert result["entry_date"] == "2026-01-03"
+    assert result["entry_price"] == 11.5
+    assert result["exit_date"] == "2026-01-05"
+
+
+def test_decision_record_rejects_future_dates_and_bad_prices(tmp_path):
+    import pytest as _pytest
+
+    store = DecisionStore(tmp_path / "d.db")
+    with _pytest.raises(ValueError, match="future"):
+        store.record(**_decision("buy", 2, analysis_date="2999-01-01"))
+    with _pytest.raises(ValueError, match="entry_price"):
+        store.record(**_decision("buy", 2, entry_price=-1))
+
+
+def test_buy_that_falls_is_wrong_not_up():
+    result = evaluate_decision(_decision("buy", 2), _bars([10, 10, 9, 8]))
+    assert result["outcome"] == "down"
+    assert result["direction_correct"] is False
+    summary = summarize([result])
+    assert summary["direction_accuracy"] == 0.0
+
+
+def test_old_decision_outside_history_is_unable():
+    result = evaluate_decision(_decision("buy", 2), _bars([10, 11, 12, 13]))
+    # Bars start 2026-01-01; a 2024 decision must not be re-anchored to 2026.
+    old = _decision("buy", 2)
+    old["analysis_date"] = "2024-01-02"
+    result = evaluate_decision(old, _bars([10, 11, 12, 13]))
+    assert result["eval_status"] == "unable"
+    assert "history_out_of_window" in result["unable_reason"]
+
+
+def test_adverse_excursion_is_zero_when_price_never_moves_against():
+    bars = [
+        {"date": "2026-01-01", "close": 10.0, "high": 10.1, "low": 9.9, "volume": 1e6},
+        {"date": "2026-01-02", "close": 10.0, "high": 10.1, "low": 9.9, "volume": 1e6},
+        {"date": "2026-01-03", "close": 10.5, "high": 10.6, "low": 10.4, "volume": 1e6},
+    ]
+    result = evaluate_decision(_decision("buy", 1), bars)
+    assert result["max_adverse_excursion_pct"] == 0.0
+
+
+def test_sell_simulated_return_is_positive_when_price_falls():
+    result = evaluate_decision(_decision("sell", 1), _bars([10, 10, 9]))
+    assert result["simulated_return_pct"] == 10.0
+
+
+def test_as_of_is_normalized_before_comparison(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+    from yanzhi_gateway.adapters.base import AdapterResult
+    from yanzhi_gateway.cache import SqliteCache
+    from yanzhi_gateway.decisions import DecisionStore
+
+    store = DecisionStore(tmp_path / "d.db")
+    monkeypatch.setattr(srv, "_decision_store", store)
+    monkeypatch.setattr(srv, "_cache", SqliteCache(tmp_path / "cache.db"))
+
+    class FakeHistory:
+        name = "fake-history"
+
+        def get_history(self, symbol, days=120, adjust="none"):
+            return AdapterResult(
+                data={"symbol": "600519", "days": _bars([10, 11, 12, 13, 14])},
+                source="eastmoney", endpoint="fake", as_of="2026-01-05",
+                fields={"identity_verified": True},
+            )
+
+    monkeypatch.setattr(srv, "_history_adapter", FakeHistory())
+    monkeypatch.setattr(
+        srv, "get_index_history",
+        lambda days=500, as_of="": (_bars([100, 100, 100, 100, 100], 1), ""),
+    )
+    store.record(**_decision("buy", 2))
+    out = srv.evaluate_decisions("600519.SH", as_of="2026-1-5")
+    assert out["data"]["as_of"] == "2026-01-05"
+
+
+def test_rerecording_fills_missing_stop_and_target(tmp_path):
+    store = DecisionStore(tmp_path / "d.db")
+    first = store.record(**_decision("buy", 2))
+    assert first["deduplicated"] is False
+    again = store.record(**_decision("buy", 2, stop_loss=9, target_price=12, confidence=80))
+    assert again["deduplicated"] is True
+    assert again["stop_loss"] == 9
+    assert again["target_price"] == 12
+    assert again["confidence"] == 80
+
+
+def test_rerecording_cannot_create_an_invalid_stop_above_target(tmp_path):
+    import pytest as _pytest
+
+    store = DecisionStore(tmp_path / "d.db")
+    store.record(**_decision("buy", 2, target_price=11))
+    with _pytest.raises(ValueError, match="stop_loss"):
+        store.record(**_decision("buy", 2, stop_loss=12))
+
+
+def test_record_requires_an_explicit_horizon(tmp_path):
+    import pytest as _pytest
+
+    store = DecisionStore(tmp_path / "d.db")
+    row = _decision("buy", 0)
+    with _pytest.raises(ValueError, match="horizon_days"):
+        store.record(**row)
+
+
+def test_decision_limit_uses_ex_rights_reference():
+    bars = [
+        {"date": "2026-01-01", "close": 10.0, "high": 10.1, "low": 9.9, "ref_close": 10.0, "volume": 1e6},
+        {"date": "2026-01-02", "close": 10.45, "high": 10.45, "low": 10.45, "ref_close": 9.5, "volume": 1e6},
+        {"date": "2026-01-03", "close": 10.6, "high": 10.7, "low": 10.5, "ref_close": 10.45, "volume": 1e6},
+        {"date": "2026-01-04", "close": 10.7, "high": 10.8, "low": 10.6, "ref_close": 10.6, "volume": 1e6},
+    ]
+    result = evaluate_decision(_decision("buy", 1), bars, limit_pct=0.10)
+    assert result["entry_delay_bars"] == 1
+    assert result["entry_date"] == "2026-01-03"
+
+
+def test_target_already_crossed_at_entry_is_invalidated():
+    result = evaluate_decision(
+        _decision("buy", 1, stop_loss=9, target_price=10.5),
+        _bars([10, 11, 11]),
+    )
+    assert result["stop_target_invalid"] is True
+    assert result["hit_take_profit"] is False
+    assert result["simulated_return_pct"] == result["stock_return_pct"]

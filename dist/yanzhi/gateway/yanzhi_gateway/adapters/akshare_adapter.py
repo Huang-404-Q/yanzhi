@@ -94,7 +94,7 @@ class AkshareAdapter(DataAdapter):
             },
         )
 
-    def get_profile(self, symbol: str) -> AdapterResult:
+    def get_profile(self, symbol: str, as_of: str = "") -> AdapterResult:
         sec = resolve_symbol(symbol)
         ak = self._ak()
         try:
@@ -137,7 +137,9 @@ class AkshareAdapter(DataAdapter):
             fields={"total_shares": {"unit": "shares"}, "total_mv": {"unit": "CNY"}},
         )
 
-    def get_financials(self, symbol: str, periods: int = 4) -> AdapterResult:
+    def get_financials(
+        self, symbol: str, periods: int = 4, as_of: str = ""
+    ) -> AdapterResult:
         sec = resolve_symbol(symbol)
         ak = self._ak()
         try:
@@ -181,6 +183,21 @@ class AkshareAdapter(DataAdapter):
         df = df.loc[[index for index, _ in valid]].copy()
         df["_period"] = [period for _, period in valid]
 
+        notice_dates: dict[str, str] = {}
+        undated_periods: list[str] = []
+        if as_of:
+            if "NOTICE_DATE" not in df.columns:
+                raise AdapterError(
+                    "Eastmoney financials have no NOTICE_DATE; cannot filter by as_of"
+                )
+            df["_notice"] = df["NOTICE_DATE"].astype(str).str[:10]
+            bad = df[~df["_notice"].str.match(r"^\d{4}-\d{2}-\d{2}$", na=False)]
+            undated_periods = sorted({str(p) for p in bad["_period"].unique()})
+            df = df[df["_notice"].str.match(r"^\d{4}-\d{2}-\d{2}$", na=False)]
+            df = df[df["_notice"] <= as_of]
+            if df.empty:
+                raise AdapterError(f"no financial period disclosed on or before {as_of}")
+
         # A restatement can put two different values under one period. Do not
         # hide that: expose the conflicting periods so the skill can pause.
         value_columns = [column for column, _ in FIN_FIELD_MAP.values()]
@@ -205,6 +222,11 @@ class AkshareAdapter(DataAdapter):
             df = df.sort_values("_period", ascending=False)
         df = df.drop_duplicates("_period", keep="first").head(periods)
         period_list = df["_period"].tolist()
+        if "_notice" in df.columns:
+            notice_dates = {
+                str(period): str(notice)
+                for period, notice in zip(df["_period"], df["_notice"])
+            }
 
         indicators: dict[str, dict] = {}
         for key, (column, source_label) in FIN_FIELD_MAP.items():
@@ -237,6 +259,11 @@ class AkshareAdapter(DataAdapter):
             "version_conflicts": sorted(set(version_conflicts)),
             "version_conflict_fields": sorted(conflict_fields),
             "ignored_periods": sorted(set(ignored)),
+            "undated_periods": undated_periods,
+            "notice_dates": notice_dates,
+            "point_in_time": bool(as_of),
+            "as_of_filter": as_of,
+            "disclosure_cutoff": as_of,
             "indicators": indicators,
         }
         return AdapterResult(
