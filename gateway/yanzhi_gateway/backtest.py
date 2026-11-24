@@ -17,7 +17,7 @@ from fractions import Fraction
 from typing import Any
 
 STRATEGIES = ("buy_hold", "ma_cross")
-EXECUTIONS = ("next_close", "next_open")
+EXECUTIONS = ("next_close", "next_open", "next_vwap")
 
 
 def _log_ratio(before: float, after: float) -> float:
@@ -68,18 +68,39 @@ def _valid_price(value: Any) -> float | None:
 
 def _locked_limit(
     side: str, price: float, high: float | None, low: float | None,
-    prev_close: float, limit_pct: float,
+    prev_close: float, limit_pct: float, policy: str = "all_day",
 ) -> bool:
-    """A locked limit day has high == low at the limit price."""
-    if high is None or low is None:
-        return False
-    if abs(high - low) > 0.005:
+    """Whether the execution is blocked at a price limit.
+
+    all_day: only a sealed day (high == low) blocks.
+    strict: any execution price at the limit blocks (conservative when the
+    stock opened at the limit and later traded off it).
+    """
+    if policy == "all_day" and (high is None or low is None or abs(high - low) > 0.005):
         return False
     up = round(prev_close * (1 + limit_pct), 2)
     down = round(prev_close * (1 - limit_pct), 2)
     if side == "buy":
         return price >= up - 0.005
     return price <= down + 0.005
+
+
+def _participation_blocked(
+    i: int, delta_weight: float, price: float, volumes: list[float | None],
+    log_equity: float, participation: float, capital: float,
+) -> bool:
+    """A liquidity cap: the order cannot exceed a share of that day's volume."""
+    if participation >= 1 or delta_weight <= 0:
+        return False
+    volume = volumes[i]
+    if not volume:
+        return False
+    try:
+        equity_value = math.exp(log_equity) * capital
+    except OverflowError:
+        return True
+    desired = abs(delta_weight) * equity_value
+    return desired > volume * price * participation
 
 
 def run_backtest(
@@ -90,20 +111,38 @@ def run_backtest(
     slow: int = 60,
     fee_bps: float = 5.0,
     slippage_bps: float = 0.0,
+    impact_bps: float = 0.0,
     position_pct: float = 100.0,
     execution: str = "next_close",
     limit_pct: float | None = None,
+    limit_policy: str = "all_day",
+    max_participation_pct: float = 100.0,
+    initial_capital: float = 1_000_000.0,
+    rebalance: str = "daily",
 ) -> dict[str, Any]:
     if strategy not in STRATEGIES:
         raise ValueError(f"unsupported strategy: {strategy}")
     if execution not in EXECUTIONS:
-        raise ValueError("execution must be next_close or next_open")
-    for name, value in (("fee_bps", fee_bps), ("slippage_bps", slippage_bps)):
+        raise ValueError("execution must be next_close, next_open or next_vwap")
+    if rebalance not in {"daily", "none"}:
+        raise ValueError("rebalance must be daily or none")
+    if limit_policy not in {"all_day", "strict"}:
+        raise ValueError("limit_policy must be all_day or strict")
+    for name, value in (
+        ("fee_bps", fee_bps),
+        ("slippage_bps", slippage_bps),
+        ("impact_bps", impact_bps),
+    ):
         if not math.isfinite(value) or value < 0:
             raise ValueError(f"{name} must be a finite non-negative number")
     if not math.isfinite(position_pct) or not 0 < position_pct <= 100:
         raise ValueError("position_pct must be in (0, 100]")
+    if not math.isfinite(max_participation_pct) or not 0 < max_participation_pct <= 100:
+        raise ValueError("max_participation_pct must be in (0, 100]")
+    if not math.isfinite(initial_capital) or initial_capital <= 0:
+        raise ValueError("initial_capital must be a positive number")
     weight = position_pct / 100
+    participation = max_participation_pct / 100
 
     invalid = []
     for row in rows:
@@ -130,11 +169,37 @@ def run_backtest(
                 "next_open 执行需要每根日线的开盘价；缺失："
                 + "、".join(missing_open[:5])
             )
+    if execution == "next_vwap":
+        missing_vwap = [
+            str(row.get("date"))
+            for row in bars[1:]
+            if _valid_price(row.get("vwap")) is None
+            and not (
+                _valid_price(row.get("amount")) is not None
+                and _valid_price(row.get("volume")) is not None
+                and float(row["volume"]) > 0
+            )
+        ]
+        if missing_vwap:
+            raise ValueError(
+                "next_vwap 执行需要每根日线的成交额/成交量（或 vwap）；缺失："
+                + "、".join(missing_vwap[:5])
+            )
 
     closes = [float(row["close"]) for row in bars]
     opens = [_valid_price(row.get("open")) for row in bars]
     highs = [_valid_price(row.get("high")) for row in bars]
     lows = [_valid_price(row.get("low")) for row in bars]
+    volumes = [_valid_price(row.get("volume")) for row in bars]
+    vwaps = []
+    for row in bars:
+        vwap = _valid_price(row.get("vwap"))
+        if vwap is None:
+            amount = _valid_price(row.get("amount"))
+            volume = _valid_price(row.get("volume"))
+            if amount is not None and volume:
+                vwap = amount / volume
+        vwaps.append(vwap)
     dates = [str(row.get("date")) for row in bars]
     n = len(closes)
 
@@ -158,7 +223,8 @@ def run_backtest(
             signals.append(state)
 
     fee = fee_bps / 10_000
-    slippage = slippage_bps / 10_000
+    trade_slip = (slippage_bps + impact_bps) / 10_000
+    intraday_exec = execution in {"next_open", "next_vwap"}
     trades: list[dict[str, Any]] = []
     blocked: list[dict[str, Any]] = []
     log_equity = 0.0
@@ -221,37 +287,75 @@ def run_backtest(
     held = 0.0
     held_before_day = 0.0
     if strategy == "buy_hold":
-        first_raw = (opens[0] if execution == "next_open" else closes[0]) or closes[0]
-        exec_price = first_raw * (1 + slippage)
-        log_equity += math.log1p(-fee * weight)
-        log_equity += _log_growth(weight, _log_ratio(exec_price, first_raw))
-        held = weight
-        entry_date, entry_price = dates[0], exec_price
-        if execution == "next_open":
-            log_equity += _log_growth(weight, _log_ratio(first_raw, closes[0]))
+        first_raw = (
+            vwaps[0] if execution == "next_vwap"
+            else opens[0] if execution == "next_open"
+            else closes[0]
+        ) or closes[0]
+        if _participation_blocked(
+            0, weight, first_raw, volumes, 0.0, participation, initial_capital
+        ):
+            blocked.append(
+                {
+                    "date": dates[0],
+                    "side": "buy",
+                    "reason": "成交量参与率上限，委托未成交",
+                    "price": round(first_raw, 4),
+                }
+            )
+        else:
+            exec_price = first_raw * (1 + trade_slip)
+            log_equity += math.log1p(-fee * weight)
+            log_equity += _log_growth(weight, _log_ratio(exec_price, first_raw))
+            held = weight
+            entry_date, entry_price = dates[0], exec_price
+            if intraday_exec:
+                log_equity += _log_growth(weight, _log_ratio(first_raw, closes[0]))
     log_marks = [0.0]
     if strategy == "buy_hold":
         log_marks.append(log_equity)
     prev_log = 0.0
 
+    def grow(held_weight: float, log_return: float) -> float:
+        nonlocal log_equity
+        growth = _log_growth(held_weight, log_return)
+        log_equity += growth
+        if rebalance == "none" and held_weight > 0:
+            # Weight drifts with the invested sleeve; cash stays fixed.
+            log_new_weight = math.log(held_weight) + log_return - growth
+            return math.exp(log_new_weight) if log_new_weight > -745 else 0.0
+        return held_weight
+
     for i in range(1, n):
         held_before_day = held
-        raw_exec = (opens[i] if execution == "next_open" else closes[i]) or closes[i]
+        raw_exec = (
+            vwaps[i] if execution == "next_vwap"
+            else opens[i] if execution == "next_open"
+            else closes[i]
+        ) or closes[i]
         # Before the trade: move from the previous close to the execution price.
-        if execution == "next_open" and held > 0:
-            log_equity += _log_growth(held, _log_ratio(closes[i - 1], raw_exec))
+        if intraday_exec and held > 0:
+            held = grow(held, _log_ratio(closes[i - 1], raw_exec))
         elif execution == "next_close" and held > 0:
-            log_equity += _log_growth(held, _log_ratio(closes[i - 1], closes[i]))
+            held = grow(held, _log_ratio(closes[i - 1], closes[i]))
 
-        target = weight if signals[i - 1] else 0.0
+        desired_state = signals[i - 1]
+        target = weight if desired_state else 0.0
+        if rebalance == "none":
+            should_trade = (desired_state == 1 and held <= 0) or (
+                desired_state == 0 and held > 0
+            )
+        else:
+            should_trade = abs(target - held) > 1e-12
         traded_here = False
-        if abs(target - held) > 1e-12:
+        if should_trade:
             side = "buy" if target > held else "sell"
             prev_close = closes[i - 1]
             locked = False
             if limit_pct:
                 locked = _locked_limit(
-                    side, raw_exec, highs[i], lows[i], prev_close, limit_pct
+                    side, raw_exec, highs[i], lows[i], prev_close, limit_pct,
+                    limit_policy,
                 )
             if locked:
                 blocked.append(
@@ -262,9 +366,20 @@ def run_backtest(
                         "price": round(raw_exec, 4),
                     }
                 )
+            elif _participation_blocked(
+                i, target - held, raw_exec, volumes, log_equity, participation, initial_capital
+            ):
+                blocked.append(
+                    {
+                        "date": dates[i],
+                        "side": side,
+                        "reason": "成交量参与率上限，委托未成交",
+                        "price": round(raw_exec, 4),
+                    }
+                )
             else:
                 log_equity += math.log1p(-fee * abs(target - held))
-                exec_price = raw_exec * (1 + slippage) if side == "buy" else raw_exec * (1 - slippage)
+                exec_price = raw_exec * (1 + trade_slip) if side == "buy" else raw_exec * (1 - trade_slip)
                 # Mark the traded slice at the actual fill, not at the raw price.
                 before, after = (
                     (exec_price, raw_exec) if side == "buy" else (raw_exec, exec_price)
@@ -281,8 +396,8 @@ def run_backtest(
                 traded_here = True
 
         # After the trade: open -> close belongs to the new position.
-        if execution == "next_open" and held > 0:
-            log_equity += _log_growth(held, _log_ratio(raw_exec, closes[i]))
+        if intraday_exec and held > 0:
+            held = grow(held, _log_ratio(raw_exec, closes[i]))
 
         if execution == "next_close":
             day_held = held_before_day
@@ -357,12 +472,15 @@ def run_backtest(
         (
             "信号收盘计算，下一交易日开盘价成交"
             if execution == "next_open"
+            else "信号收盘计算，下一交易日成交量加权均价（VWAP）成交"
+            if execution == "next_vwap"
             else "信号收盘计算，下一交易日收盘价成交"
         ),
-        f"目标仓位 {position_pct:g}%（按日再平衡，其余现金收益按 0）",
-        f"每次仓位变化按成交名义金额收取 {fee_bps} bps 手续费 + {slippage_bps} bps 滑点",
+        f"目标仓位 {position_pct:g}%（{'买入后不再平衡，权重随价格漂移' if rebalance == 'none' else '按日再平衡'}，其余现金收益按 0）",
+        f"每次仓位变化按成交名义金额收取 {fee_bps} bps 手续费 + {slippage_bps} bps 滑点 + {impact_bps} bps 冲击成本",
+        f"单日成交量参与率上限 {max_participation_pct:g}%（按初始资金 {initial_capital:g} 元折算名义金额）",
         (
-            f"按涨跌停幅度 {limit_pct * 100:.0f}% 检查封板；封板日不成交并顺延"
+            f"按涨跌停幅度 {limit_pct * 100:.0f}% 检查封板（{limit_policy}）；封板日不成交并顺延"
             if limit_pct
             else "未启用涨跌停封板检查"
         ),
@@ -374,9 +492,14 @@ def run_backtest(
         "params": {
             "fee_bps": fee_bps,
             "slippage_bps": slippage_bps,
+            "impact_bps": impact_bps,
             "position_pct": position_pct,
             "execution": execution,
             "limit_pct": limit_pct,
+            "limit_policy": limit_policy,
+            "max_participation_pct": max_participation_pct,
+            "initial_capital": initial_capital,
+            "rebalance": rebalance,
             **({"fast": fast, "slow": slow} if strategy == "ma_cross" else {}),
         },
         "window": {"start": dates[0], "end": dates[-1], "observations": n},

@@ -500,6 +500,40 @@ def test_announcements_drop_unidentified_rows_and_flag_truncation(monkeypatch):
     assert result.data["total_items"] == rows
 
 
+def test_st_price_limits_are_detected():
+    from yanzhi_gateway.server import price_limit_for
+    from yanzhi_gateway.utils import resolve_symbol
+
+    assert price_limit_for(resolve_symbol("600519.SH"), "贵州茅台") == (0.10, "board")
+    assert price_limit_for(resolve_symbol("600519.SH"), "ST茅台") == (0.05, "st")
+    assert price_limit_for(resolve_symbol("300750.SZ"), "*ST宁德") == (0.20, "st")
+    assert price_limit_for(resolve_symbol("920001.BJ"), "ST北交") == (0.30, "st")
+
+
+def test_backtest_supports_vwap_impact_participation_and_drift(monkeypatch, tmp_path):
+    from yanzhi_gateway import server as srv
+
+    _fixture_tools(monkeypatch, tmp_path)
+    result = srv.run_backtest(
+        "600519",
+        strategy="buy_hold",
+        days=10,
+        execution="next_vwap",
+        impact_bps=3,
+        max_participation_pct=50,
+        initial_capital=500_000,
+        rebalance="none",
+        position_pct=60,
+    )
+    assert "error" not in result
+    p = result["data"]["params"]
+    assert p["execution"] == "next_vwap"
+    assert p["impact_bps"] == 3
+    assert p["max_participation_pct"] == 50
+    assert p["rebalance"] == "none"
+    assert p["initial_capital"] == 500_000
+
+
 def test_backtest_supports_adjust_open_execution_partial_and_slippage(monkeypatch, tmp_path):
     from yanzhi_gateway import server as srv
 
@@ -782,7 +816,8 @@ def test_run_backtest_pins_its_run_across_a_reset(monkeypatch, tmp_path):
     monkeypatch.setattr(srv, "compute_backtest", resetting)
     srv.run_backtest("600519", strategy="buy_hold", days=10)
     tools = [entry.tool for entry in srv._manifests[run_id].entries]
-    assert tools == ["get_history", "run_backtest"]
+    assert "get_history" in tools and "run_backtest" in tools
+    assert "get_profile" in tools
 
 
 def test_failed_backtest_is_archived_with_its_arguments(monkeypatch, tmp_path):

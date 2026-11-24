@@ -894,12 +894,25 @@ def get_risk(symbol: str, days: int = 250, run_id: str = "") -> dict[str, Any]:
 
 
 def board_price_limit(sec) -> float:
-    """Daily price-limit band by board (ST is not detected here)."""
+    """Daily price-limit band by board (ST is handled separately)."""
     if sec.market == "BJ":
         return 0.30
     if sec.code.startswith(("300", "301", "688", "689")):
         return 0.20
     return 0.10
+
+
+def price_limit_for(sec, name: str = "", override: float | None = None):
+    """Return (limit, basis). ST main-board is 5%; growth-board ST stays 20%."""
+    if override is not None:
+        return (override or None), "override"
+    if "ST" in (name or "").upper():
+        if sec.market == "BJ":
+            return 0.30, "st"
+        if sec.code.startswith(("300", "301", "688", "689")):
+            return 0.20, "st"
+        return 0.05, "st"
+    return board_price_limit(sec), "board"
 
 
 @_mcp_tool
@@ -911,10 +924,15 @@ def run_backtest(
     days: int = 500,
     fee_bps: float = 5.0,
     slippage_bps: float = 0.0,
+    impact_bps: float = 0.0,
     position_pct: float = 100.0,
     execution: str = "next_close",
     adjust: str = "qfq",
     price_limit_pct: float | None = None,
+    limit_policy: str = "all_day",
+    max_participation_pct: float = 100.0,
+    initial_capital: float = 1_000_000.0,
+    rebalance: str = "daily",
     allow_calendar_gaps: bool = False,
     run_id: str = "",
 ) -> dict[str, Any]:
@@ -925,7 +943,17 @@ def run_backtest(
     try:
         if any(
             isinstance(v, bool)
-            for v in (fast, slow, days, fee_bps, slippage_bps, position_pct)
+            for v in (
+                fast,
+                slow,
+                days,
+                fee_bps,
+                slippage_bps,
+                impact_bps,
+                position_pct,
+                max_participation_pct,
+                initial_capital,
+            )
         ):
             raise ValueError("数值参数不接受布尔值")
         raw_symbol = str(symbol).replace(" ", "").strip().upper()
@@ -941,16 +969,28 @@ def run_backtest(
         slow = int(slow)
         fee_bps = float(fee_bps)
         slippage_bps = float(slippage_bps)
+        impact_bps = float(impact_bps)
         position_pct = float(position_pct)
+        max_participation_pct = float(max_participation_pct)
+        initial_capital = float(initial_capital)
         if not math.isfinite(fee_bps) or fee_bps < 0 or fee_bps > 200:
             raise ValueError("fee_bps 应在 0–200 之间且必须是有限数")
         if not math.isfinite(slippage_bps) or slippage_bps < 0 or slippage_bps > 200:
             raise ValueError("slippage_bps 应在 0–200 之间且必须是有限数")
+        if not math.isfinite(impact_bps) or impact_bps < 0 or impact_bps > 500:
+            raise ValueError("impact_bps 应在 0–500 之间且必须是有限数")
         if not math.isfinite(position_pct) or not 0 < position_pct <= 100:
             raise ValueError("position_pct 应在 (0, 100] 之间")
+        if not math.isfinite(max_participation_pct) or not 0 < max_participation_pct <= 100:
+            raise ValueError("max_participation_pct 应在 (0, 100] 之间")
+        if not math.isfinite(initial_capital) or initial_capital <= 0:
+            raise ValueError("initial_capital 必须是正数")
         execution = (execution or "next_close").lower()
-        if execution not in {"next_close", "next_open"}:
-            raise ValueError("execution 只支持 next_close / next_open")
+        if execution not in {"next_close", "next_open", "next_vwap"}:
+            raise ValueError("execution 只支持 next_close / next_open / next_vwap")
+        rebalance = (rebalance or "daily").lower()
+        if rebalance not in {"daily", "none"}:
+            raise ValueError("rebalance 只支持 daily / none")
         adjust = (adjust or "none").lower()
         if adjust not in {"none", "qfq", "hfq"}:
             raise ValueError("adjust 只支持 none / qfq / hfq")
@@ -958,6 +998,9 @@ def run_backtest(
             price_limit_pct = float(price_limit_pct)
             if not math.isfinite(price_limit_pct) or not 0 <= price_limit_pct <= 0.3:
                 raise ValueError("price_limit_pct 应在 0–0.3 之间（0 表示关闭）")
+        limit_policy = (limit_policy or "all_day").lower()
+        if limit_policy not in {"all_day", "strict"}:
+            raise ValueError("limit_policy 只支持 all_day / strict")
         days = int(days)
         if days < 5:
             raise ValueError("days 至少为 5（回测窗口过短）")
@@ -1018,9 +1061,19 @@ def run_backtest(
         )
 
     if price_limit_pct is None:
-        limit_pct = board_price_limit(sec)
+        name = ""
+        st_status = "unknown"
+        try:
+            profile = get_profile(sec.canonical, run_id=rid)
+            if "data" in profile:
+                name = str((profile.get("data") or {}).get("name") or "")
+                st_status = "st" if "ST" in name.upper() else "not_st"
+        except Exception:
+            pass
+        limit_pct, limit_basis = price_limit_for(sec, name)
     else:
-        limit_pct = price_limit_pct or None
+        limit_pct, limit_basis = price_limit_for(sec, "", price_limit_pct)
+        st_status = "not_checked"
 
     try:
         result = compute_backtest(
@@ -1030,9 +1083,14 @@ def run_backtest(
             slow=slow,
             fee_bps=fee_bps,
             slippage_bps=slippage_bps,
+            impact_bps=impact_bps,
             position_pct=position_pct,
             execution=execution,
             limit_pct=limit_pct,
+            limit_policy=limit_policy,
+            max_participation_pct=max_participation_pct,
+            initial_capital=initial_capital,
+            rebalance=rebalance,
         )
     except ValueError as exc:
         return _error("run_backtest", symbol, {"strategy": strategy, "fast": fast, "slow": slow, "days": days, "fee_bps": fee_bps}, exc, run_id=rid)
@@ -1054,6 +1112,8 @@ def run_backtest(
     result["suspended_days"] = history["data"].get("suspended_days") or []
     result["calendar_unverified_gaps"] = unverified_gaps
     result["calendar_status"] = history["data"].get("calendar_status") or "unavailable"
+    result["st_status"] = st_status
+    result["price_limit_basis"] = limit_basis
     reasons = []
     if is_demo:
         reasons.append("演示数据（fixture），非真实行情；仅用于流程演示")
@@ -1075,6 +1135,8 @@ def run_backtest(
         reasons.append(str(hprov.get("degraded_reason") or "历史源降级"))
     if not identity_ok and not is_demo:
         reasons.append("历史身份未独立验证，回测仅作参考")
+    if st_status == "unknown":
+        reasons.append("未能确认 ST 状态，涨跌停按板块常规幅度计算")
     return _derived_envelope(
         "run_backtest",
         sec.canonical,
@@ -1092,8 +1154,9 @@ def run_backtest(
                 else "信号收盘计算、下一根日线收盘成交"
             )
             + "；buy_hold 首个可执行价建仓；ma_cross 严格上穿买入、严格下穿卖出",
-            "sizing": f"目标仓位 {position_pct:g}%，按日再平衡，现金收益按 0",
-            "fee": f"每次仓位变化按成交名义金额 × {fee_bps} bps 手续费 + {slippage_bps} bps 滑点；ret_pct 为毛收益",
+            "sizing": f"目标仓位 {position_pct:g}%（{'买入后不再平衡、权重随价格漂移' if rebalance == 'none' else '按日再平衡'}），现金收益按 0",
+            "fee": f"每次仓位变化按成交名义金额 × {fee_bps} bps 手续费 + {slippage_bps} bps 滑点 + {impact_bps} bps 冲击成本；ret_pct 为毛收益",
+            "liquidity": f"单日成交量参与率上限 {max_participation_pct:g}%，按初始资金 {initial_capital:g} 元折算；超限不成交并顺延",
             "adjust": f"价格口径 {adjust}",
         },
         run_id=rid,
@@ -1105,10 +1168,15 @@ def run_backtest(
             "observations": observed,
             "fee_bps": fee_bps,
             "slippage_bps": slippage_bps,
+            "impact_bps": impact_bps,
             "position_pct": position_pct,
             "execution": execution,
             "adjust": adjust,
             "limit_pct": limit_pct,
+            "limit_policy": limit_policy,
+            "max_participation_pct": max_participation_pct,
+            "initial_capital": initial_capital,
+            "rebalance": rebalance,
             "history_source": hprov.get("source"),
         },
         hash_exclude=("history_identity_verified", "demo"),

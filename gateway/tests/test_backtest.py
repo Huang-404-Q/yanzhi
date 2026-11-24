@@ -106,6 +106,87 @@ def test_board_price_limits():
     assert board_price_limit(resolve_symbol("920001.BJ")) == 0.30
 
 
+def test_next_vwap_execution_uses_daily_vwap():
+    rows = _ohlc_rows([10, 11, 12])
+    vwaps = [9.8, 10.8, 11.8]
+    for row, vwap in zip(rows, vwaps):
+        row["vwap"] = vwap
+    result = run_backtest(rows, strategy="buy_hold", fee_bps=0, execution="next_vwap")
+    assert result["trades_detail"][0]["entry"] == 9.8
+    assert result["metrics"]["total_return_pct"] == pytest.approx(22.4490, abs=1e-4)
+
+
+def test_impact_cost_is_charged_like_slippage():
+    result = run_backtest(
+        _rows([10, 11, 12]), strategy="buy_hold", fee_bps=0, impact_bps=100
+    )
+    assert result["metrics"]["total_return_pct"] == pytest.approx(18.8119, abs=1e-4)
+
+
+def test_participation_cap_blocks_orders():
+    rows = _ohlc_rows([10, 11, 12])
+    for row in rows:
+        row["volume"] = 1000.0  # 10k CNY/day, far below a 1m order
+    result = run_backtest(
+        rows,
+        strategy="buy_hold",
+        fee_bps=0,
+        max_participation_pct=10,
+        initial_capital=1_000_000,
+    )
+    assert result["metrics"]["trades"] == 0
+    assert result["blocked_trades_count"] == 3
+    assert "参与率" in result["blocked_trades"][0]["reason"]
+
+
+def test_position_drift_is_not_daily_rebalanced():
+    daily = run_backtest(
+        _rows([10, 12, 12]), strategy="buy_hold", fee_bps=0, position_pct=50
+    )
+    drift = run_backtest(
+        _rows([10, 12, 12]),
+        strategy="buy_hold",
+        fee_bps=0,
+        position_pct=50,
+        rebalance="none",
+    )
+    assert daily["metrics"]["total_return_pct"] == pytest.approx(10.0)
+    assert drift["metrics"]["total_return_pct"] == pytest.approx(10.0)
+    # A second +20% day separates drift (invested sleeve grows) from rebalancing.
+    daily2 = run_backtest(
+        _rows([10, 12, 14.4]), strategy="buy_hold", fee_bps=0, position_pct=50
+    )
+    drift2 = run_backtest(
+        _rows([10, 12, 14.4]),
+        strategy="buy_hold",
+        fee_bps=0,
+        position_pct=50,
+        rebalance="none",
+    )
+    assert daily2["metrics"]["total_return_pct"] == pytest.approx(21.0)
+    assert drift2["metrics"]["total_return_pct"] == pytest.approx(22.0)
+
+
+def test_invalid_rebalance_mode_is_rejected():
+    with pytest.raises(ValueError):
+        run_backtest(_rows([10, 11, 12]), rebalance="sometimes")
+
+
+def test_strict_limit_policy_blocks_an_opened_limit_day():
+    rows = _ohlc_rows([10, 9, 10, 11, 12])
+    rows[3]["high"], rows[3]["low"] = 11.5, 10.8
+    all_day = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, fee_bps=0,
+        limit_pct=0.10, limit_policy="all_day",
+    )
+    strict = run_backtest(
+        rows, strategy="ma_cross", fast=1, slow=2, fee_bps=0,
+        limit_pct=0.10, limit_policy="strict",
+    )
+    assert all_day["blocked_trades_count"] == 0
+    assert strict["blocked_trades_count"] == 1
+
+
 def test_invalid_position_and_execution_are_rejected():
     with pytest.raises(ValueError):
         run_backtest(_rows([10, 11, 12]), strategy="buy_hold", position_pct=0)
@@ -648,6 +729,19 @@ def test_adjust_falls_back_to_raw_with_a_warning(monkeypatch):
     assert result.data["price_basis"] == "raw_fallback"
     assert result.data["adjust_applied"] == "none"
     assert "未复权" in result.degraded_reason
+
+
+def test_calendar_bundled_fallback_works_offline(monkeypatch, tmp_path):
+    import sys
+
+    from yanzhi_gateway.calendar import TradingCalendar
+
+    monkeypatch.setitem(sys.modules, "akshare", None)
+    calendar = TradingCalendar(path=tmp_path / "missing.json")
+    dates = calendar.dates()
+    assert calendar.status == "bundled"
+    assert dates is not None and len(dates) > 8000
+    assert "2026-01-05" in dates
 
 
 def test_calendar_unavailable_degrades_without_rejecting(monkeypatch):

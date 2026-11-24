@@ -51,9 +51,29 @@ class TradingCalendar:
             self._dates, self.status = values, "fresh"
             self._write_cache(values)
         except Exception as exc:  # network/package/format problem
-            self.status = "unavailable"
-            self.reason = f"交易日历不可用: {exc}"
+            bundled = self._read_bundled()
+            if bundled is not None:
+                self._dates, self.status = bundled, "bundled"
+                self.reason = f"在线日历不可用，使用内置日历: {exc}"
+            else:
+                self.status = "unavailable"
+                self.reason = f"交易日历不可用: {exc}"
         return self._dates
+
+    def missing(self, start: str, end: str, present: set[str]) -> list[str]:
+        dates = self.dates()
+        if dates is None:
+            return []
+        return sorted(d for d in dates if start <= d <= end and d not in present)
+
+    def _read_bundled(self) -> set[str] | None:
+        path = Path(__file__).resolve().parent / "fixtures" / "trade_dates.json"
+        try:
+            blob = json.loads(path.read_text(encoding="utf-8"))
+            dates = blob.get("dates")
+            return {str(d) for d in dates} if dates else None
+        except Exception:
+            return None
 
     def missing(self, start: str, end: str, present: set[str]) -> list[str]:
         dates = self.dates()
