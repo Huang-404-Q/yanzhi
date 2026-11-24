@@ -365,7 +365,7 @@
 | 交易日历不可用则无法判断共缺 | 打包 1990–2026 交易日历为内置兜底，在线失败仍可检测 | `test_calendar_bundled_fallback_works_offline` |
 | 仅收盘/开盘成交 | 新增 `next_vwap`（成交额/成交量日级 VWAP） | `test_next_vwap_execution_uses_daily_vwap` + 真实 M/N |
 | 无冲击成本 | 新增 `impact_bps`，与滑点一起计入成交价和账户 | `test_impact_cost_is_charged_like_slippage` + 真实 N |
-| 无委托队列/流动性约束 | 新增 `max_participation_pct` + `initial_capital`，超单日成交量比例不成交并顺延，输出 `blocked_trades` | `test_participation_cap_blocks_orders` + 真实 N（16 次拒单） |
+| 无委托队列/流动性约束 | 新增 `max_participation_pct` + `initial_capital`，超单日成交量比例部分成交并顺延剩余，输出 `partial_fills` | `test_participation_cap_blocks_orders` + 真实 N（8 次部分成交） |
 | 仓位只能每日再平衡 | 新增 `rebalance=none`，买入后权重随价格漂移，现金不动 | `test_position_drift_is_not_daily_rebalanced` + 真实 N |
 | 涨跌停只认全天封板 | 新增 `limit_policy=strict`，开盘触板也保守拒单；`all_day` 保留 | `test_strict_limit_policy_blocks_an_opened_limit_day` |
 

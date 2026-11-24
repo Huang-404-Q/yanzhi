@@ -1151,12 +1151,14 @@ def run_backtest(
             "execution": (
                 "信号收盘计算、下一根日线开盘成交"
                 if execution == "next_open"
+                else "信号收盘计算、下一根日线成交量加权均价（VWAP）成交"
+                if execution == "next_vwap"
                 else "信号收盘计算、下一根日线收盘成交"
             )
             + "；buy_hold 首个可执行价建仓；ma_cross 严格上穿买入、严格下穿卖出",
             "sizing": f"目标仓位 {position_pct:g}%（{'买入后不再平衡、权重随价格漂移' if rebalance == 'none' else '按日再平衡'}），现金收益按 0",
             "fee": f"每次仓位变化按成交名义金额 × {fee_bps} bps 手续费 + {slippage_bps} bps 滑点 + {impact_bps} bps 冲击成本；ret_pct 为毛收益",
-            "liquidity": f"单日成交量参与率上限 {max_participation_pct:g}%，按初始资金 {initial_capital:g} 元折算；超限不成交并顺延",
+            "liquidity": f"单日成交量参与率上限 {max_participation_pct:g}%，按初始资金 {initial_capital:g} 元折算；超限部分按日部分成交、剩余顺延",
             "adjust": f"价格口径 {adjust}",
         },
         run_id=rid,

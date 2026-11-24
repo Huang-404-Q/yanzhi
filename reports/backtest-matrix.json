@@ -415,16 +415,16 @@
     "price_basis": "qfq",
     "adjust_applied": "qfq",
     "calendar_status": "cached",
-    "blocked_trades_count": 16,
+    "blocked_trades_count": 0,
     "history_identity_verified": true,
     "metrics": {
-      "total_return_pct": 3.6306,
-      "cagr_pct": 7.8445,
-      "max_drawdown_pct": -5.7884,
-      "sharpe": 0.6286,
+      "total_return_pct": 10.2936,
+      "cagr_pct": 23.0571,
+      "max_drawdown_pct": -5.8194,
+      "sharpe": 1.4404,
       "sharpe_reason": null,
-      "exposure_pct": 29.127,
-      "trades": 2
+      "exposure_pct": 40.533,
+      "trades": 3
     },
     "window": {
       "start": "2026-05-29",
@@ -434,18 +434,19 @@
     "params": {
       "fee_bps": 5.0,
       "slippage_bps": 0.0,
-      "impact_bps": 5.0,
+      "impact_bps": 5,
       "position_pct": 80.0,
       "execution": "next_vwap",
       "limit_pct": 0.1,
       "limit_policy": "all_day",
-      "max_participation_pct": 2.0,
+      "max_participation_pct": 2,
       "initial_capital": 200000000.0,
       "rebalance": "none",
       "fast": 5,
       "slow": 20
     },
     "degraded": true,
-    "cross_status": "ok"
+    "cross_status": "ok",
+    "partial_fills_count": 8
   }
 ]

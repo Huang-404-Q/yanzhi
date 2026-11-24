@@ -15,7 +15,7 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
    - `execution=next_close`：信号收盘、下一交易日收盘成交；`next_open`：下一交易日开盘成交；`next_vwap`：下一交易日成交额/成交量 VWAP 成交（日级近似，不是逐笔）。
    - `position_pct` + `rebalance=daily/none`：每日再平衡到目标仓位，或买入后权重随价格漂移；其余现金收益按 0。
    - 每次仓位变化按成交名义金额收 `fee_bps` 手续费 + `slippage_bps` 滑点 + `impact_bps` 冲击成本。
-   - `max_participation_pct` 是单日成交量参与率上限；超限不成交、信号顺延，见 `blocked_trades`；`initial_capital` 仅用于该折算。
+   - `max_participation_pct` 是单日成交量参与率上限；超限部分按日部分成交、剩余委托顺延，见 `partial_fills`；`initial_capital` 仅用于该折算。
    - `adjust=qfq/hfq` 表示使用复权价（分红/拆股已调整）；`none` 为未复权，必须显式说明；复权源失败会退回未复权并降级。
    - 涨跌停按板块与 ST 状态计算；`limit_policy=all_day` 只拦全天封板，`strict` 在开盘触板时也保守拒单；封板日不成交、信号顺延。
    - 年化按 252 日；夏普为 n−1 段日收益，波动不可辨识时为空。
@@ -59,7 +59,7 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
 | … | 未平仓 | … | 期末 … | …% | …% | …%（未实现） |
 
 未平仓头寸：入场 … ｜ 期末标记 … ｜ 未实现净收益 …%（见 `open_position`）
-封板未成交：… 笔（见 `blocked_trades`）
+封板未成交：… 笔（见 `blocked_trades`）；部分成交：… 笔（见 `partial_fills`）
 
 ## 执行假设
 - `buy_hold` 首个可执行价建仓并持有到窗口末；`ma_cross` 严格上穿买入、严格下穿卖出（相等保持仓位）

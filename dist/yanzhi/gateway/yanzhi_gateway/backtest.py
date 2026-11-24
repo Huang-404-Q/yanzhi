@@ -85,22 +85,21 @@ def _locked_limit(
     return price <= down + 0.005
 
 
-def _participation_blocked(
-    i: int, delta_weight: float, price: float, volumes: list[float | None],
+def _participation_cap_weight(
+    i: int, price: float, volumes: list[float | None],
     log_equity: float, participation: float, capital: float,
-) -> bool:
-    """A liquidity cap: the order cannot exceed a share of that day's volume."""
-    if participation >= 1 or delta_weight <= 0:
-        return False
+) -> float | None:
+    """Max tradable weight of current equity under the volume cap."""
+    if participation >= 1:
+        return None
     volume = volumes[i]
     if not volume:
-        return False
+        return None
     try:
         equity_value = math.exp(log_equity) * capital
     except OverflowError:
-        return True
-    desired = abs(delta_weight) * equity_value
-    return desired > volume * price * participation
+        return 0.0
+    return (volume * price * participation) / equity_value if equity_value > 0 else 1.0
 
 
 def run_backtest(
@@ -227,6 +226,7 @@ def run_backtest(
     intraday_exec = execution in {"next_open", "next_vwap"}
     trades: list[dict[str, Any]] = []
     blocked: list[dict[str, Any]] = []
+    partial_fills: list[dict[str, Any]] = []
     log_equity = 0.0
     daily_returns: list[float | None] = []
     daily_logs: list[float] = []
@@ -292,9 +292,9 @@ def run_backtest(
             else opens[0] if execution == "next_open"
             else closes[0]
         ) or closes[0]
-        if _participation_blocked(
-            0, weight, first_raw, volumes, 0.0, participation, initial_capital
-        ):
+        if _participation_cap_weight(
+            0, first_raw, volumes, 0.0, participation, initial_capital
+        ) == 0:
             blocked.append(
                 {
                     "date": dates[0],
@@ -304,17 +304,28 @@ def run_backtest(
                 }
             )
         else:
+            cap = _participation_cap_weight(
+                0, first_raw, volumes, 0.0, participation, initial_capital
+            )
+            fill = weight if cap is None else min(weight, cap)
             exec_price = first_raw * (1 + trade_slip)
-            log_equity += math.log1p(-fee * weight)
-            log_equity += _log_growth(weight, _log_ratio(exec_price, first_raw))
-            held = weight
+            log_equity += math.log1p(-fee * fill)
+            log_equity += _log_growth(fill, _log_ratio(exec_price, first_raw))
+            held = fill
             entry_date, entry_price = dates[0], exec_price
+            if fill < weight:
+                partial_fills.append(
+                    {"date": dates[0], "side": "buy", "filled_pct": round(fill * 100, 4)}
+                )
             if intraday_exec:
-                log_equity += _log_growth(weight, _log_ratio(first_raw, closes[0]))
+                log_equity += _log_growth(held, _log_ratio(first_raw, closes[0]))
     log_marks = [0.0]
     if strategy == "buy_hold":
         log_marks.append(log_equity)
     prev_log = 0.0
+    order_target: float | None = None
+    if strategy == "buy_hold" and 1e-12 < held < weight - 1e-12:
+        order_target = weight
 
     def grow(held_weight: float, log_return: float) -> float:
         nonlocal log_equity
@@ -340,10 +351,15 @@ def run_backtest(
             held = grow(held, _log_ratio(closes[i - 1], closes[i]))
 
         desired_state = signals[i - 1]
-        target = weight if desired_state else 0.0
+        desired_target = weight if desired_state else 0.0
+        if order_target is not None and abs(order_target - desired_target) > 1e-12:
+            order_target = None  # signal flipped: cancel the unfilled remainder
+        target = order_target if order_target is not None else desired_target
         if rebalance == "none":
-            should_trade = (desired_state == 1 and held <= 0) or (
-                desired_state == 0 and held > 0
+            should_trade = (
+                (target > 0 and held <= 0)
+                or (target == 0 and held > 0)
+                or (order_target is not None and abs(target - held) > 1e-12)
             )
         else:
             should_trade = abs(target - held) > 1e-12
@@ -366,33 +382,54 @@ def run_backtest(
                         "price": round(raw_exec, 4),
                     }
                 )
-            elif _participation_blocked(
-                i, target - held, raw_exec, volumes, log_equity, participation, initial_capital
-            ):
-                blocked.append(
-                    {
-                        "date": dates[i],
-                        "side": side,
-                        "reason": "成交量参与率上限，委托未成交",
-                        "price": round(raw_exec, 4),
-                    }
-                )
             else:
-                log_equity += math.log1p(-fee * abs(target - held))
-                exec_price = raw_exec * (1 + trade_slip) if side == "buy" else raw_exec * (1 - trade_slip)
-                # Mark the traded slice at the actual fill, not at the raw price.
-                before, after = (
-                    (exec_price, raw_exec) if side == "buy" else (raw_exec, exec_price)
+                fill = abs(target - held)
+                cap = _participation_cap_weight(
+                    i, raw_exec, volumes, log_equity, participation, initial_capital
                 )
-                log_equity += _log_growth(
-                    abs(target - held), _log_ratio(before, after)
-                )
-                if side == "buy":
-                    entry_date, entry_price = dates[i], exec_price
+                if cap is not None and fill > cap:
+                    fill = cap
+                if fill <= 1e-12:
+                    blocked.append(
+                        {
+                            "date": dates[i],
+                            "side": side,
+                            "reason": "成交量参与率上限，委托未成交",
+                            "price": round(raw_exec, 4),
+                        }
+                    )
                 else:
-                    close_trade(dates[i], exec_price, open_trade=False)
-                    entry_date = entry_price = None
-                held = target
+                    log_equity += math.log1p(-fee * fill)
+                    exec_price = raw_exec * (1 + trade_slip) if side == "buy" else raw_exec * (1 - trade_slip)
+                    before, after = (
+                        (exec_price, raw_exec) if side == "buy" else (raw_exec, exec_price)
+                    )
+                    log_equity += _log_growth(fill, _log_ratio(before, after))
+                    if side == "buy":
+                        if held > 0 and entry_price:
+                            entry_price = (entry_price * held + exec_price * fill) / (held + fill)
+                        else:
+                            entry_date, entry_price = dates[i], exec_price
+                        held += fill
+                    else:
+                        held -= fill
+                        if held <= 1e-12:
+                            close_trade(dates[i], exec_price, open_trade=False)
+                            entry_date = entry_price = None
+                            held = 0.0
+                    traded_here = True
+                    if abs(target - held) > 1e-12:
+                        order_target = target
+                        partial_fills.append(
+                            {
+                                "date": dates[i],
+                                "side": side,
+                                "filled_pct": round(fill * 100, 4),
+                                "remaining_pct": round(abs(target - held) * 100, 4),
+                            }
+                        )
+                    else:
+                        order_target = None
                 traded_here = True
 
         # After the trade: open -> close belongs to the new position.
@@ -478,7 +515,7 @@ def run_backtest(
         ),
         f"目标仓位 {position_pct:g}%（{'买入后不再平衡，权重随价格漂移' if rebalance == 'none' else '按日再平衡'}，其余现金收益按 0）",
         f"每次仓位变化按成交名义金额收取 {fee_bps} bps 手续费 + {slippage_bps} bps 滑点 + {impact_bps} bps 冲击成本",
-        f"单日成交量参与率上限 {max_participation_pct:g}%（按初始资金 {initial_capital:g} 元折算名义金额）",
+        f"单日成交量参与率上限 {max_participation_pct:g}%（按初始资金 {initial_capital:g} 元折算名义金额）；超限部分按日顺延，见 partial_fills",
         (
             f"按涨跌停幅度 {limit_pct * 100:.0f}% 检查封板（{limit_policy}）；封板日不成交并顺延"
             if limit_pct
@@ -516,6 +553,8 @@ def run_backtest(
         "overflow_metrics": overflow_metrics,
         "blocked_trades": blocked[:100],
         "blocked_trades_count": len(blocked),
+        "partial_fills": partial_fills[:100],
+        "partial_fills_count": len(partial_fills),
         "trades_detail": trades[:100],
         "trades_truncated": len(trades) > 100,
         "open_position": open_position,

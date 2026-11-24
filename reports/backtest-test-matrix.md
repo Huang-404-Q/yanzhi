@@ -11,7 +11,7 @@
 | 日级 VWAP 成交 | 成交额/成交量得到 VWAP，按 VWAP 成交 | `test_next_vwap_execution_uses_daily_vwap` | 真实 VWAP 场景 |
 | 手续费 | 按成交名义金额双边收取；部分仓位按权重 | `test_fee_is_charged_on_traded_notional`、`test_partial_fee_*` | A–I |
 | 滑点/冲击 | 买卖价反向调整，计入账户与交易明细 | `test_slippage_worsens_the_entry_price`、`test_impact_cost_is_charged_like_slippage` | D/F |
-| 成交量参与率 | 超单日成交量比例不成交、顺延；`initial_capital` 折算 | `test_participation_cap_blocks_orders` | 真实参与率场景 |
+| 成交量参与率 | 超单日成交量比例部分成交、剩余顺延；`initial_capital` 折算 | `test_participation_cap_partially_fills_then_carries` | 真实参与率场景（8 次部分成交） |
 | 仓位漂移 | `rebalance=none` 买入后权重随价格漂移 | `test_position_drift_is_not_daily_rebalanced` | 真实漂移场景 |
 | 部分仓位 | 目标仓位按日再平衡，其余现金 0 收益 | `test_partial_position_*` | D/F |
 | 前复权/后复权 | 复权价用于回测，原始价用于双源身份核对 | `test_adjusted_history_*` | A/C/D/E/F/G/H/I |
@@ -34,5 +34,5 @@
 
 ## 未覆盖的真实世界情形（已披露）
 
-- 逐笔/盘口撮合与部分成交队列：`next_vwap` 是日级近似，`max_participation_pct` 是超限拒单而非排队；`strict` 在开盘触板时保守拒单。
+- 逐笔/盘口撮合与部分成交队列：`next_vwap` 是日级近似，`max_participation_pct` 按日部分成交并顺延剩余，但仍不是逐笔队列；`strict` 在开盘触板时保守拒单。
 - 新浪上游 `dropna` 导致的行缺失只能靠交易日历发现；内置日历覆盖 1990–2026，之后需在线更新。

@@ -110,7 +110,8 @@ def test_next_vwap_execution_uses_daily_vwap():
     rows = _ohlc_rows([10, 11, 12])
     vwaps = [9.8, 10.8, 11.8]
     for row, vwap in zip(rows, vwaps):
-        row["vwap"] = vwap
+        row["volume"] = 1000.0
+        row["amount"] = vwap * 1000.0
     result = run_backtest(rows, strategy="buy_hold", fee_bps=0, execution="next_vwap")
     assert result["trades_detail"][0]["entry"] == 9.8
     assert result["metrics"]["total_return_pct"] == pytest.approx(22.4490, abs=1e-4)
@@ -123,7 +124,7 @@ def test_impact_cost_is_charged_like_slippage():
     assert result["metrics"]["total_return_pct"] == pytest.approx(18.8119, abs=1e-4)
 
 
-def test_participation_cap_blocks_orders():
+def test_participation_cap_partially_fills_then_carries():
     rows = _ohlc_rows([10, 11, 12])
     for row in rows:
         row["volume"] = 1000.0  # 10k CNY/day, far below a 1m order
@@ -134,9 +135,9 @@ def test_participation_cap_blocks_orders():
         max_participation_pct=10,
         initial_capital=1_000_000,
     )
-    assert result["metrics"]["trades"] == 0
-    assert result["blocked_trades_count"] == 3
-    assert "参与率" in result["blocked_trades"][0]["reason"]
+    assert result["metrics"]["trades"] == 1
+    assert result["partial_fills_count"] >= 1
+    assert result["blocked_trades_count"] == 0
 
 
 def test_position_drift_is_not_daily_rebalanced():
