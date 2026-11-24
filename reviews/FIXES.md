@@ -371,6 +371,17 @@
 
 仍不是 L2/逐笔：`next_vwap` 是日级近似，参与率是拒单而非排队；这些在 README 明确披露。
 
+## 开源对照采纳（2026-11-24）
+
+| 项目做法 | 研值采纳 |
+|---|---|
+| TradingAgents / A-stock fork：回测是“决策质量”不是组合模拟；次日首个收盘入场、相对基准 alpha、固定持有期、样本门槛 | 新增 `decision-review` skill、`record_decision` / `evaluate_decisions`：次日收盘入场、沪深300 alpha、方向/中性带、MAE、样本 <20 只展示计数；不算年化/夏普 |
+| A-stock fork：主板 ST 自 2026-07-06 起 ±10%，不是 5% | 修正 ST 幅度：主板 ST 10%、创业板/科创 ST 20%、北交所 30% |
+| TradingAgents：point-in-time，补不上就明确拒绝 | 已记录为下一步；当前建议复盘只用历史价格，不评估当时财报/新闻是否正确使用 |
+| DSA：AI 建议评估与规则 ETF 组合回测分开 | 保持 strategy-backtest 为规则策略回测；新增 decision-review 为建议复盘，两者不混称 |
+| DSA：参数平原、分年度、等权基准、前复权、交易日历、数据告警 | 前复权/交易日历/数据告警已有；参数平原与多标的轮动列为下一步 |
+| A-stock fork：mootdx + 腾讯避开东财限流 | 已有多源故障转移；mootdx 列为下一步 |
+
 ## 发布前工程项
 
 | 项目 | 结果 |

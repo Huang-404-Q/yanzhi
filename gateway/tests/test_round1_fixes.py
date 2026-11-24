@@ -505,7 +505,7 @@ def test_st_price_limits_are_detected():
     from yanzhi_gateway.utils import resolve_symbol
 
     assert price_limit_for(resolve_symbol("600519.SH"), "贵州茅台") == (0.10, "board")
-    assert price_limit_for(resolve_symbol("600519.SH"), "ST茅台") == (0.05, "st")
+    assert price_limit_for(resolve_symbol("600519.SH"), "ST茅台") == (0.10, "st")
     assert price_limit_for(resolve_symbol("300750.SZ"), "*ST宁德") == (0.20, "st")
     assert price_limit_for(resolve_symbol("920001.BJ"), "ST北交") == (0.30, "st")
 

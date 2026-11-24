@@ -19,18 +19,19 @@
 - **双源校验**：行情逐字段比对；财报只比较口径完全一致的 5 个指标（EPS/加权 ROE/毛利率/净利率/资产负债率），口径不同会明确跳过而不是假装一致。新浪财报回包没有证券代码，**不计入财报双源证据**，只在主源失败时作为明确标注的兜底；配置 `YANZHI_TUSHARE_TOKEN` 后，tushare 只取 `report_type=1`（合并报表），带证券身份，可作为可验证的第二财报源，比较营收、归母净利润、毛利率、净利率与资产负债率
 - **自动故障转移**：主源（东财）限流或失败时切到腾讯/新浪/巨潮，并强制标注 `degraded` 与原因
 - **证券身份校验**：保留显式交易所，拒绝 B 股与错配的指数代码，并核对返回报文里的代码市场
-- **七个 skill**：公司速览、财报解读、静态估值、公告事件雷达、持仓复盘、价格风险扫描、日线策略回测
+- **八个 skill**：公司速览、财报解读、静态估值、公告事件雷达、持仓复盘、价格风险扫描、日线策略回测、建议复盘（决策质量，不是组合回测）
 - **HTML 研报**：自包含单文件，含分模块状态、数据出处、校验明细、演示/降级标识、双摘要
 - 降级策略：全部实时源失败时回退到 stale cache（按数据类型设上限），并标注过期秒数
-- 74 个单元/集成测试通过；MCP stdio 握手与 `tools/list` 已验证
+- 185 个单元/集成测试通过；14 个 MCP 工具，stdio 握手与 `tools/list` 已验证
 
 **尚未实现**：分析级重放（保存模型回答与提示词）、单次分析成本实测。
 
 ## 质量与审查
 
 - **基础工程 7 轮 × 8 个独立审查进程 = 56 次复核**（Codex CLI，干净上下文，只读仓库），覆盖工程、产品、安全、金融口径、可复现、UX、打包跨端、对抗故障；之后每个 skill 再独立跑多轮审查。回测 skill 又做了 11 轮 × 8（首轮 7 份有效报告），每轮都把可复现 P1 修到回归测试里，覆盖执行时点、手续费、夏普/回撤、缺日、盘中行、极端价格、缓存路由、MCP 错误与清单一致性。
-- 176 项测试通过（含执行时点、复权、开盘成交、部分仓位、滑点、涨跌停、交易日历、缺日、盘中日线、极端价格、未平仓、MCP 错误标志与身份回归）；基础工程最后一轮 8/8 确认 **0 P0**。
+- 185 项测试通过（含执行时点、复权、开盘成交、部分仓位、滑点、涨跌停、交易日历、缺日、盘中日线、极端价格、未平仓、MCP 错误标志与身份回归）；基础工程最后一轮 8/8 确认 **0 P0**。
 - 真实回测矩阵与能力覆盖表：[reports/backtest-matrix.md](reports/backtest-matrix.md)、[reports/backtest-test-matrix.md](reports/backtest-test-matrix.md)。
+- 与 TradingAgents / TradingAgents-astock / daily_stock_analysis 的实现对照：[research/06-open-source-implementations.md](research/06-open-source-implementations.md)。
 - 逐条修复记录、残余 P1 与已知限制：[reviews/FIXES.md](reviews/FIXES.md)；原始审查报告在 `reviews/round{1..7}-*.md`。
 
 ## 安装
@@ -93,6 +94,7 @@ MCP 启动使用 `uv run --locked`，不会在运行时改写锁文件；首次�
 /yanzhi:backtest 600519.SH ma_cross 20 60 500 5
 /yanzhi:backtest 600519.SH buy_hold 20 60 120 5 next_open 50 qfq
 /yanzhi:report 600519
+/yanzhi:decisions 600519.SH 20
 ```
 
 （未安装为插件、只以项目方式打开仓库时，命令名可能不带命名空间。）
@@ -150,9 +152,11 @@ skills/catalyst-radar/SKILL.md                    公告事件时间线
 skills/portfolio-review/SKILL.md                  持仓复盘
 skills/risk-scan/SKILL.md                         波动率/回撤/区间收益
 skills/strategy-backtest/SKILL.md                 日线回测与执行假设
+skills/decision-review/SKILL.md                   建议复盘与样本门槛
 commands/stock.md · earnings.md · valuation.md    快捷命令
 commands/catalysts.md · risk.md · portfolio.md    快捷命令
 commands/backtest.md                              /backtest 快捷命令
+commands/decisions.md                             /decisions 建议复盘
 .mcp.json                                         只挂一个数据网关
 gateway/                                          Python 数据网关
   adapters/akshare_adapter.py                     东财（主源：行情/公司/财报）
@@ -217,6 +221,7 @@ uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519
 - `fixture` 适配器的数字是演示数据；报告、聊天回答和文件名都会带「演示」标识。
 - **覆盖范围是 A 股股票**：B 股、指数（如 `SH000001`）、港股/美股会被明确拒绝，不会悄悄换成另一只证券。裸六位代码可能跨市场歧义（如 `000001` 同时是平安银行与上证指数），命令必须使用完整标识；插件不会把指数名称静默替换成个股。
 - **新浪历史兜底有上游盲区**：AKShare 的 `stock_zh_a_hist_sina` 会在返回前 `dropna`，源站丢弃的缺收盘行网关看不到；东财失败且新浪含停牌行时，缺口可能被压缩。此时应人工核对日期连续性，或等东财恢复。
+- **建议复盘只评估价格结果**：入场为判断日后第一个收盘、基准为沪深300、价格前复权；只覆盖有记录的建议，持有窗口可能重叠，样本 <20 只展示计数。它不评估当时可用的财报/新闻是否被正确使用，也不构造组合；历史财报/新闻的 point-in-time 仍待补。
 - **回测夏普**按 n−1 段相邻收盘区间收益计算，首段含首个收盘建仓费，不额外加入建仓前的零收益日；日收益在经济上不可辨识（方差 <1e-18）时返回 `null`，避免把浮点残差放大成万亿级夏普。这是定义，不是可跨口径比较的通用夏普。
 - **回测已支持更接近实盘的选项**：`adjust=qfq/hfq/none`（默认前复权，分红/拆股已调整）、`execution=next_close/next_open/next_vwap`（VWAP 用当日成交额/成交量）、`position_pct` + `rebalance=daily/none`（每日再平衡或买入后权重漂移）、`fee_bps + slippage_bps + impact_bps`、`max_participation_pct`（按日成交量参与率上限，超限部分按日部分成交并顺延，见 `partial_fills`）、`initial_capital`（参与率折算本金）、按板块幅度与 ST 状态检查涨跌停（`limit_policy=all_day/strict`；封板日不成交，见 `blocked_trades`），以及交易日历共缺检测（两源都缺的交易日列在 `calendar_unverified_gaps`；未确认停牌默认拒绝，可显式 `allow_calendar_gaps=true`）。交易日历优先进程缓存/在线接口，失败时使用**内置日历**。盘中 15:30 前当日行剔除；窗口缺收盘、主源缺日直接报错。
 - **回测仍不是 L2/逐笔撮合**：`next_vwap` 是日级成交额/成交量近似，不是分钟或逐笔；`max_participation_pct` 按日成交量上限部分成交并顺延剩余委托；仍不是逐笔队列；`limit_policy=strict` 在开盘触及涨跌停时保守拒单，不模拟盘中开板后的成交路径；新浪上游 dropna 的缺行只能靠交易日历发现；`days` 5–500，`ma_cross` 要求 `days > slow + 1`；历史样本不足会带 `requested_days` / `history_shortfall_days` 降级标注。交易明细 `open=true` 为期末未平仓估值，`open_position` 独立返回。

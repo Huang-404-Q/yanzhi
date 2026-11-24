@@ -32,6 +32,8 @@ from .adapters.base import AdapterError, AdapterResult
 from .adapters.history_adapter import HistoryAdapter
 from .backtest import run_backtest as compute_backtest
 from .cache import SqliteCache
+from .decisions import DecisionStore, evaluate_decision, summarize as summarize_decisions
+from .indices import get_index_history
 from .provenance import CST, Provenance, RunManifest, make_envelope, now_cst
 from .registry import get_adapter
 from .utils import SymbolError, resolve_symbol, sanitize_error
@@ -88,6 +90,7 @@ def _mcp_tool(fn):
     return fn
 
 _cache = SqliteCache()
+_decision_store = DecisionStore()
 _manifests: dict[str, RunManifest] = {}
 _run_payloads: dict[str, list[dict[str, Any]]] = {}
 _current_run_id = ""
@@ -907,11 +910,12 @@ def price_limit_for(sec, name: str = "", override: float | None = None):
     if override is not None:
         return (override or None), "override"
     if "ST" in (name or "").upper():
+        # Main-board ST/*ST moved to ±10% on 2026-07-06; growth-board ST stays 20%.
         if sec.market == "BJ":
             return 0.30, "st"
         if sec.code.startswith(("300", "301", "688", "689")):
             return 0.20, "st"
-        return 0.05, "st"
+        return 0.10, "st"
     return board_price_limit(sec), "board"
 
 
@@ -1333,6 +1337,119 @@ def reset_run_manifest() -> dict[str, Any]:
     """开始一次新的运行：生成独立清单与 run_id；后续工具调用请把它传回 run_id。"""
     manifest = _start_run()
     return {"ok": True, "run_id": manifest.run_id}
+
+
+@_mcp_tool
+def record_decision(
+    symbol: str,
+    analysis_date: str,
+    action: str,
+    horizon_days: int = 5,
+    confidence: float = 50.0,
+    entry_price: float | None = None,
+    stop_loss: float | None = None,
+    target_price: float | None = None,
+    note: str = "",
+    run_id: str = "",
+) -> dict[str, Any]:
+    """记录一条研究建议，供之后按真实后续行情做决策质量复盘（不是组合回测）。"""
+    try:
+        sec = resolve_symbol(symbol)
+        datetime.strptime(str(analysis_date), "%Y-%m-%d")
+        manifest = _manifests.get(run_id) if run_id else None
+        row = _decision_store.record(
+            symbol=sec.canonical,
+            analysis_date=str(analysis_date),
+            action=action,
+            horizon_days=int(horizon_days),
+            confidence=confidence,
+            entry_price=entry_price,
+            stop_loss=stop_loss,
+            target_price=target_price,
+            note=note,
+            run_id=run_id,
+            data_digest=manifest.data_digest() if manifest else "",
+        )
+    except (SymbolError, ValueError) as exc:
+        return _error("record_decision", symbol, {"action": action}, exc, run_id=run_id)
+    return {"ok": True, "decision": row}
+
+
+@_mcp_tool
+def evaluate_decisions(
+    symbol: str = "",
+    as_of: str = "",
+    window_days: int = 0,
+    limit: int = 200,
+    run_id: str = "",
+) -> dict[str, Any]:
+    """按后续真实行情评估已记录建议：方向、相对沪深300 alpha、不利波动。
+
+    不计算年化或夏普，也不构造组合；持有窗口可能重叠。
+    """
+    try:
+        canonical = resolve_symbol(symbol).canonical if symbol else ""
+        as_of = as_of or now_cst()[:10]
+        datetime.strptime(as_of, "%Y-%m-%d")
+        window = int(window_days or 0)
+        if window and not 1 <= window <= 250:
+            raise ValueError("window_days must be 1–250 or 0 for each decision's horizon")
+        decisions = [
+            item
+            for item in _decision_store.list(canonical, int(limit))
+            if item["analysis_date"] < as_of
+        ]
+    except (SymbolError, ValueError) as exc:
+        return _error("evaluate_decisions", symbol, {}, exc, run_id=run_id)
+
+    benchmark, benchmark_note = get_index_history(500, as_of)
+    items: list[dict[str, Any]] = []
+    by_symbol: dict[str, list[dict[str, Any]]] = {}
+    for decision in decisions:
+        by_symbol.setdefault(decision["symbol"], []).append(decision)
+
+    history_notes: dict[str, str] = {}
+    for code, group in by_symbol.items():
+        history = get_history(code, 500, adjust="qfq", run_id=run_id)
+        if "error" in history:
+            history_notes[code] = str(history["error"])
+            for decision in group:
+                items.append(
+                    {
+                        "decision": decision,
+                        "eval_status": "unable",
+                        "unable_reason": history["error"],
+                    }
+                )
+            continue
+        bars = [
+            item
+            for item in history["data"].get("days", [])
+            if str(item.get("date") or "") <= as_of
+        ]
+        for decision in group:
+            items.append(
+                evaluate_decision(
+                    decision,
+                    bars,
+                    benchmark,
+                    window_days=window or None,
+                )
+            )
+    summary = summarize_decisions(items)
+    return {
+        "data": {
+            "as_of": as_of,
+            "symbol": canonical,
+            "price_basis": "qfq",
+            "benchmark": "沪深300",
+            "benchmark_note": benchmark_note,
+            "history_notes": history_notes,
+            "summary": summary,
+            "items": items[:100],
+        },
+        "note": "决策质量评估，不是组合回测；不计算年化/夏普，样本不足 20 时不要下结论。",
+    }
 
 
 def _install_call_tool_recorder() -> None:

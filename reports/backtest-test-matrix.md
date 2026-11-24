@@ -18,7 +18,7 @@
 | 复权源失败 | 退回未复权并降级标注 | `test_adjust_falls_back_to_raw_with_a_warning` | 限流时自动触发 |
 | 涨跌停买入 | 封板日不成交、信号顺延 | `test_locked_limit_up_defers_the_buy` | 规则/单元 |
 | 涨跌停卖出 | 封板日不卖出、后续顺延 | `test_locked_limit_down_defers_the_sell` | 规则/单元 |
-| 板块/ST 幅度 | 主板 10%、创业板/科创 20%、北交所 30%、ST 主板 5% | `test_board_price_limits`、`test_st_price_limits_are_detected` | H |
+| 板块/ST 幅度 | 主板 10%、创业板/科创 20%、北交所 30%、ST 主板 10% | `test_board_price_limits`、`test_st_price_limits_are_detected` | H |
 | 封板策略 | `all_day` 只拦全天封板；`strict` 开盘触板也拒单 | `test_strict_limit_policy_blocks_an_opened_limit_day` | 规则/单元 |
 | 关闭/覆盖涨跌停 | `price_limit_pct=0` 关闭，数值覆盖 | `test_price_limit_override_and_disable`、`test_limit_check_can_be_disabled` | — |
 | 交易日历 | 两源共缺的交易日可被发现 | `test_calendar_flags_a_day_both_sources_miss` | 所有真实场景 |
