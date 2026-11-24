@@ -23,7 +23,7 @@ description: 用日线历史回测 buy_hold 或均线交叉策略，输出收益
 4. `overflow_metrics` 非空时，**只对其中列出的字段**写「超出可表示范围，未给出数值」。必须说明均线预热（`slow-1` 根无法形成信号）。样本不足、参数非法、窗口过短（仅 `ma_cross` 要求 `days > slow + 1`）、`days` 超出 5–500、窗口内缺收盘价、主源缺交易日、**交易日历显示两源共缺且未确认停牌**时工具会报错；不要硬凑。`history_shortfall_days` 非 0 必须原样说明；`calendar_unverified_gaps` 非空且用了 `allow_calendar_gaps=true` 时必须说明“成交可能顺延”。
 5. **身份与降级**：`history_identity_verified=false` 时首行警示并只作参考；`demo=true` 或来源 `fixture` 时首行写「演示数据 · 非真实行情」；`degraded` 首行降级；`stale` 写时点与年龄。只有第二源**核对到同日收盘价**才算身份已验证，仅有成交量相同不算。**`live_cross_check` 非空时必须单独写「本轮实时比对：conflict/…」；不得用过期缓存的 `cross_check=ok` 冒充本轮校验结果。**
 6. **禁止**：预测未来收益、推荐策略、给目标价、暗示“能赚钱”。只描述历史统计与假设敏感性。
-7. 交易明细最多展示前 100 笔（`trades_truncated=true` 时说明被截断）；**未平仓交易以顶层 `open_position` 为准**（即使被截断也不会丢），说明入场日/价、期末标记日/价与未实现净收益。
+7. 交易明细最多展示前 100 笔（`trades_truncated=true` 时说明被截断）；**未平仓交易以顶层 `open_position` 为准**（即使被截断也不会丢）；`partial_fills_count` 非 0 时说明“因参与率上限分多日成交”，不要把它说成未成交。
 8. 末尾固定：`以上为历史回测统计，不构成投资建议。对外转发前请确认数据源再分发许可。`
 
 ## 执行流程
