@@ -1,6 +1,6 @@
 ---
 description: 复盘已记录的研究建议在后续行情中的方向/alpha 表现
-argument-hint: [代码] [window_days]
+argument-hint: "[代码] [window_days]"
 ---
 
 用户输入：`$ARGUMENTS`
