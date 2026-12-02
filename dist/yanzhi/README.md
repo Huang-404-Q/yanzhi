@@ -4,7 +4,7 @@
 
 输入证券代码，查行情、读财报、跟公告，或用历史数据检验一条交易规则。把一只公司的研究保存成 HTML 简报，日后打开可以核对报价时点、财报期间和数据出处。
 
-从本仓库可以安装 **v0.3.0 私测版**。
+版本 `v0.3.0`。
 
 ![研值生成的贵州茅台 HTML 简报，显示行情观测时间、财报期间和来源校验](gateway/docs/report-preview.png)
 
@@ -37,7 +37,7 @@ claude plugin install yanzhi@yanzhi
 | 检验 ETF 轮动 | `/yanzhi:rotation 510300.SH,510500.SH,512100.SH 2 20 monthly 500` | 在指定池中按 20 日动量每月选两只，查看策略收益、成本和等权基准。 |
 | 回看一次判断 | `/yanzhi:decisions 600519.SH 20` | 查看已保存的判断在后续 20 个交易日的表现，以及相对沪深 300 的表现。 |
 
-要回答「截至那一天，哪些财报和公告已经披露」，可以指定日期，请研值调用 `get_financials` 或 `get_announcements` 并传入 `as_of`。需要复查取数时，在同一会话中按 `run_id` 导出原始工具回包。历史查询示例、回测成交假设和 Codex 实验性安装见[使用手册](gateway/docs/reference.md)。
+要回答「截至那一天，哪些财报和公告已经披露」，可以指定日期，请研值调用 `get_financials` 或 `get_announcements` 并传入 `as_of`。需要复查取数时，在同一会话中按 `run_id` 导出原始工具回包。历史查询示例和回测成交假设见[使用手册](gateway/docs/reference.md)。
 
 <details>
 <summary>用内置数据重新生成演示</summary>
@@ -50,8 +50,6 @@ uv run --locked --project gateway --extra akshare yanzhi-report --symbol 600519.
 
 </details>
 
-## 日报与港美股
-
-**v0.5.0 本机开发版**已支持三市场自选股和日报，以及港股、美股报价和日线。港美股的报价和日线已用本机安装包取到真实数据。发版前要完成的修复和验收见[功能覆盖与发版清单](gateway/docs/preview.md)。
+## 反馈与许可
 
 使用中遇到问题，可附上插件版本、命令和运行编号到[仓库 Issues](https://github.com/Huang-404-Q/yanzhi/issues)。代码采用 [Apache-2.0](LICENSE)。行情、公告和研报适用各数据源的使用条款。
